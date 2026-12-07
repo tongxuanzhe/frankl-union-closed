@@ -17,3 +17,8 @@ dense7_4.pkl: residual-only closures 1535, exactly certified 1535; neither 0
 8 {'coloop': 9726, 'old': 4115, 'new_only': 1073, 'neither': 0}
 8 {'coloop': 9953, 'old': 4007, 'new_only': 1094, 'neither': 0}
 8 {'coloop': 10195, 'old': 3946, 'new_only': 1082, 'neither': 0}
+## exact certificates (k=8; residual_lp.certificate with eps fallback)
+dense8_11.pkl: residual-only 1097, failures of eps=1e-6 alone 2, recovered by fallback 2, certified 1097
+dense8_12.pkl: residual-only 1073, failures of eps=1e-6 alone 1, recovered by fallback 1, certified 1073
+dense8_13.pkl: residual-only 1094, failures of eps=1e-6 alone 1, recovered by fallback 1, certified 1094
+dense8_14.pkl: residual-only 1082, failures of eps=1e-6 alone 1, recovered by fallback 1, certified 1082

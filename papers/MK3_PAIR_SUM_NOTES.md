@@ -1156,8 +1156,8 @@ m_i ≰ m_{[k]∖i}. Four runs of 500 s each gave:
 Every one of the 5,789 was re-certified in exact arithmetic
 (`residual_lp_certify.py pickle`). The same experiment with k = 8 (four runs
 of 1800 s) gave 39,620 coloop closures, 16,106 settled by the fibre LP,
-4,346 settled only by the residual LP, and again **0 settled by neither**
-(`results/residual_lp_samples.txt`).
+4,346 settled only by the residual LP, and again **0 settled by neither**.
+All 4,346 were also re-certified exactly (`results/residual_lp_samples.txt`).
 
 A hill climb that maximises the residual-LP margin
 (`counterexample_search/residual_lp_climb.py`, k = 7) found no closure with
