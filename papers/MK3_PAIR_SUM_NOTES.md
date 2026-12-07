@@ -491,6 +491,14 @@ small witnesses are listed.
   F_x = {A ∈ F : x ∈ A}), this says: Frankl holds whenever the stars have at
   most six inclusion-maximal members. We have not found this statement in the
   literature, but we have not searched exhaustively.
+* It establishes Frankl (and AF-max) for every finite lattice whose Max-J
+  closure is U₅,₇ or U₆,₈ (Theorem 10.4, §10). These are lattices with seven
+  or eight maximal join-irreducibles, of any size. These two closure spaces
+  are exactly the ones where the fibre LP behind Theorem 2.14 fails. The
+  proof uses the collapse-charging criterion (Theorem 10.3) with a
+  computer-verified finite check, done by two independent implementations.
+  This is a narrow class; it is evidence that the method can see collapse,
+  not a step that covers all of k = 7.
 * It establishes that MK3 is at least as hard as Frankl, in the precise sense
   of Theorem 3.2.
 * It does **not** prove Frankl's conjecture, MK3, or MaxJ-MK3 in general.
@@ -717,3 +725,155 @@ the deficits nim_j of the points whose lower parts generate it, as in §8.
 The available tools are β-injection and the k ≤ 6 LP certificates. They
 see only closure-level data and fibre sizes, not cim and nim, so a new LP
 with these variables is the natural next step.
+
+## 10. Collapse charging: a criterion that goes past the fibre LP  [proof + computation]
+
+§8 found that the fibre LP (Lemma 2.13 plus f ≥ 1) cannot exclude a
+counterexample for the Max-J closures U₅,₇, U₆,₈, U₆,₉ and U₇,₉. This section
+proves Frankl for the first two of these. The proof is built from the β-maps of
+§9, organised around *residuals*, and the key new ingredients are two
+facts about one residual b.
+
+### 10.1 Setting
+
+Let L be a finite lattice. Its Max-J closure (cl, 𝒞) lives on [k], and the
+skeleton elements m_S are one per closed S. Put w(S) = 2|S| − k. Then
+
+  Σ_i (2|↑m_i| − n) = Σ_{a∈L} w(B(a)) = W₀ + Σ_{a non-skeleton} w(B(a)),
+
+where W₀ = Σ_{S∈𝒞} w(S). Call C ∈ 𝒞 *positive* if w(C) > 0.
+
+Assume:
+
+(★) every positive C satisfies C ∩ cl([k]∖C) = ∅.
+
+For a ∈ L put ρ(a) = ⋁{x ∈ J : x ≤ a, x ≰ m_{B(a)}}. Then a = m_{B(a)} ∨ ρ(a).
+Every join-irreducible below ρ(a) lies below some m_j with j ∉ B(a), so
+ρ(a) ≤ m_{[k]∖B(a)} and B(ρ(a)) ⊆ B(a) ∩ cl([k]∖B(a)).
+
+So under (★), every non-skeleton a with positive B(a) = C has a residual
+b = ρ(a) with B(b) = ∅ and b ≠ 0. Moreover b ≤ m_{C^c}, and no join-irreducible
+below b lies below m_C; in particular b ≰ m_C. We say that **b serves C**.
+The map a ↦ (ρ(a), B(a)) is injective, because a = m_C ∨ b.
+
+Let P_b be the set of closed sets served by b.
+- If C, C′ ∈ P_b, then cl(C′^c) ⊄ C. Otherwise b ≤ m_{C′^c} ≤ m_C.
+
+### 10.2 Two lemmas about one residual
+
+Fix b with B(b) = ∅ and put φ_b(S) = B(m_S ∨ b).
+
+**Lemma 10.1 (closure).** φ_b is a closure operator on [k]. Its closed sets
+form an ∩-closed family G_b that contains P_b and ∅. For Z ∈ G_b the element
+m_Z ∨ b has B = Z.
+
+*Proof.*
+- Extensive and monotone: clear.
+- Idempotent: m_{φ_b(S)} ≤ m_S ∨ b, so m_{φ_b(S)} ∨ b = m_S ∨ b.
+- If C ∈ P_b then m_C ∨ b is the served element a, and B(a) = C. ∎
+
+**Lemma 10.2 (confinement).** For every S and every C ∈ P_b:
+- φ_b(S) ⊆ cl(S ∪ C^c);
+- if moreover S ⊆ C, then φ_b(S) ⊆ C.
+
+*Proof.* m_S ∨ b ≤ m_S ∨ m_{C^c}. For the second statement,
+φ_b(S) ⊆ φ_b(C) = C. ∎
+
+Write U_P(S) for the intersection of all these bounds. Then
+φ_b(S) ∈ [S, U_P(S)].
+
+### 10.3 Charging
+
+Let e be a non-skeleton element with Z = B(e) ≠ ∅ and w(Z) < 0.
+
+**Uniqueness.** For a positive C ⊋ Z, at most one residual b with C ∈ P_b
+satisfies e = m_Z ∨ b. Indeed, m_C ∨ e = m_C ∨ b is the served element, and
+its residual is b.
+
+**Charge.** Let N_Z = #{positive C ⊋ Z}. Charge each such *use* (b, C) of e
+the amount −w(Z)/N_Z. Then e receives at most |w(e)| in total.
+
+Every residual b ≠ 0 is itself a non-skeleton element of weight −k. Hence
+
+  Σ_i (2|↑m_i| − n) ≤ W₀ + Σ_{residuals b} value(P_b),
+
+with
+
+  value(P) = Σ_{C∈P} w(C) − k − min_G Σ_{Z∈G} c′_P(Z),
+  c′_P(Z) = #{C ∈ P : Z ⊊ C} · (−w(Z))/N_Z  (for Z ≠ ∅ with w(Z) < 0; 0 otherwise).
+
+The minimum runs over ∩-closed families G ⊇ P that contain a member in
+[S, U_P(S)] for every closed S. This minimum is monotone in P.
+
+**Theorem 10.3 (collapse-charging criterion).** Suppose:
+- (★) holds;
+- W₀ ≤ 0;
+- value(P) ≤ 0 for every nonempty family P of positive closed sets with
+  cl(C′^c) ⊄ C for all C, C′ ∈ P.
+
+Then Σ_i (2|↑m_i| − n) ≤ W₀. In particular some maximal join-irreducible
+satisfies |↑m_i| ≤ n/2, so Frankl holds for L.
+
+The last hypothesis is a finite check per closure space. To certify it, a
+**lower** bound for the minimum is enough. The programs use:
+- the ∩-closure of P;
+- an exact minimum-cost cover of the points by sets allowed by confinement;
+- a packing bound over requirements |S| ≤ 3.
+
+Branch and bound is sound because the true minimum is monotone in P.
+
+### 10.4 Results
+
+**Theorem 10.4.** Let L be a finite lattice whose maximal join-irreducibles
+m₁, …, m_k have Max-J closure U₅,₇ or U₆,₈ (the closed sets are all sets of size
+≤ k − 3, together with [k]). Then
+
+  Σ_i (2|↑m_i| − n) ≤ −98 for U₅,₇,   ≤ −160 for U₆,₈.
+
+In particular Frankl's conjecture holds for L, and so does AF-max.
+
+*Proof.* (★) holds: a positive C has size ≥ 4 (resp. 5), and its complement
+has size ≤ 3 and is closed. W₀ = −98 (resp. −160). The pattern check:
+
+| closure | patterns | criterion used | max value(P) | verified by |
+|---|---|---|---|---|
+| U₅,₇ | 1,278,685 families of 4-sets with pairwise unions ≠ [7] | ∩-closure only | −4 | `collapse_charging_u57_verify.cpp` (complete enumeration), `collapse_charging_u57_lp_patterns.py` (separate enumeration, 471 cost vectors) |
+| U₅,₇ | same | with confinement | −7 | `collapse_charging.cpp`, `collapse_charging_verify.py` |
+| U₆,₈ | all families of 5-sets with pairwise unions ≠ [8] (branch and bound) | ∩-closure only | **+10** (insufficient) | `collapse_charging.cpp 6 8 0 0` |
+| U₆,₈ | same | with confinement | **−62/7** | `collapse_charging.cpp` (integer arithmetic), `collapse_charging_verify.py` (independent, exact rationals) |
+
+∎
+
+**How this relates to the fibre LP.**
+- For U₅,₇ the same accounting, in symmetrised LP form
+  (`collapse_charging_u57_lp.py`, 471 columns), is infeasible as soon as
+  Frankl is assumed to fail. The old fibre LP was feasible there. The
+  charging weights 1/4, 3/10, 1/4 (for |Z| = 1, 2, 3) give an infeasibility
+  certificate for that LP.
+- For U₆,₈ the ∩-closure alone is not enough. The extremal pattern is
+  "all ten 5-sets through a fixed triple T". In it, every m_i ∨ b would
+  have to collapse onto T.
+- The confinement lemma forbids this collapse: b ≤ m_W for each triple
+  W ⊆ [8]∖T, so m_i ∨ b ≤ m_{W∪i} and B(m_i ∨ b) = {i}. Each such forced
+  low element costs. This is the first concrete instance of a "collapse
+  budget" that is provable.
+
+**Sanity check on actual lattices.** Random closure systems with the U₅,₇
+skeleton on 10–11 points were generated, and those whose Max-J closure
+really is U₅,₇ were kept (`counterexample_search/u57_theorem_sanity.py`).
+The largest value of Σ_i (2|↑m_i| − n) seen was −154, consistent with
+≤ −98.
+
+**Scope and limits.**
+- U₆,₉ and U₇,₉ have far larger pattern spaces (stars of 56 sets). The
+  branch and bound did not finish on them within an hour; they remain
+  open.
+- (★) fails for most closure spaces. A positive closed set can meet the
+  closure of its complement, and then residuals can themselves lie above
+  maximal join-irreducibles. Handling that needs a recursive version of
+  the charging, with residuals of residuals.
+- The weights w are uniform. Theorem 2.14 needed non-uniform pair weights,
+  and the punctured star of §9 shows uniform weights cannot work in
+  general. The whole argument goes through verbatim with
+  w_λ(S) = 2λ(S) − λ([k]) for any λ ≥ 0, which is the bridge to the
+  certificates of Theorem 2.14.
