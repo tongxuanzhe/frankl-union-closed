@@ -20,13 +20,13 @@ The blacklist is `computations/candidates/hard_resistant_closures.txt`. Every cl
 |---|---|
 | U₇,₁₁ | SETTLED, Thm 12.11 |
 | U₈,₁₁, U₈,₁₂, U₈,₁₃ | SETTLED, Thm 12.15 |
-| U₉,₁₃, U₉,₁₄, U₁₀,₁₄ | OPEN |
+| U₉,₁₃, U₉,₁₄, U₁₀,₁₄ | OPEN: the plain trace bound is too weak; every sunflower is ≤ −7.6 and annealing finds nothing positive, so the criterion is probably true there |
 | uniform, k ≥ 15 | criterion OBSTRUCTED: Prop. 12.14, sunflowers |
 
 Non-uniform closures [evidence]:
 - No resistant closure has been found.
 - Random dense closures: every residual-only closure is certified exactly (k=7: 5,789 + 738; k=8: 4,346 + 640).
-- Directed hill climbs on the LP margin (`counterexample_search/residual_lp_climb.py`; k=8: 2 seeds; k=9: 1 seed): no closure with t > 0 found during the runs so far.
+- Directed hill climbs on the LP margin (`counterexample_search/residual_lp_climb.py`; k=8: seeds 21, 22; k=9: seed 31; 90 minutes each): no closure with t > 0 found.
 
 ## Proved cuts and lemmas
 
