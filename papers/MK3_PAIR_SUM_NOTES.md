@@ -1582,3 +1582,89 @@ There is a gain at level |Z| exactly when n ≥ 2s for some positive size c, tha
 | ≥ 3 | N_Z | N_Z |
 
 (`computations/trace_bound_general.py`, function `Nstar`.)
+
+### 12.11 Where collapse charging stops: sunflowers  [proof (exact computation, two programs)]
+
+The **sunflower** S(t) of a uniform closure U_{r,k} (c = r − 1) is the pattern of all c-sets that
+contain a fixed t-set T. Its complements are (k−c)-subsets of the (k−t)-set [k]∖T, so they pairwise
+intersect whenever k − t < 2(k − c). Then S(t) is a pattern with p = C(k−t, c−t) members.
+
+**Proposition 12.14 (limits of Theorems 10.3 and 12.13).** The following values are exact. In every
+case G0 is admissible, so value(P) = V(P). They were computed twice: by `family_value_exact.py`, which
+computes U_P directly, and by an independent labelled-trace program.
+
+| closure | sunflower | p | value with N_Z (Thm 10.3) | value with N*_Z (Thm 12.13) |
+|---|---|---|---|---|
+| U₉,₁₄ | t = 6 | 28 | **+212/429** | −108/11 |
+| U₉,₁₅ | t = 6 | 36 | +27/11 | **+15/11** |
+| U₁₀,₁₅ | t = 7 | 28 | +190193/12870 | **+31831/3762** |
+| U₁₀,₁₆ | t = 7 | 36 | +22056/715 | **+3648/143** |
+| U₁₀,₁₇ | t = 7 | 45 | +3435/286 | **+150/13** |
+| U₁₁,₁₇ | t = 9 | 8 | +21383/7293 | **+3378/1573** |
+
+Consequences:
+- The hypothesis of Theorem 10.3 is **false** for U₉,₁₄. The EKR sharpening (Lemma 12.12) repairs this case.
+- For k ≥ 15 even the sharpened criterion fails, already for sunflowers. U₁₁,₁₇ fails with a sunflower
+  of only 8 sets.
+
+This is a statement about the **method**, not a counterexample. Theorem 10.3 bounds Σ ex by W₀ plus a
+sum over residuals. A positive value(P) only means that a lattice whose residuals all looked like P
+*and* shared their low elements perfectly would beat the bound.
+
+In every case the cheap forced sets are the small ones (|Z| ≤ ρ + 1). They are charged −w(Z)/N*_Z per
+use, which assumes that one element at Z is shared by a compatible family of N*_Z uses. In a
+sunflower world those uses come from many residuals with *different* cores. Bounding how such
+residuals can coexist needs a new ingredient: a global (multi-residual) argument, not a per-residual
+one.
+
+### 12.12 U₈,₁₁, U₈,₁₂, U₈,₁₃ settled  [proof + computation, two solvers]
+
+**Labelled trace bound.** This is the argument of §12.9 for any set of positive sizes. For C ∈ P, its
+labelled traces are (C ∩ C′, |C′|). With ρ(c′) = r − 1 − k + c′, a closed S ⊊ C (S ≠ ∅) is forced if:
+- |S| ≤ ρ(|C|); or
+- some trace (T, c′) has S ⊆ T and |S| ≤ ρ(c′); or
+- every x ∈ C∖S is cut. Here (T, c′) cuts x if (S ⊆ T, |S| > ρ(c′), x ∉ T) or (S ⊄ T, |S ∩ T| ≤ ρ(c′), x ∈ T).
+
+The proof is that of Lemma 12.10: S ∪ C′^c is closed iff |S ∩ C′| ≤ ρ(c′).
+`computations/trace_rule_check.py` compares this rule with U_P computed directly on random patterns of
+U₇,₁₁, U₈,₁₁, U₈,₁₂, U₉,₁₃ and U₉,₁₄. Over 316,202 (pattern, C, S) triples there are 0 mismatches.
+
+A labelled trace (T, c′) with |T| = t carries at most M = C(k−c, c′−t) partners, and exists only if
+t ≥ c + c′ − k + 1. Put H_c(m) = min h over labelled trace families of capacity ≥ m. Then
+
+  value(P) ≤ p · max_c (w_c − H_c(p−1)) − k.
+
+H_c is monotone, so a grid of p values with interval upper ends suffices. The denominators are N*_Z
+(Theorem 12.13).
+
+**Theorem 12.15.** Let L be a finite lattice whose Max-J closure is U₈,₁₁, U₈,₁₂ or U₈,₁₃. Then
+Σ_i (2|↑m_i| − n) ≤ W₀ < 0. In particular Frankl's conjecture and AF-max hold for L.
+
+*Proof.* Uniform closures satisfy (★), and W₀ < 0. The hypothesis of Theorem 12.13 holds with these
+bounds:
+
+| closure | max_P value(P) ≤ |
+|---|---|
+| U₈,₁₁ | −9859/910 |
+| U₈,₁₂ | −35/3 |
+| U₈,₁₃ | −49/20 |
+
+∎
+
+*Verification* (`computations/results/trace_bound_ekr.txt`):
+- `trace_bound_cpsat.py`: CP-SAT, integer arithmetic. Every κ is scaled by the lcm of the denominators,
+  and every solve ended with status OPTIMAL, so every H is exact.
+- `trace_bound_general.py`: HiGHS MILP, built separately, on the same grid. It agrees on every row.
+- `trace_bound_exact.py`: U₈,₁₂ by exhaustive enumeration of minimal trace families in Fractions,
+  which gives −35/3. It also re-derives U₇,₁₁: −215/21 with N*_Z, and −1067/126 with N_Z, as in
+  Theorem 12.11.
+
+**Status of the uniform closures with k ≤ 14.** Proved:
+- k ≤ 10 (§10.5);
+- the residual LP cases of Theorem 12.8;
+- U₇,₁₁ (Theorem 12.11);
+- U₈,₁₁, U₈,₁₂, U₈,₁₃ (Theorem 12.15).
+
+Open: **U₉,₁₃, U₉,₁₄, U₁₀,₁₄**. For U₉,₁₄ the plain trace bound gives only +593/55. Its cheapest trace
+families put the partners of C in a few small traces (|T| = 3), and such partners meet *each other* in
+7-sets. The two-level "star bound" (`star_bound.py`) is designed to exploit this.

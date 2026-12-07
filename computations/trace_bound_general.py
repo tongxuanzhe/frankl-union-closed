@@ -59,7 +59,7 @@ def setup(r, k, c):
     return dict(c=c, w=2 * c - k, rho=rho, full=full, subs=subs, kap=kap, traces=traces, Kz=Kz)
 
 
-def H(m, D):
+def H(m, D, want_family=False):
     c, rho, full, subs, kap, traces = D['c'], D['rho'], D['full'], D['subs'], D['kap'], D['traces']
     base = Fr(0); cand = []
     for S in subs:
@@ -95,6 +95,9 @@ def H(m, D):
     if res.status != 0: return None, None
     x = np.round(res.x).astype(int)
     exact = base + sum(kap[S] for S in cand if x[vid[('f', S)]] == 1)
+    if want_family:
+        fam = [traces[j] for j in range(len(traces)) if x[vid[('t', j)]] == 1]
+        return exact, res.mip_dual_bound + float(base), fam
     return exact, res.mip_dual_bound + float(base)
 
 
@@ -109,7 +112,7 @@ if __name__ == "__main__":
         if (c, m) not in cacheH: cacheH[(c, m)] = H(m, Ds[c])
         return cacheH[(c, m)]
     # grid of p values
-    grid = [1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 128, 160, 192, 256, 320, 384, 512, 768, 1024, 1536, 2048]
+    grid = [1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 32, 36, 40, 48, 56, 64, 80, 96, 128, 160, 192, 256, 320, 384, 512, 768, 1024, 1536, 2048]   # same grid as trace_bound_cpsat.py
     worst = -10**9; done = False
     for i, p in enumerate(grid):
         pn = grid[i + 1] if i + 1 < len(grid) else None
