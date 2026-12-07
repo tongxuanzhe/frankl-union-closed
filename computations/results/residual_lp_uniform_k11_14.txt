@@ -1,0 +1,20 @@
+# python3 residual_lp_uniform.py r k 1   (S_k-reduced residual LP with pair-count cuts; exact certificate G)
+# r <= floor(k/2)+1: no positive closed set, Frankl trivial (W0 < 0); omitted
+U7,11 pairs=True: LP margin=1.0  exact G=None  certified=False
+U8,11 pairs=True: LP margin=1.0  exact G=None  certified=False
+U9,11 pairs=True: LP margin=-44.0  exact G=-44  certified=True
+U10,11 pairs=True: LP margin=-9.0  exact G=-9  certified=True
+U8,12 pairs=True: LP margin=1.0  exact G=None  certified=False
+U9,12 pairs=True: LP margin=-164.0  exact G=-164  certified=True
+U10,12 pairs=True: LP margin=-54.0  exact G=-54  certified=True
+U11,12 pairs=True: LP margin=-10.0  exact G=-10  certified=True
+U8,13 pairs=True: LP margin=1.0  exact G=None  certified=False
+U9,13 pairs=True: LP margin=1.0  exact G=None  certified=False
+U10,13 pairs=True: LP margin=-219.0  exact G=-219  certified=True
+U11,13 pairs=True: LP margin=-65.0  exact G=-65  certified=True
+U12,13 pairs=True: LP margin=-11.0  exact G=-11  certified=True
+U9,14 pairs=True: LP margin=1.0  exact G=None  certified=False
+U10,14 pairs=True: LP margin=1.0  exact G=None  certified=False
+U11,14 pairs=True: LP margin=-285.0  exact G=-285  certified=True
+U12,14 pairs=True: LP margin=-77.0  exact G=-77  certified=True
+U13,14 pairs=True: LP margin=-12.0  exact G=-12  certified=True

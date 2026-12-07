@@ -1310,3 +1310,77 @@ This re-proves the last two cases of Theorem 10.6 by a method that does not
 use (★) or symmetry. So for every uniform closure with k ≤ 10 there are now
 two independent proofs: the charging arithmetic of §10, and exact LP
 certificates (with (P) needed only for U₆,₉ and U₇,₁₀).
+
+### 12.6 Uniform closures beyond k = 10, and where the LP stops  [computation + analysis]
+
+For U_{r,k} the residual LP is invariant under S_k. If a lattice gave a
+feasible point, averaging over S_k would give an invariant feasible point.
+So the LP can be solved on orbit variables:
+- f_s;
+- X_{d,c} = x(D, C) with |D| = d, |C| = c;
+- U_{d,z,c};
+- Q_d.
+
+There is one row per constraint orbit, written out by brute force for a
+representative (`computations/residual_lp_uniform.py`). It reproduces the
+full LP exactly on every case with k ≤ 10:
+- −14, −20, −27 for U₅,₇, U₆,₈, U₇,₉;
+- −35 for U₈,₁₀;
+- with (P): −55 for U₆,₉ and −83 for U₇,₁₀.
+
+For an invariant point the Frankl row is the average of the ex_i. So an
+exact certificate G gives Σ_i ex_i ≤ kG < 0, which is AF-max and not just
+Frankl.
+
+**Theorem 12.8 (computer-assisted, exact certificates).** Let L be a finite
+lattice whose Max-J closure is U_{r,k}, with (r, k) in one of the following
+cases:
+
+| k | r |
+|---|---|
+| 11 | 9, 10 |
+| 12 | 9, 10, 11 |
+| 13 | 10, 11, 12 |
+| 14 | 11, 12, 13 |
+
+Then Σ_i (2|↑m_i| − n) < 0. In particular Frankl holds for L.
+(`results/residual_lp_uniform_k11_14.txt`; G = −44, −9, −164, −54, −10,
+−219, −65, −11, −285, −77, −12.)
+
+None of these is settled by the bounds (A), (B), (C) of §10.5
+(`collapse_charging_uniform.py 12` reports every k = 11, 12 case with a
+positive closed set as not settled). Together with Theorem 10.6 and the
+trivial range r ≤ ⌊k/2⌋ + 1, the uniform closures with k ≤ 14 that remain
+open are:
+- U₇,₁₁, U₈,₁₁;
+- U₈,₁₂;
+- U₈,₁₃, U₉,₁₃;
+- U₉,₁₄, U₁₀,₁₄.
+
+These are the closures whose top proper closed sets have size just above
+k/2.
+
+**Why the LP fails at U₇,₁₁: the sharing leak.** Normalise f(∅) − 1 = 1000.
+The optimal invariant ray has:
+- 1000 residuals at level ∅, each serving about 44 of the 462 six-sets;
+- about 95 non-skeleton elements on every singleton (rigidity);
+- about 20 on every 3-set;
+- none on 2-, 4- or 5-sets.
+
+All the forced pairwise intersections are put on 3-sets. The reason is that
+an element e at a 3-set Z may be m_Z ∨ b for up to 56 different residuals b,
+one for each 6-set C ⊃ Z (uniqueness only forbids two b for the same C).
+
+The structure this ignores: if e = m_Z ∨ b₁ = m_Z ∨ b₂ = …, with b_j serving
+C_j ⊃ Z, then β = ρ(e) satisfies β ≥ ⋁ b_j and m_{C_j} ∨ β = m_{C_j} ∨ e. So
+β itself pushes Z and **all** the C_j. By Lemma 10.1 every intersection of
+the C_j then carries a non-skeleton element m_S ∨ β. These are 4-sets and
+5-sets containing Z. If e is shared by all 56 six-sets above Z, this costs
+−3·8 − 1·28 = −52 against a gain of +56, before e's own weight −5 and the
+cost of β. The extreme sharing that the LP exploits is therefore expensive
+in a real lattice.
+
+Turning this into linear cuts needs, for the shared elements, the same
+pair-count argument one level up: the residual β of a shared element plays
+the role of b. That is the next step. It is the first place where the
+recursion of "plan 1" (§11) appears in a concrete, checkable form.
