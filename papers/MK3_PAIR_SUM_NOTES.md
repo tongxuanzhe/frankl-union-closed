@@ -494,3 +494,48 @@ small witnesses are listed.
   or on a ground set of at most 12 elements, is already known from the
   literature. The small-lattice computations here are evidence about the
   stronger statement MK3, not new evidence for Frankl.
+
+---
+
+## 8. Looking for a counterexample  [computation + analysis]
+
+Frankl's conjecture in the form used here fails for L iff **every** maximal
+join-irreducible has |↑m_i| > n/2. A join-irreducible u ≤ m_i has
+|↑u| ≥ |↑m_i|, so only the maximal ones matter. In the notation of §2
+(closure space on Max J, fibre sizes f(C)), a counterexample therefore needs
+
+    2 Σ_{C ∋ i} f(C) − Σ_C f(C) > 0   for every i,
+
+together with f(C) ≥ 1, f([k]) = 1 and the injection inequalities of
+Lemma 2.13. This is an LP feasibility question for each closure space
+(`computations/counterexample_search/frankl_lp.py`).
+
+* By Theorem 2.14 no counterexample has |Max J| ≤ 6.
+* **For k = 7 the LP relaxation is not enough.** For the uniform matroid
+  U₅,₇ (closed sets: all sets of size ≤ 4, and [7]) the LP is feasible.
+  An explicit profile has f(∅) = 5, f = 1 on sets of size 1–3, and f = 5 on
+  every 4-set. Then n = 244, and each m_i has |↑m_i| = 123 > 122. The same
+  happens for U₆,₈, U₆,₉ and U₇,₉. So Lemma 2.13 alone cannot extend
+  Theorem 2.14 to k = 7.
+* **Extra structure kills the small profiles.** Let C be a 4-set and R its
+  complement. The β-images of the f(C) − 1 elements a ≠ m_C with B(a) = C
+  are distinct elements b with B(b) = ∅, b ≤ m_R and b ≰ m_C. Such a b lies
+  below m_T for an *intersecting* family of triples T, so it serves at most
+  15 of the 35 four-sets (Erdős–Ko–Rado). Hence 35(f₄ − 1) ≤ 15(f(∅) − 1),
+  which excludes the profile above. Profiles with f(∅) ≥ 20 survive this
+  bound, for example f(∅) = 20, f₄ = 9, n = 399, |↑m_i| = 203.
+* **Why they are still unlikely.** Those profiles assume f = 1 on sets of
+  size 1–3. In a real lattice the elements m_i ∨ b (b one of the many
+  "∅-elements") have small B-sets, and each such element pushes every
+  |↑m_j| − n/2 down on average. Ruling this out, or realising it, needs
+  a finer bookkeeping of which b lie below which m_S. This is the most
+  concrete lead found here. Either a new inequality excludes these profiles
+  (giving Frankl for k = 7), or a lattice realises one (a counterexample).
+* Direct searches (`counterexample_search/`) on union-closed families with
+  13–15 points, and on closure systems given by Horn implications with 13–16
+  points, never got past the Boolean equality case.
+
+Context. Frankl holds for families with at most 50 sets and for ground sets
+of at most 12 points. Every known general bound gives an element in at least
+≈ 38% of the sets. So a counterexample has every element in roughly
+38–50% of the sets, more than 12 points, and more than 50 sets.
