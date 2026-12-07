@@ -550,3 +550,20 @@ Context. Frankl holds for families with at most 50 sets and for ground sets
 of at most 12 points. Every known general bound gives an element in at least
 ≈ 38% of the sets. So a counterexample has every element in roughly
 38–50% of the sets, more than 12 points, and more than 50 sets.
+
+**The collapse phenomenon (where k = 7 gets stuck).** Every element has a
+residual decomposition a = m_{B(a)} ∨ ρ(a), with
+ρ(a) = ⋁{x ∈ J : x ≤ a, x ≰ m_{B(a)}}. If ρ(a) were always "below" the
+maximal join-irreducibles, so that B(ρ(a)) = ∅, then grouping the elements
+by residual would turn the averaging into down-set averaging, which is
+always ≤ k/2. The smallest lattice where this fails has n = 11. Its atoms
+are 1, 3, 4, 6, 7, with 5 = 1 ∨ 6 ∨ 7 and 2 = 3 ∨ 4 > 5. The maximal
+join-irreducibles are 1, 6, 7, 9, 10, where 9 > 3 and 10 > 4. Here the join
+2 of the two *non-maximal* join-irreducibles 3, 4 already lies above three
+maximal ones, so ρ(2) = 2 has |B| = 3 > k/2. In this "collapse" a join of low
+join-irreducibles jumps over several maximal ones. It is exactly what the
+U₅,₇ LP profile exploits, and what the injection lemma cannot see. Any
+extension of Theorem 2.14 to k = 7 needs an inequality that controls
+collapse, that is, one that bounds how many elements are generated above
+m_S by joins of join-irreducibles lying outside ↓m_S. This is where
+non-distributivity, the heart of the conjecture, enters.
