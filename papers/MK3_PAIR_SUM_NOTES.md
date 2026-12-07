@@ -1538,3 +1538,47 @@ So p(1 − H(p−1)) − 11 ≤ −1067/126 for p ≤ 11. For p ≥ 12, H(p−1)
 that Theorem 10.3 already contains but the aggregated LP loses. The "missing inequality" was not a
 new lattice axiom: it was the per-residual family view. For non-uniform closures (no (★), no symmetry)
 the analogous step would be a per-C trace cut inside the LP.
+
+### 12.10 Sharing is limited by EKR: a sharper collapse charging  [proof]
+
+Theorem 10.3 charges each use of a non-skeleton element e (B(e) = Z) the amount −w(Z)/N_Z, with
+N_Z = #{positive C ⊋ Z}. This is sound because the uses of e have distinct sets C. In fact much
+more is true: they form a *pattern*.
+
+**Lemma 12.12 (shared uses are compatible).** Let e be an element with B(e) = Z, and let
+(b₁, C₁), (b₂, C₂) be two uses of e. So Cⱼ ∈ P_{bⱼ}, Z ⊊ Cⱼ and e = m_Z ∨ bⱼ. Then
+cl(C₂^c) ⊄ C₁ (and, symmetrically, cl(C₁^c) ⊄ C₂).
+
+*Proof.*
+- If b₁ = b₂, this is the defining property of P_{b₁} (§10.1).
+- Otherwise, m_{C₁} ∨ b₂ = m_{C₁} ∨ m_Z ∨ b₂ = m_{C₁} ∨ e = m_{C₁} ∨ b₁ =: a. This a is the element served
+  by b₁ at C₁. Since b₁ ≰ m_{C₁}, a ≠ m_{C₁}.
+- Since b₂ serves C₂, b₂ ≤ m_{C₂^c} = m_{cl(C₂^c)}.
+- If cl(C₂^c) ⊆ C₁, then b₂ ≤ m_{C₁}, and a = m_{C₁} ∨ b₂ = m_{C₁}. This is a contradiction. ∎
+
+So the sets C of all uses of e form a pairwise compatible family of positive closed sets strictly
+containing Z. Let
+
+  N*_Z = the maximum size of such a family (or any upper bound for it).
+
+The charge −w(Z)/N*_Z per use is then still sound: e receives at most N*_Z · (−w(Z))/N*_Z = |w(e)|.
+
+**Theorem 12.13 (sharpened collapse charging).** Theorem 10.3 holds verbatim with N_Z replaced by
+N*_Z in c′_P.
+
+**Uniform closures.** For U_{r,k} the complement of a positive C ⊋ Z is a closed (k−c)-set in the
+(k−|Z|)-set [k]∖Z. Compatibility says exactly that these complements pairwise intersect. By EKR, layer
+by layer,
+
+  N*_Z ≤ Σ_{c positive, c > |Z|} ( C(n−1, s−1) if n ≥ 2s, else C(n, s) ),  with n = k − |Z| and s = k − c.
+
+There is a gain at level |Z| exactly when n ≥ 2s for some positive size c, that is, when
+|Z| ≤ 2c − k = w(C). There the gain is a factor of at least n/s ≥ 2 on that layer. For example, at U₉,₁₄:
+
+| |Z| | N_Z | N*_Z |
+|---|---|---|
+| 1 | 1716 | 792 |
+| 2 | 924 | 462 |
+| ≥ 3 | N_Z | N_Z |
+
+(`computations/trace_bound_general.py`, function `Nstar`.)

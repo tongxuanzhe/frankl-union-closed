@@ -8,7 +8,7 @@
 // max_P V(P) <= 0 (MODE 0, below) proves Frankl for every lattice with Max-J closure U_{r,k}.
 // This program only SEARCHES (simulated annealing) for families with large F: a positive F is
 // evidence only; a family with V > 0 and admissible G0 shows hypothesis (c) of Theorem 10.3 fails.
-// Usage: family_value_anneal r k seconds seed [MODE]
+// Usage: family_value_anneal r k seconds seed [MODE] [SEED_SUN]   (SEED_SUN=1: restarts begin at a sunflower) [EKR]  (EKR=1: denominators N*_Z of Lemma 10.6)
 #include <bits/stdc++.h>
 using namespace std;
 int r, k, FULLM;
@@ -24,7 +24,7 @@ bool compat(int C, int C2) { return (clS(FULLM & ~C2) & ~C) != 0 && (clS(FULLM &
 // intersection-closed because U_P is extensive and monotone).  Every admissible G contains G0, so
 // value(P) <= V(P); equality when G0 is admissible (checked exactly by ../family_value_exact.py).
 // MODE 0 (default): V(P).  MODE 1: the weaker F(P) of the first version (<P> u Rigid(P) only).
-int MODE = 0;
+int MODE = 0, SEED_SUN = 0, EKR = 0;
 vector<int> closedList;
 double evalF(const vector<int>& P) {
     double v = -k;
@@ -64,12 +64,19 @@ double evalF(const vector<int>& P) {
 int main(int argc, char** argv) {
     r = atoi(argv[1]); k = atoi(argv[2]); double T = atof(argv[3]); mt19937 rng(atoi(argv[4]));
     FULLM = (1 << k) - 1; if (argc > 5) MODE = atoi(argv[5]);
+    if (argc > 6) SEED_SUN = atoi(argv[6]);
+    if (argc > 7) EKR = atoi(argv[7]);
     kap.assign(1 << k, 0); wt.assign(1 << k, 0);
     for (int S = 0; S <= FULLM; S++) if (closedS(S)) { wt[S] = 2 * pc(S) - k; if (S != FULLM && 2 * pc(S) > k) pos.push_back(S); }
     for (int Z = 1; Z < FULLM; Z++) {
         if (!closedS(Z) || 2 * pc(Z) >= k) continue;
         int N = 0; for (int C : pos) if ((C & Z) == Z && C != Z) N++;
-        if (N) kap[Z] = (double)(k - 2 * pc(Z)) / N;
+        if (EKR) {   // Lemma 10.6: N*_Z = sum over positive sizes c > |Z| of the EKR bound for (k-c)-sets in k-|Z| points
+            auto bin = [](int n, int m) { double b = 1; if (m < 0 || m > n) return 0.0; for (int i = 0; i < m; i++) b = b * (n - i) / (i + 1); return b; };
+            double Ns = 0; int n = k - pc(Z);
+            for (int c = 0; c < r; c++) if (2 * c > k && c > pc(Z)) { int s2 = k - c; Ns += (n >= 2 * s2 && s2 >= 1) ? bin(n - 1, s2 - 1) : bin(n, s2); }
+            if (N) kap[Z] = (double)(k - 2 * pc(Z)) / Ns;
+        } else if (N) kap[Z] = (double)(k - 2 * pc(Z)) / N;
     }
     for (int S = 1; S < FULLM; S++) if (closedS(S)) closedList.push_back(S);
     auto t0 = chrono::steady_clock::now();
@@ -79,6 +86,14 @@ int main(int argc, char** argv) {
         double el = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
         if (el > T) break;
         vector<int> P{pos[rng() % pos.size()]};
+        if (SEED_SUN) {                      // start from a sunflower: all top-size sets containing a random core
+            int c = 0; for (int C : pos) c = max(c, pc(C));
+            int t = c - 1 - (int)(rng() % 3), core = 0;
+            vector<int> idx(k); iota(idx.begin(), idx.end(), 0); shuffle(idx.begin(), idx.end(), rng);
+            for (int i = 0; i < t; i++) core |= 1 << idx[i];
+            P.clear(); for (int C : pos) if (pc(C) == c && (C & core) == core) P.push_back(C);
+            if (P.size() > 120) P.resize(120);
+        }
         double cur = evalF(P);
         double temp = 1.0;
         for (int it = 0; it < 4000; it++) {

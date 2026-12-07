@@ -7,13 +7,13 @@ S <= Z <= U_P(S), where U_P(S) = cap_{C in P} ( cl(S u C^c) cap (C if S <= C els
 Every admissible G contains G0 = <P> u {S : U_P(S) = S}, and costs are >= 0, so min_G >= cost(G0).
 If G0 (closed under intersection) is itself admissible, value(P) = sum w - k - cost(G0) EXACTLY.
 Prints: compatibility check, admissibility of G0, and the exact value (or a lower-bound statement).
-Usage: python3 family_value_exact.py r k hexset hexset ...   (sets as hex bitmasks)"""
+Usage: python3 family_value_exact.py r k [ekr] hexset hexset ...   (sets as hex bitmasks; ekr: denominators N*_Z of Lemma 10.6)"""
 import sys
 from fractions import Fraction as Fr
 from math import comb
 
 
-def run(r, k, P):
+def run(r, k, P, ekr=False):
     FULL = (1 << k) - 1
     pc = lambda S: bin(S).count('1')
     closed = lambda S: pc(S) <= r - 1 or S == FULL
@@ -27,7 +27,12 @@ def run(r, k, P):
     N = {}
     def kappa(Z):
         if Z == 0 or w(Z) >= 0: return Fr(0)
-        if Z not in N: N[Z] = sum(1 for C in pos if C & Z == Z and C != Z)
+        if Z not in N:
+            if ekr:       # Lemma 10.6: uses of one element form a compatible family above Z (EKR per layer)
+                from trace_bound_general import Nstar
+                N[Z] = Nstar(r, k, pc(Z))
+            else:
+                N[Z] = sum(1 for C in pos if C & Z == Z and C != Z)
         return Fr(-w(Z), N[Z])
     def U(S):
         u = FULL
@@ -53,4 +58,5 @@ def run(r, k, P):
 
 if __name__ == "__main__":
     r, k = int(sys.argv[1]), int(sys.argv[2])
-    run(r, k, [int(h, 16) for h in sys.argv[3:]])
+    ekr = sys.argv[3] == 'ekr'
+    run(r, k, [int(h, 16) for h in sys.argv[3 + ekr:]], ekr)
