@@ -22,3 +22,12 @@ K=6 pair-graph classes=156 nodes=80534526 leaves=8680872 bad(labelled, pair-grap
 #   E<=9: unpruned 10045, pruned (restricted) 10045, identical: True
 #   E<=10: unpruned 21083, pruned (restricted) 21083, identical: True
 #   E<=11: unpruned 37810, pruned (restricted) 37810, identical: True
+#   E<=12: unpruned 57978, pruned (restricted) 57978, identical: True
+#   E<=13: unpruned 79278, pruned (restricted) 79278, identical: True
+#
+# E = 15 (all pairs closed) is checked by hand instead.  With every pair closed,
+# T = complement of {i,j} is a 4-set, so a space is exceptional iff NO 4-set is closed.
+# Then the triples are arbitrary (any 3-uniform hypergraph H), and at most one 5-set is
+# closed (two closed 5-sets would meet in a closed 4-set): 2^20 * 7 = 7,340,032 labelled
+# spaces (= 8,680,872 - 1,340,840 above).  Up to isomorphism (Burnside over S_6):
+# 2136 hypergraphs + 10688 (hypergraph, marked vertex) = 12,824, equal to the count above.

@@ -1,0 +1,11 @@
+# Aggregate of 4 parallel parts (tree split at size 11) of ./enum_lattices 16 dump16_k.txt 11 k 4 -1 15
+# (independent of the n <= 15 run in lattices_n9_to_15_summary.txt, which split at size 9)
+# n      lattices  OEIS_A006966  match  frankl_fail  mk3_fail  mk3_slack0  mk3_max_slack  triple_fail  mk3_slack-1
+11         37622         37622  yes       0         0           0             -2            0            0
+12        262776        262776  yes       0         0           0             -2            0            0
+13       2018305       2018305  yes       0         0           0             -2            0            0
+14      16873364      16873364  yes       0         0           0             -2            0            0
+15     152233518     152233518  yes       0         0           0             -1            0            1
+16    1471613387    1471613387  yes       0         0           1              0            0            0
+# The single lattice with slack 0 at n = 16 is B4; the single lattice with slack -1 at n = 15 is B4 minus a coatom
+# (see near_tight_n15_n16.txt).  No lattice with 16 elements has slack -1.

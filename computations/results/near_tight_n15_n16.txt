@@ -1,0 +1,4 @@
+# Lattices with MK3 slack >= -1 and n >= 15 found by the n <= 16 run (cover relations; 0 = bottom).
+# slack -1, n = 15: B4 minus a coatom.   slack 0, n = 16: B4.   Identified by checking that x -> {atoms below x} is an order-embedding.
+MK3_SLACK_-1 n=15 covers: 0<1 0<3 0<7 0<14 1<2 1<5 1<10 2<8 3<2 3<6 3<12 5<9 6<11 7<5 7<6 7<13 8<4 9<4 10<8 10<9 11<4 12<8 12<11 13<9 13<11 14<10 14<12 14<13
+MK3_SLACK_0 n=16 covers: 0<1 0<3 0<7 0<15 1<2 1<5 1<11 2<4 2<9 3<2 3<6 3<13 4<8 5<4 5<10 6<4 6<12 7<5 7<6 7<14 9<8 10<8 11<9 11<10 12<8 13<9 13<12 14<10 14<12 15<11 15<13 15<14

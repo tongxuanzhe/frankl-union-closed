@@ -304,16 +304,30 @@ isomorphism) that defeat the T-criterion for every pair. They are listed by
 `computations/bad_closures.cpp` (exact pruning; cross-checked against an
 unpruned search, see `computations/results/bad_closures_k6_summary.txt`).
 For each of them, `computations/mk3_lp_certificates.py` exhibits
-nonnegative **rational** weights w_ij on the 15 pairs (Σ w = 1) and y_r on
-the injection inequalities r of Lemma 2.13. It then checks in exact
+nonnegative **rational** weights w_ij on the 15 pairs (not all zero) and
+y_r ≥ 0 on the injection inequalities r of Lemma 2.13. The weights are read
+off the dual of an LP solved in floating point. It then checks in exact
 arithmetic that the linear form
 
     h(f) = Σ w_ij slack(i,j) − Σ_r y_r (LHS_r − RHS_r)
 
 has h_C ≤ 0 for C ≠ [6] and h_[6] + Σ_{C≠[6]} h_C ≤ 0. Since LHS_r − RHS_r ≤ 0,
 f(C) ≥ 1 and f([6]) = 1, this gives Σ w_ij slack(i,j) ≤ h(f) ≤ 0, so some
-pair has slack ≤ 0. All 109,826 certificates verify. The LP optimum,
-max over admissible f of min_{i<j} slack(i,j), is at most −5 in every case. ∎
+pair has slack ≤ 0. All 109,826 certificates verify
+(`results/lp_certificates_k6.txt`). Numerically, the LP optimum
+max_f min_{i<j} slack(i,j) is at most −5 in every case. This number is not
+used in the proof. ∎
+
+*Remark (a paper check of one subcase).* If all 15 pairs are closed, a space
+is exceptional iff no 4-set is closed. Then the closed sets are ∅, the
+singletons, the pairs, an arbitrary set of triples, at most one 5-set
+Q = [6] ∖ {p}, and [6]. This accounts for 12,824 of the 109,826 spaces. The
+uniform average over pairs already works:
+
+    Σ_C f(C)(2|C| − 6) ≤ −6f(∅) − 4·6 − 2·15 + 0 + 4f(Q) + 6 ≤ −2f(∅) − 48 < 0,
+
+using f(Q) ≤ f(∅) (Lemma 2.13 with C = Q, Y = ∅; drop the term if there is
+no closed 5-set).
 
 *Toward k ≥ 7.* The same scheme is a finite programme for each k:
 
@@ -391,13 +405,13 @@ instructions, and for how the enumeration was validated).
 | Range | Lattices checked | MK3 failures | MaxJ-MK3 failures |
 |---|---:|---:|---:|
 | all lattices with \|L\| ≤ 15 | 171,432,957 | 0 | 0 for \|L\| ≤ 13 (2,326,075 lattices) |
-| all lattices with \|L\| = 16 | see `computations/results/` | see results | — |
+| all lattices with \|L\| = 16 | 1,471,613,387 | 0 | — |
 | all lattices with \|J(L)\| ≤ 5 (any size, up to 32) | 1,385,552 labelled families on [5] | 0 | 0 |
 
 Validation:
-* The isomorphism classes generated for each n ≤ 15 agree exactly with OEIS
+* The isomorphism classes generated for each n ≤ 16 agree exactly with OEIS
   A006966 (1, 1, 1, 2, 5, 15, 53, 222, 1078, 5994, 37622, 262776, 2018305,
-  16873364, 152233518).
+  16873364, 152233518, 1471613387).
 * An independent brute-force program (`crosscheck_bruteforce.py`, which uses
   neither nauty nor Prop. 2.7) reproduces the counts and the MK3 statistics
   for n ≤ 9.
@@ -407,14 +421,15 @@ Validation:
 **Observed rigidity.** Define the *slack* σ(L) = min_{u≠v∈J}(|↑u| + |↑v|) − n
 (MK3 says σ ≤ 0).
 
-* Among all lattices with |L| ≤ 14, σ = 0 occurs for exactly three lattices:
-  C₃ (the 3-chain), B₂ and B₃.
-* σ = −1 occurs only for n ∈ {4, 5, 6, 7, 9}. The two cases with n = 9 are
-  1 ⊕ B₃ and B₃ with one atom-edge subdivided.
-* For 10 ≤ n ≤ 14, every lattice has σ ≤ −2. At n = 15, σ = −1 occurs, for
-  example for B₄ minus a coatom (deleting a meet-irreducible element leaves a
-  lattice). The pattern is 1 ⊕ B_k, B_k with a subdivided atom edge, and B_k
-  minus a coatom (the smallest of these are the σ = −1 cases at n = 7 and 9).
+* Among all lattices with |L| ≤ 16, σ = 0 occurs for exactly four lattices:
+  C₃ (the 3-chain), B₂, B₃ and B₄.
+* For |L| ≤ 16, σ = −1 occurs only for n ∈ {4, 5, 6, 7, 9, 15}. The two
+  cases with n = 9 are 1 ⊕ B₃ and B₃ with one atom-edge subdivided.
+* For n ∈ {10, …, 14, 16}, every lattice has σ ≤ −2, apart from B₄ at
+  n = 16. At n = 15, σ = −1 occurs for exactly one lattice, B₄ minus a
+  coatom (deleting a meet-irreducible element leaves a lattice). The pattern
+  is 1 ⊕ B_k, B_k with a subdivided atom edge, and B_k minus a coatom (the
+  smallest of these are the σ = −1 cases at n = 7 and 9).
   The near-Boolean searches up to 36 elements (§4 table, `near_boolean.txt`)
   found no other lattice with σ ≥ −1.
 * Among lattices with |J| ≤ 5, σ = 0 occurs only for C₃ and B₂, B₃, B₄, B₅.
@@ -456,9 +471,9 @@ small witnesses are listed.
 
 ## 7. What this does and does not establish
 
-* It establishes MK3 for every lattice with at most 15 elements (16 if the
-  run in `computations/results/` reports no failures) and for every lattice
-  with at most five join-irreducibles.
+* It establishes MK3 for every lattice with at most 16 elements
+  (1,643,046,344 lattices) and for every lattice with at most five
+  join-irreducibles.
 * It establishes MaxJ-MK3 (hence MK3, hence Frankl) for every finite lattice
   with at most six maximal join-irreducibles, whatever the size of the
   lattice. For at most four the proof is on paper. For five, it uses one small

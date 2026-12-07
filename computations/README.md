@@ -58,9 +58,10 @@ number with MK3 slack −1. When the tree is split, each part only counts sizes
 
 ## Validation of the enumeration
 
-* For every n ≤ 15, the number of isomorphism classes produced equals OEIS
+* For every n ≤ 16, the number of isomorphism classes produced equals OEIS
   A006966: 1, 1, 1, 2, 5, 15, 53, 222, 1078, 5994, 37622, 262776, 2018305,
-  16873364, 152233518.
+  16873364, 152233518, 1471613387. Sizes 11–15 were produced twice, by runs
+  split at different sizes, with identical statistics.
 * `crosscheck_bruteforce.py` reproduces, for n ≤ 9, the counts and also the
   MK3 statistics: number of tight lattices and maximum slack.
 * `enum_families` reproduces the numbers of Moore families on k ≤ 5 points:
@@ -71,7 +72,7 @@ number with MK3 slack −1. When the tree is split, each part only counts sizes
 | Check | Scope | Outcome |
 |---|---|---|
 | MK3 | all 171,432,957 lattices with \|L\| ≤ 15 | 0 failures (`lattices_*`) |
-| MK3 | all 1,471,613,387 lattices with \|L\| = 16 | see `lattices_n16_*` |
+| MK3 | all 1,471,613,387 lattices with \|L\| = 16 | 0 failures. Slack 0 only for B₄; no lattice of size 16 has slack −1 (`lattices_n16_*`, `near_tight_n15_n16.txt`) |
 | MK3, MaxJ-MK3 | all lattices with \|J\| ≤ 5 (1,385,552 labelled families on 5 points; lattices up to 32 elements) | 0 failures (`families_k_le_5.txt`) |
 | MaxJ-MK3, complement criterion, T-criterion | all 2,326,075 lattices with \|L\| ≤ 13 | 0 failures (`variants_n_le_13.txt`) |
 | MaxJ-MK3 for \|Max J\| = 6 (Theorem 2.14) | all 109,826 closure spaces on 6 points that defeat the T-criterion | exact LP certificate for every one; LP optimum ≤ −5 in all cases (`bad_closures_k6_summary.txt`, `lp_certificates_k6.txt`) |
@@ -80,8 +81,10 @@ number with MK3 slack −1. When the tree is split, each part only counts sizes
 | complement criterion | Π₄, Π₅, PG(2,2) and its dual | **fails** (no admissible pair). The criterion is not a general route. |
 | independent brute force | all lattices with \|L\| ≤ 9 | identical counts and MK3 statistics (`crosscheck_bruteforce_n_le_9.txt`) |
 
-Equality cases (slack 0) up to n = 14 are exactly C₃, B₂ and B₃. Among
-lattices with |J| ≤ 5 they are exactly C₃ and B₂, …, B₅.
+Equality cases (slack 0) up to n = 16 are exactly C₃, B₂, B₃ and B₄. Among
+lattices with |J| ≤ 5 they are exactly C₃ and B₂, …, B₅. Slack −1 occurs for
+n ∈ {4, 5, 6, 7, 9, 15} only (n ≤ 16). At n = 15 it occurs for exactly one
+lattice, B₄ minus a coatom.
 
 Frankl holds in every case, as it must: it is already known for all
 union-closed families with at most 50 members. The computations bear on the

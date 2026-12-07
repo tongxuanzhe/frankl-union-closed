@@ -1,0 +1,8 @@
+# ./enum_lattices 16 dump16_0.txt 11 0 4 -1 15   (part 0 of 4; counts sizes >= 11 only)
+# n  lattices  frankl_fail  mk3_fail  mk3_tight(slack=0)  mk3_max_slack  mk3_3_fail  mk3_slack=-1
+11         9406      0        0          0   -2        0          0
+12        66059      0        0          0   -2        0          0
+13       509824      0        0          0   -2        0          0
+14      4285857      0        0          0   -2        0          0
+15     38894575      0        0          0   -1        0          1
+16    378210406      0        0          1    0        0          0
