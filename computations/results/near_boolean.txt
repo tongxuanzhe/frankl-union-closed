@@ -1,0 +1,22 @@
+# depth 1: new lattices 14 (total 15)
+# depth 2: new lattices 280 (total 295)
+# depth 3: new lattices 6493 (total 6788)
+# depth 4: new lattices 156529 (total 163317)
+# depth 5: new lattices 3712799 (total 3876116)
+# seed B4 depth 5: lattices 3876116, MK3 failures 0, MaxJ-MK3 failures 0, slack in {-1,0}: 2, max slack among non-Boolean: -1
+# depth 1: new lattices 20 (total 21)
+# depth 2: new lattices 713 (total 734)
+# depth 3: new lattices 35560 (total 36294)
+# depth 4: new lattices 2001789 (total 2038083)
+# seed B5 depth 4: lattices 2038083, MK3 failures 0, MaxJ-MK3 failures 0, slack in {-1,0}: 2, max slack among non-Boolean: -1
+# depth 1: new lattices 57 (total 58)
+# depth 2: new lattices 3103 (total 3161)
+# depth 3: new lattices 160672 (total 163833)
+# seed B3xC3 depth 3: lattices 163833, MK3 failures 0, MaxJ-MK3 failures 0, slack in {-1,0}: 0, max slack among non-Boolean: -4
+# depth 1: new lattices 33 (total 34)
+# depth 2: new lattices 834 (total 868)
+NEAR n=15 |J|=4 slack=-1 maxJslack=-1 covers: 0<1 0<3 0<6 0<14 1<2 1<4 1<7 2<5 2<8 3<4 3<9 3<12 4<5 4<10 5<11 6<7 6<9 6<13 7<8 7<10 8<11 9<10 10<11 12<5 13<8 14<2 14<12 14<13
+# depth 3: new lattices 18042 (total 18910)
+BOOLEAN n=16 |J|=4 slack=0 maxJslack=0 covers: 0<1 0<3 0<6 0<15 1<2 1<4 1<7 2<5 2<8 3<4 3<9 3<13 4<5 4<10 5<11 6<7 6<9 6<14 7<8 7<10 8<11 9<10 9<12 10<11 12<11 13<5 13<12 14<8 14<12 15<2 15<13 15<14
+# depth 4: new lattices 354710 (total 373620)
+# seed B2xC3 depth 4: lattices 373620, MK3 failures 0, MaxJ-MK3 failures 0, slack in {-1,0}: 5, max slack among non-Boolean: -1

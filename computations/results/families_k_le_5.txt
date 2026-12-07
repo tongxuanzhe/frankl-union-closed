@@ -1,0 +1,4 @@
+k=2 families=7 frankl_fail=0 mk3_fail=0 mk3_tight=3 best_slack=0 maxJ_mk3_fail=0
+k=3 families=61 frankl_fail=0 mk3_fail=0 mk3_tight=22 best_slack=0 maxJ_mk3_fail=0
+k=4 families=2480 frankl_fail=0 mk3_fail=0 mk3_tight=132 best_slack=0 maxJ_mk3_fail=0
+k=5 families=1385552 frankl_fail=0 mk3_fail=0 mk3_tight=961 best_slack=0 maxJ_mk3_fail=0

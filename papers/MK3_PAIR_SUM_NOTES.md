@@ -1,0 +1,423 @@
+# The pair-sum strengthening MK3 of Frankl's conjecture: exact strength, elementary facts, and exhaustive verification on small lattices
+
+**Status of this note.** This note does **not** prove Frankl's union-closed
+sets conjecture. That conjecture remains open. The note contains:
+
+* exact statements;
+* complete paper proofs of a few elementary propositions (§2–§3);
+* a proof that MK3 restricted to lattices of the form K × 2 *is* Frankl's
+  conjecture for K (§3, Theorem 3.2), which fixes how strong MK3 is;
+* a complement criterion (Prop. 2.9). It yields MaxJ-MK3, hence MK3 and
+  Frankl, for every lattice with at most five maximal join-irreducibles
+  (Cor. 2.10, 2.11, Theorem 2.12; the case of five needs one small exhaustive
+  computation);
+* exhaustive computer verification of MK3 (and of a stronger variant) for all
+  small lattices (§4), with the programs in `computations/`;
+* conjectures suggested by the data (§5), and strengthenings that are false (§6).
+
+Grades used below: **[proof]** a complete paper proof is given here;
+**[computation]** an exhaustive finite check, reproducible with the programs and
+cross-validated as described in `computations/README.md`; **[conjecture]**
+open.
+
+---
+
+## 1. Statements
+
+Let L be a finite lattice, n = |L|, and J = J(L) its set of join-irreducible
+elements (elements with exactly one lower cover). For a ∈ L write
+↑a = {x ∈ L : x ≥ a}.
+
+**Frankl's conjecture, lattice form.** If n ≥ 2, then some u ∈ J has |↑u| ≤ n/2.
+
+This is equivalent to the union-closed sets conjecture. Given L, the family
+F_L = { J ∖ ↓a : a ∈ L } is union-closed. It contains ∅ (from a = ⊤), and
+|F_L| = n because a = ⋁(J ∩ ↓a). An element u ∈ J lies in exactly n − |↑u| of
+its members. Conversely, every finite union-closed family is, after merging
+twins and deleting reducible elements, of the form F_L.
+
+**MK3 (pair-sum Frankl).** If |J| ≥ 2 (equivalently n ≥ 3), then there are
+distinct u, v ∈ J with
+
+    |↑u| + |↑v| ≤ n.
+
+*Family form.* In a reduced union-closed family F there are distinct elements
+x ≠ y with |F_x| + |F_y| ≥ |F|. Equivalently (Prop. 2.1), at least as many
+members contain both x and y as contain neither.
+
+**MaxJ-MK3** (a strictly stronger form). If ⊤ ∉ J, then there are distinct
+**maximal** elements u, v of the poset (J, ≤) with |↑u| + |↑v| ≤ n.
+
+MK3 ⇒ Frankl is immediate: min(|↑u|, |↑v|) ≤ n/2. If ⊤ ∈ J, then ⊤ is the
+unique maximal join-irreducible, and MK3 holds by Cor. 2.3. So MaxJ-MK3 ⇒ MK3.
+
+---
+
+## 2. Elementary facts  [proof]
+
+For distinct u, v ∈ J put N(u,v) = L ∖ (↑u ∪ ↑v), the elements above neither.
+
+**Proposition 2.1 (exact identity).** For distinct u, v ∈ J,
+
+    |↑u| + |↑v| − n  =  |↑(u ∨ v)| − |N(u,v)|.
+
+*Proof.* ↑u ∩ ↑v = ↑(u ∨ v), so |↑u ∪ ↑v| = |↑u| + |↑v| − |↑(u∨v)|.
+Also n = |↑u ∪ ↑v| + |N(u,v)|. ∎
+
+So MK3 asks for a pair with |↑(u∨v)| ≤ |N(u,v)|. In family language this is
+|F_{xy}| ≥ |F_{x̄ȳ}|. For a 2-set {x,y} ∈ F, the map S ↦ S ∪ {x,y} injects
+F_{x̄ȳ} into F_{xy}, which is the classical 2-set argument.
+
+**Proposition 2.2 (joins to the top).** If distinct u, v ∈ J satisfy
+u ∨ v = ⊤, then |↑u| + |↑v| ≤ n + 1 − |N(u,v)| ≤ n.
+
+*Proof.* |↑(u∨v)| = 1, and ⊥ ∈ N(u,v) because u, v ≠ ⊥. Apply 2.1. ∎
+
+**Corollary 2.3.** MK3 holds for L (n ≥ 3) in each of these cases:
+(a) ⊤ ∈ J; (b) J has exactly two maximal elements; (c) some two maximal
+join-irreducibles join to ⊤.
+In a counterexample to MK3, every two join-irreducibles lie below a common
+coatom, and J has at least three maximal elements.
+
+*Proof.* (a) Pair ⊤ with any other v ∈ J. (b),(c): ⋁ Max(J) = ⊤ because every
+join-irreducible lies below a maximal one and ⊤ = ⋁J, so in (b) the two
+maximal elements join to ⊤. Apply 2.2. For the last sentence: if u ∨ v < ⊤,
+then u ∨ v lies below some coatom. ∎
+
+**Proposition 2.4 (deleting a join-irreducible).** If u ∈ J(L), then L ∖ {u}
+with the induced order is a lattice. For v ∈ J(L) ∖ {u}, the size of ↑v drops
+by one if v < u and is unchanged otherwise.
+
+*Proof.* Let x, y ∈ L ∖ {u}. Their join x ∨ y in L is not u, since otherwise u
+would be the join of two strictly smaller elements. So L ∖ {u} is closed under
+∨ and contains ⊥. A finite join-semilattice with a least element is a lattice.
+The second sentence is clear. ∎
+
+**Proposition 2.5 (glued sums / upper intervals).** Let c ∈ L and K = [c, ⊤].
+Suppose every join-irreducible of K is join-irreducible in L. If |J(K)| ≥ 2
+and K satisfies MK3, then L satisfies MK3. In particular, if
+L = L₁ ⊕ L₂ is a glued sum (top of L₁ identified with bottom of L₂, |L₂| ≥ 2),
+then L satisfies MK3 whenever L₂ does or |L₂| = 2.
+
+*Proof.* For x ∈ K, ↑x is the same in K and in L, and |K| ≤ |L|.
+In a glued sum, take c to be the glued element. Every element of L₁ lies below
+every element of L₂ ∖ {c}, so lower covers in L₂ are unchanged. If |L₂| = 2,
+then ⊤ ∈ J(L), and Cor. 2.3(a) applies. ∎
+
+**Proposition 2.6 (distributive lattices).** Every finite distributive lattice
+with |J| ≥ 2 satisfies MaxJ-MK3, and hence MK3.
+
+*Proof.* Write L ≅ O(P), the down-sets of P = J. If P has a unique maximal
+element, then ⊤ ∈ J and Cor. 2.3 applies. Otherwise let p ≠ q be maximal in P.
+Then D ↦ D ∖ {p, q} injects {D : p, q ∈ D} into {D : p, q ∉ D}. Apply 2.1. ∎
+
+**Proposition 2.7 (extension lemma; basis of the enumerator).** Let P be a
+finite lattice, p ∈ P, and U an up-set of P with U ⊆ ↑p ∖ {p}. Suppose
+
+ (★) for every x ∈ P with x ≰ p, the set U ∩ ↑x is non-empty and has a least
+     element;
+
+and suppose U = ∅ only when p = ⊤_P. Add a new element u with ↓u ∖ {u} = ↓p
+and ↑u ∖ {u} = U. The result is a lattice L in which u is join-irreducible
+with lower cover p, and L ∖ {u} = P. Conversely, every pair (L, u) with
+u ∈ J(L) arises this way from P = L ∖ {u}, p = the lower cover of u, and
+U = ↑u ∖ {u}.
+
+*Proof.* Transitivity: if x ≤ u ≤ y with x, y ∈ P, then x ≤ p < y. The bottom
+of P stays the bottom. Two elements of P keep their P-join, because the only new
+upper bound u appears only when both are ≤ p, and then their P-join is ≤ p < u.
+If x ≤ p, then u ∨ x = u. If x ≰ p, then the upper bounds of {u, x} are exactly
+U ∩ ↑x, which has a least element by (★). So L is a finite join-semilattice with
+⊥, hence a lattice, and u has the single lower cover p.
+
+Conversely, let u ∈ J(L) have lower cover p. Then every x < u satisfies x ≤ p.
+P = L ∖ {u} is a lattice by 2.4, and U = ↑u ∖ {u} ⊆ ↑p ∖ {p} is an up-set. For
+x ≰ p we have x ≰ u, so u ∨ x is the least element of U ∩ ↑x. If U = ∅, then u
+is maximal, so u = ⊤_L. In that case every x ∈ P is < u, hence ≤ p, so
+p = ⊤_P. ∎
+
+**Proposition 2.8 (height ≤ 3).** Every finite lattice of height at most 3
+with n ≥ 3 satisfies MaxJ-MK3, and hence MK3.
+
+*Proof.* If ⊤ ∈ J, apply Cor. 2.3(a). Height 1 is impossible for n ≥ 3.
+Height 2 means L = M_k with k ≥ 2 atoms, and any two atoms join to ⊤. So
+assume height 3 and ⊤ ∉ J.
+
+If some atom a is also a coatom, then a ∨ b = ⊤ for every other atom b. So
+assume no atom is a coatom. Then every element other than ⊥ and ⊤ is an atom
+(rank 1) or a coatom of rank 2, and every coatom lies above at least one atom.
+
+Suppose the set C_J of join-irreducible coatoms is non-empty. Each c ∈ C_J
+covers exactly one atom. Let A₀ be the set of atoms below no element of C_J.
+Then Max(J) = C_J ∪ A₀, and it suffices to find two elements of Max(J) whose
+join is ⊤ (Cor. 2.3(c)).
+
+* If |C_J| ≥ 2, any two distinct coatoms join to ⊤.
+* If C_J = {c}, let a be the unique atom covered by c. If a were the only atom,
+  every coatom would lie above a alone and so be join-irreducible. Then c would
+  be the only coatom, and ⊤ ∈ J. So there is an atom b ≠ a. Since b ≰ c and c
+  is the only join-irreducible coatom, b ∈ A₀, and c ∨ b = ⊤.
+
+So assume every coatom covers at least two atoms. Then J = A (the atoms).
+Two atoms with no common coatom join to ⊤, and Prop. 2.2 applies. So assume
+every pair of atoms lies below a common coatom. That coatom is unique, since
+otherwise the pair would have no least upper bound. Hence (A, C), with
+incidence ≤, is a finite linear space: every two points lie on exactly one
+line, and every line has at least two points.
+
+Write r(a) for the number of lines through a. Then |↑a| = 2 + r(a) and
+n = 2 + |A| + |C|. Distinct lines through a meet only in a, and each contains
+another point, so r(a) ≤ |A| − 1.
+
+If there is only one line, then ⊤ covers only that coatom, so ⊤ ∈ J, which was
+excluded. Otherwise the de Bruijn–Erdős theorem gives |C| ≥ |A|. So for
+**any** two atoms a ≠ b,
+
+    |↑a| + |↑b| = 4 + r(a) + r(b) ≤ 2|A| + 2 ≤ |A| + |C| + 2 = n.
+
+Atoms are the maximal join-irreducibles here. ∎
+
+(Frankl, and hence this case of MK3, for small heights is presumably known.
+The point here is a complete self-contained argument for the pair version.)
+
+**Proposition 2.9 (complement criterion).** Let u ≠ v in J, c = u ∨ v, and
+
+    e = e(u,v) := ⋁ (J ∖ ↓c)        (e = ⊥ if J ⊆ ↓c).
+
+If e ≱ u and e ≱ v, then |↑(u∨v)| ≤ |↓e| ≤ |N(u,v)|, and therefore
+|↑u| + |↑v| ≤ n.
+
+*Proof.* For a ≥ c, put β(a) = ⋁{x ∈ J : x ≤ a, x ≰ c} ≤ e. Every
+join-irreducible below a lies below c or below β(a), and a = ⋁(J ∩ ↓a). Hence
+c ∨ β(a) = a, so β is injective on ↑c, with values in ↓e. Since e ≱ u and
+e ≱ v, the down-set ↓e lies inside the down-set N(u,v). Apply Prop. 2.1. ∎
+
+**Corollary 2.10 (at most three maximal join-irreducibles).** If J has
+exactly three maximal elements m₁, m₂, m₃, then **every** pair m_i, m_j
+satisfies |↑m_i| + |↑m_j| ≤ n. Together with Cor. 2.3, MaxJ-MK3 (and so MK3)
+holds for every finite lattice with |Max(J)| ≤ 3.
+
+*Proof.* Let {i, j, k} = {1, 2, 3}. Every join-irreducible lies below some
+m_l, and those below m_i or m_j lie below m_i ∨ m_j. So J ∖ ↓(m_i ∨ m_j) ⊆ ↓m_k,
+and e(m_i, m_j) ≤ m_k. Distinct maximal join-irreducibles are incomparable,
+so e ≱ m_i and e ≱ m_j. Apply 2.9. ∎
+
+**Corollary 2.11 (at most four maximal join-irreducibles).** MaxJ-MK3 (and
+so MK3) holds for every finite lattice with |Max(J)| ≤ 4.
+
+*Proof.* Let Max(J) = {m₁, …, m_k}. For S ⊆ [k] put m_S = ⋁_{s∈S} m_s
+(m_∅ = ⊥) and cl(S) = {l : m_l ≤ m_S}. Singletons are closed, because the m_l
+are pairwise incomparable.
+
+For i ≠ j let T = [k] ∖ cl({i,j}). A join-irreducible not below m_i ∨ m_j lies
+below some m_l with l ∉ cl({i,j}). So e(m_i, m_j) ≤ m_T. Hence, by Prop. 2.9,
+the pair (m_i, m_j) is an MK3 pair as soon as i, j ∉ cl(T).
+
+The cases k ≤ 3 are Cor. 2.3 and 2.10. Let k = 4.
+
+* If some pair has |cl({i,j})| ≥ 3, then |T| ≤ 1. So cl(T) = T, which does
+  not contain i or j.
+* Otherwise cl({i,j}) = {i,j} for every pair. Take any pair. T is the other
+  pair, so cl(T) = T, which does not contain i or j. ∎
+
+*Limit of the method.* For k = 5 the closure on Max(J) can be the uniform
+matroid U₃,₅, where every three points span everything. Then i ∈ cl(T) for
+every pair, and the criterion gives nothing. In the lattice of flats of U₃,₅
+(17 elements), MaxJ-MK3 still holds by counting (|↑p| = 6 for each point, and
+6 + 6 ≤ 17).
+
+*Exact reduction for k = 5* (computation, `computations/bad_closures.py`).
+Among all closure spaces on 5 points in which ∅ and the singletons are
+closed, the T-criterion fails for every pair in exactly two, up to
+isomorphism:
+
+* (a) the uniform matroid U₃,₅: all pairs closed, any three points span;
+* (b) U₃,₅ with one additional closed 4-point set.
+
+On 4 points there are none, in agreement with Cor. 2.11. Both exceptional
+configurations yield to averaging over pairs.
+
+**Theorem 2.12 (five maximal join-irreducibles; computer-assisted in one
+step).** MaxJ-MK3 (and so MK3 and Frankl) holds for every finite lattice with
+|Max(J)| ≤ 5.
+
+*Proof.* The cases k ≤ 4 are Cor. 2.11. Let k = 5, and write
+B(a) = {l : m_l ≤ a}. Each B(a) is closed for cl. Put f(C) = |{a : B(a) = C}|
+for closed C. Then |↑m_i| = Σ_{C ∋ i} f(C) and n = Σ_C f(C). Summing over all
+10 pairs,
+
+    Σ_{i<j} (|↑m_i| + |↑m_j| − n) = Σ_C f(C)·[ (|C| choose 2) − (5−|C| choose 2) ]
+                                  = 2 Σ_C f(C)·(2|C| − 5).
+
+So it suffices that Σ_C f(C)(2|C| − 5) ≤ 0. If some pair satisfies the
+T-criterion we are done. Otherwise, by the exhaustive classification above,
+the closed sets are those of (a) or (b). In both cases f([5]) = 1 (only ⊤ is
+above all m_l) and f(∅) ≥ 1 (it counts ⊥).
+
+* (a) Closed sets have sizes 0, 1, 2 or 5. So the sum is
+  ≤ −5f(∅) + 5·1 ≤ 0.
+* (b) Let Q = [5] ∖ {p} be the closed 4-set. The elements with B(a) = Q form
+  [m_Q, ⊤). The map β of Prop. 2.9, with c = m_Q, sends a ∈ [m_Q, ⊤)
+  injectively to β(a) ≤ m_p, and β(a) ≠ m_p (otherwise a = m_Q ∨ m_p = ⊤). So
+  β(a) < m_p, hence B(β(a)) = ∅, and f(Q) ≤ f(∅).
+  Moreover f({i}) ≥ 1 (witness m_i) and f({i,j}) ≥ 1 (witness m_i ∨ m_j),
+  because every pair is closed. So the sum is
+  ≤ −5f(∅) − 3·5 − 1·10 + 3f(Q) + 5 ≤ −2f(∅) − 20 < 0. ∎
+
+The only computer-assisted step is the classification of closure spaces on
+5 points (`computations/bad_closures.py`, a few seconds; output in
+`results/bad_closures_k5.txt`).
+
+*Toward k = 6 and beyond.* The same scheme is a finite programme for each k:
+
+1. classify the closure spaces on k points that defeat the T-criterion;
+2. for each one, show by a weighted average over pairs (an LP whose
+   constraints are f(C) ≥ 1 for realised closed sets, and β-injection bounds
+   such as the one used in (b)) that some pair works.
+
+For k = 6 the classification is already a large but feasible computation.
+For unbounded k this programme cannot finish. A uniform argument is needed,
+and by Theorem 3.2 such an argument would prove Frankl's conjecture.
+
+*Remarks.*
+
+1. Checked exhaustively, the complement criterion holds for every lattice
+   with at most 12 elements: some pair satisfies it, and the pair can even be
+   taken among the maximal join-irreducibles. It is **false** in general. The
+   partition lattice Π₄ (15 elements), Π₅, and the lattice of flats of the Fano
+   plane PG(2,2) and its dual have **no** pair satisfying it. In these
+   geometric lattices the join-irreducibles outside a flat span everything.
+   MK3 still holds there with large slack. So the criterion settles a broad
+   class (in particular |Max(J)| ≤ 4), but it cannot be the general route.
+   The finer T-criterion of Cor. 2.11 holds for every lattice with at most 13
+   elements, whatever |Max(J)| is (`results/variants_n_le_13.txt`). It is
+   also defeated by matroid-like configurations (U₃,₅).
+2. The map β in the proof is the same for every pair. The only obstruction to
+   MK3 for the pair (u, v) is the set of a ≥ u ∨ v with β(a) ≥ u or β(a) ≥ v.
+   These are the "pentagon/overflow" configurations, and any further progress
+   has to count them.
+
+---
+
+## 3. How strong is MK3?  [proof]
+
+**Proposition 3.1 (products).** Let L = L₁ × L₂ with |L₁|, |L₂| ≥ 2. If L₁ and
+L₂ both satisfy Frankl, then L satisfies MK3.
+
+*Proof.* J(L₁ × L₂) = J(L₁) × {⊥} ∪ {⊥} × J(L₂), and
+|↑(u, ⊥)| = |↑u|·|L₂|, |↑(⊥, v)| = |L₁|·|↑v|. Take Frankl witnesses u ∈ J(L₁)
+and v ∈ J(L₂). Then |↑u||L₂| + |L₁||↑v| ≤ |L₁||L₂|/2 + |L₁||L₂|/2 = |L|. ∎
+
+**Theorem 3.2 (MK3 on K × 2 is Frankl on K).** Let K be a finite lattice with
+|K| ≥ 2 and let 2 be the two-element chain. Then
+
+    K × 2 satisfies MK3   ⟺   K satisfies Frankl.
+
+*Proof.* The join-irreducibles of K × 2 are the elements (u, 0) with u ∈ J(K),
+for which |↑(u,0)| = 2|↑u|, together with (⊥, 1), for which |↑(⊥,1)| = |K|.
+(⇐) This is Prop. 3.1, since 2 satisfies Frankl.
+(⇒) An MK3 pair is one of two kinds. It may be (u,0), (⊥,1), giving
+2|↑u| + |K| ≤ 2|K|, so |↑u| ≤ |K|/2. Or it may be (u,0), (v,0), giving
+|↑u| + |↑v| ≤ |K|, so min(|↑u|, |↑v|) ≤ |K|/2. Either way K satisfies Frankl. ∎
+
+**Consequence.** MK3 is not a shortcut to Frankl. Any proof of MK3 contains,
+on the subclass {K × 2}, a proof of Frankl's conjecture for every K. An
+inductive scheme for MK3 must therefore beat exactly the obstruction that an
+inductive scheme for Frankl must beat. The "pair" form does not avoid parity
+or boundary losses for free.
+
+**Corollary 3.3.** A minimal counterexample to MK3 is directly indecomposable,
+and by Prop. 2.5 it is not a glued sum L₁ ⊕ L₂ with |L₁|, |L₂| ≥ 2.
+
+*Proof.* Each factor of a nontrivial product is smaller. It therefore satisfies
+MK3, and hence Frankl, or it is the 2-chain, which satisfies Frankl. Apply
+Prop. 3.1. ∎
+
+---
+
+## 4. Exhaustive verification  [computation]
+
+The programs are in `computations/` (see its README for build and run
+instructions, and for how the enumeration was validated).
+
+| Range | Lattices checked | MK3 failures | MaxJ-MK3 failures |
+|---|---:|---:|---:|
+| all lattices with \|L\| ≤ 15 | 171,432,957 | 0 | 0 for \|L\| ≤ 13 (2,326,075 lattices) |
+| all lattices with \|L\| = 16 | see `computations/results/` | see results | — |
+| all lattices with \|J(L)\| ≤ 5 (any size, up to 32) | 1,385,552 labelled families on [5] | 0 | 0 |
+
+Validation:
+* The isomorphism classes generated for each n ≤ 15 agree exactly with OEIS
+  A006966 (1, 1, 1, 2, 5, 15, 53, 222, 1078, 5994, 37622, 262776, 2018305,
+  16873364, 152233518).
+* An independent brute-force program (`crosscheck_bruteforce.py`, which uses
+  neither nauty nor Prop. 2.7) reproduces the counts and the MK3 statistics
+  for n ≤ 9.
+* The family enumerator reproduces the Moore-family counts 2, 7, 61, 2480,
+  1385552.
+
+**Observed rigidity.** Define the *slack* σ(L) = min_{u≠v∈J}(|↑u| + |↑v|) − n
+(MK3 says σ ≤ 0).
+
+* Among all lattices with |L| ≤ 14, σ = 0 occurs for exactly three lattices:
+  C₃ (the 3-chain), B₂ and B₃.
+* σ = −1 occurs only for n ∈ {4, 5, 6, 7, 9}. The two cases with n = 9 are
+  1 ⊕ B₃ and B₃ with one atom-edge subdivided.
+* For 10 ≤ n ≤ 14, every lattice has σ ≤ −2. At n = 15, σ = −1 occurs, for
+  example for B₄ minus a coatom (deleting a meet-irreducible element leaves a
+  lattice). The pattern is 1 ⊕ B_k, B_k with a subdivided atom edge, and B_k
+  minus a coatom (the smallest of these are the σ = −1 cases at n = 7 and 9).
+  The near-Boolean searches up to 36 elements (§4 table, `near_boolean.txt`)
+  found no other lattice with σ ≥ −1.
+* Among lattices with |J| ≤ 5, σ = 0 occurs only for C₃ and B₂, B₃, B₄, B₅.
+
+---
+
+## 5. Conjectures suggested by the data  [conjecture]
+
+**Conjecture R (rigid MK3).** If |L| ≥ 3, then σ(L) ≤ 0, with equality if and
+only if L ≅ C₃ or L ≅ B_k (k ≥ 2).
+
+**Conjecture MaxJ-MK3.** As in §1.
+
+*Reformulation of MaxJ-MK3.* Let Max(J) = {m₁, …, m_k} and
+S(a) = {i : m_i ≰ a}. Then S(a ∧ b) = S(a) ∪ S(b), S(a) = ∅ iff a = ⊤, and
+S(⊥) = [k]. So 𝒯 = S(L) is a union-closed family on [k] carrying the weights
+w(T) = |S⁻¹(T)|, with w(∅) = 1. MaxJ-MK3 says that some pair i ≠ j has
+w-weight of {T : i, j ∉ T} at most the w-weight of {T : i, j ∈ T}.
+Averaging over all pairs shows this holds whenever the mean of |↑m_i| over the
+maximal join-irreducibles is ≤ n/2. Weighted union-closed statements are false
+in general, so any proof must use the special structure of these fibre weights.
+
+---
+
+## 6. Strengthenings that are false  [computation]
+
+The following were checked on all lattices with |L| ≤ 13. Each fails, and
+small witnesses are listed.
+
+| Variant | Statement | Smallest failure |
+|---|---|---|
+| pair with u ∨ v ≠ ⊤ | an MK3 pair whose join is not ⊤ (whenever such pairs exist) | C₄, the 4-chain |
+| incomparable pair | an MK3 pair with u ∥ v (whenever such pairs exist) | B₂ ⊕ 1, i.e. B₂ with a new top (n = 5) |
+| pair below a coatom | an MK3 pair with u ∨ v a coatom (whenever such pairs exist) | C₄, the 4-chain |
+| doubled inequality | a pair with 2·\|↑(u∨v)\| ≤ \|N(u,v)\| | C₃, B₂, B₃, two lattices with n = 9 (and B₄) |
+| triple sum | three distinct u, v, w ∈ J with \|↑u\|+\|↑v\|+\|↑w\| ≤ 3n/2 | 1 ⊕ B₂ (n = 5) |
+
+---
+
+## 7. What this does and does not establish
+
+* It establishes MK3 for every lattice with at most 15 elements (16 if the
+  run in `computations/results/` reports no failures) and for every lattice
+  with at most five join-irreducibles.
+* It establishes MaxJ-MK3 (hence MK3, hence Frankl) for every finite lattice
+  with at most five maximal join-irreducibles. The proof is on paper, except
+  for one exhaustive classification of closure spaces on 5 points.
+* It establishes that MK3 is at least as hard as Frankl, in the precise sense
+  of Theorem 3.2.
+* It does **not** prove Frankl's conjecture, MK3, or MaxJ-MK3 in general.
+  Frankl's conjecture for all union-closed families with at most 50 members,
+  or on a ground set of at most 12 elements, is already known from the
+  literature. The small-lattice computations here are evidence about the
+  stronger statement MK3, not new evidence for Frankl.

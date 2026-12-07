@@ -1,0 +1,79 @@
+# Computations: exhaustive checks of MK3 (pair-sum Frankl) on small lattices
+
+All results are exact integer computations. No floating point is involved in any
+verdict. Mathematical background and statements are in
+`../papers/MK3_PAIR_SUM_NOTES.md`.
+
+## Programs
+
+| File | What it does |
+|---|---|
+| `enum_lattices.cpp` | Generates every finite lattice with at most NMAX elements, up to isomorphism, by canonical augmentation (McKay). Each step adds one join-irreducible element (Prop. 2.7 of the notes). Isomorph rejection uses nauty. For every lattice it evaluates Frankl, MK3 and a triple-sum variant, and it can dump near-tight lattices. |
+| `enum_families.cpp` | Enumerates every labelled union-closed family on [k] that contains ∅, for k ≤ 5. This covers every lattice with at most 5 join-irreducibles, in dual form. It evaluates Frankl, MK3 and MaxJ-MK3. |
+| `crosscheck_bruteforce.py` | Independent brute force for n ≤ 9. It enumerates naturally labelled DAGs, tests the lattice axioms directly, and removes isomorphs by trying all permutations. It shares no code or method with the C++ enumerator. |
+| `anneal_mk3.cpp` | Simulated-annealing search for MK3 counterexamples among union-closed families on 6–12 points. Heuristic only; it proves nothing. |
+| `enum_variants.cpp` | `enum_lattices.cpp` plus diagnostics: MaxJ-MK3, the variants shown false (§6 of the notes), the complement criterion (Prop. 2.9) and the T-criterion (Cor. 2.11), tabulated by \|Max J\|. |
+| `near_boolean.cpp` | Exhaustive local search. Generates, up to isomorphism, every lattice within D add/delete-a-join-irreducible moves of a seed (B₄, B₅, B₃×C₃, B₂×C₃), up to 64 elements, and checks MK3 and MaxJ-MK3. |
+| `structured_lattices.py` | MK3 / MaxJ-MK3 on large structured lattices and their duals: weak orders, Tamari, partition, subgroup and face lattices, cyclic-window union-closed families (incl. the 30-element C₇ 3-window family), and the 11-element funnel. |
+| `bad_closures.py` | Classifies the closure spaces on k ≤ 5 points that defeat the T-criterion. This is the computer-assisted step of Theorem 2.12. |
+
+## Build
+
+```
+sudo apt-get install -y libnauty-dev          # nauty 2.8.8 was used
+g++ -O2 -std=c++17 -DWORDSIZE=64 -DMAXN=WORDSIZE enum_lattices.cpp \
+    -I/usr/include/x86_64-linux-gnu -lnautyL1 -o enum_lattices
+g++ -O2 -std=c++17 -DWORDSIZE=64 -DMAXN=WORDSIZE enum_variants.cpp \
+    -I/usr/include/x86_64-linux-gnu -lnautyL1 -o enum_variants
+g++ -O2 -std=c++17 enum_families.cpp -o enum_families
+g++ -O2 -std=c++17 anneal_mk3.cpp   -o anneal_mk3
+```
+
+## Run
+
+```
+./enum_lattices 14 near14.txt 0 0 1 -1 9     # n <= 14, single process, dump slack >= -1 for n >= 9
+# parallel: split the search tree at size 11 into 4 parts
+for k in 0 1 2 3; do ./enum_lattices 16 dump16_$k.txt 11 $k 4 -1 15 > out16_$k.txt & done
+./enum_variants 13 var13.txt
+./near_boolean B4 5        # all lattices within 5 moves of B4
+python3 structured_lattices.py
+python3 bad_closures.py 5
+./enum_families 5
+python3 crosscheck_bruteforce.py 9
+```
+
+Output columns of `enum_lattices`: `n`, number of lattices, Frankl failures,
+MK3 failures, number with MK3 slack 0, maximum MK3 slack, triple-sum failures,
+number with MK3 slack −1. When the tree is split, each part only counts sizes
+≥ SPLIT_SIZE; add the parts together (see `results/`).
+
+## Validation of the enumeration
+
+* For every n ≤ 15, the number of isomorphism classes produced equals OEIS
+  A006966: 1, 1, 1, 2, 5, 15, 53, 222, 1078, 5994, 37622, 262776, 2018305,
+  16873364, 152233518.
+* `crosscheck_bruteforce.py` reproduces, for n ≤ 9, the counts and also the
+  MK3 statistics: number of tight lattices and maximum slack.
+* `enum_families` reproduces the numbers of Moore families on k ≤ 5 points:
+  2, 7, 61, 2480, 1385552.
+
+## Results (details in `results/`)
+
+| Check | Scope | Outcome |
+|---|---|---|
+| MK3 | all 171,432,957 lattices with \|L\| ≤ 15 | 0 failures (`lattices_*`) |
+| MK3 | all 1,471,613,387 lattices with \|L\| = 16 | see `lattices_n16_*` |
+| MK3, MaxJ-MK3 | all lattices with \|J\| ≤ 5 (1,385,552 labelled families on 5 points; lattices up to 32 elements) | 0 failures (`families_k_le_5.txt`) |
+| MaxJ-MK3, complement criterion, T-criterion | all 2,326,075 lattices with \|L\| ≤ 13 | 0 failures (`variants_n_le_13.txt`) |
+| MK3, MaxJ-MK3 | 6.4 million lattices within 3–5 moves of B₄, B₅, B₃×C₃, B₂×C₃ (up to 36 elements) | 0 failures. The near-tight (slack −1) lattices found are 1 ⊕ B_k, B_k with a subdivided atom edge, and B₄ minus a coatom (`near_boolean.txt`) |
+| MK3, MaxJ-MK3 | 31 structured lattices, each with its dual, up to 720 elements | 0 failures; all far from tight except B₄ (`structured_lattices.txt`) |
+| complement criterion | Π₄, Π₅, PG(2,2) and its dual | **fails** (no admissible pair). The criterion is not a general route. |
+| independent brute force | all lattices with \|L\| ≤ 9 | identical counts and MK3 statistics (`crosscheck_bruteforce_n_le_9.txt`) |
+
+Equality cases (slack 0) up to n = 14 are exactly C₃, B₂ and B₃. Among
+lattices with |J| ≤ 5 they are exactly C₃ and B₂, …, B₅.
+
+Frankl holds in every case, as it must: it is already known for all
+union-closed families with at most 50 members. The computations bear on the
+**stronger** statement MK3 and its variants.

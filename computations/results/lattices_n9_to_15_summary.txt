@@ -1,0 +1,9 @@
+# Aggregate of 4 parallel parts (split at size 9) of ./enum_lattices 15 failfile 9 k 4
+# n  lattices  OEIS_A006966  frankl_fail  mk3_fail  mk3_slack0  mk3_max_slack  triple_fail
+ 9         1078         1078    0    0    0   -1      0
+10         5994         5994    0    0    0   -2      0
+11        37622        37622    0    0    0   -2      0
+12       262776       262776    0    0    0   -2      0
+13      2018305      2018305    0    0    0   -2      0
+14     16873364     16873364    0    0    0   -2      0
+15    152233518    152233518    0    0    0   -1      0
