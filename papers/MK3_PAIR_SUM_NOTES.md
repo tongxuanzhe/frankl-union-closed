@@ -492,13 +492,15 @@ small witnesses are listed.
   most six inclusion-maximal members. We have not found this statement in the
   literature, but we have not searched exhaustively.
 * It establishes Frankl (and AF-max) for every finite lattice whose Max-J
-  closure is U₅,₇ or U₆,₈ (Theorem 10.4, §10). These are lattices with seven
-  or eight maximal join-irreducibles, of any size. These two closure spaces
-  are exactly the ones where the fibre LP behind Theorem 2.14 fails. The
-  proof uses the collapse-charging criterion (Theorem 10.3) with a
-  computer-verified finite check, done by two independent implementations.
-  This is a narrow class; it is evidence that the method can see collapse,
-  not a step that covers all of k = 7.
+  closure is a uniform closure U_{r,k} with k ≤ 10 (Theorems 10.4 and 10.6,
+  §10). These are lattices with up to ten maximal join-irreducibles, of any
+  size. They include U₅,₇, U₆,₈, U₆,₉ and U₇,₉, exactly the closures where
+  the fibre LP behind Theorem 2.14 fails. The proof is the
+  collapse-charging criterion (Theorem 10.3) together with the rigidity
+  lemma, plus arithmetic checked exactly by computer. For U₅,₇ and U₆,₈ it
+  is a few lines by hand, and the full pattern check was also done by two
+  independent programs. This is a narrow class: it shows the method can
+  control collapse, not that it covers all of k = 7.
 * It establishes that MK3 is at least as hard as Frankl, in the precise sense
   of Theorem 3.2.
 * It does **not** prove Frankl's conjecture, MK3, or MaxJ-MK3 in general.
@@ -865,9 +867,9 @@ The largest value of Σ_i (2|↑m_i| − n) seen was −154, consistent with
 ≤ −98.
 
 **Scope and limits.**
-- U₆,₉ and U₇,₉ have far larger pattern spaces (stars of 56 sets). The
-  branch and bound did not finish on them within an hour; they remain
-  open.
+- U₆,₉ and U₇,₉ have far larger pattern spaces (stars of 56 sets), and the
+  branch and bound did not finish on them within an hour. §10.5 settles
+  them, and every other uniform closure with k ≤ 10, by a shorter argument.
 - (★) fails for most closure spaces. A positive closed set can meet the
   closure of its complement, and then residuals can themselves lie above
   maximal join-irreducibles. Handling that needs a recursive version of
@@ -877,3 +879,75 @@ The largest value of Σ_i (2|↑m_i| − n) seen was −154, consistent with
   general. The whole argument goes through verbatim with
   w_λ(S) = 2λ(S) − λ([k]) for any λ ≥ 0, which is the bridge to the
   certificates of Theorem 2.14.
+
+### 10.5 Rigidity, and all uniform closures with k ≤ 10  [proof]
+
+**Lemma 10.5 (rigidity).** Let C ∈ P_b and S ⊆ C. Then
+φ_b(S) ⊆ C ∩ cl(S ∪ C^c). In particular, if C ∩ cl(S ∪ C^c) = S, then S ∈ G_b,
+so m_S ∨ b is an element with B = S.
+
+*Proof.* Combine both parts of Lemma 10.2. ∎
+
+For the uniform closure U_{r,k}, the closed sets are all sets of size ≤ r−1
+together with [k]. If |S| + (k − |C|) ≤ r − 1, then S ∪ C^c is closed and S is
+rigid. So every served C pays, through its own rigid subsets alone,
+
+  rigid(s) = Σ_{t=1}^{min(r−1−k+s, s−1), 2t<k} C(s,t)·(k−2t)/N_t,  where s = |C|.
+
+In U_{r,k}, (★) holds automatically: a positive C has |C| > k/2, so
+|C^c| < k/2 < r − 1 and C^c is closed. Also W₀ = −Σ_{s=r}^{k−1} C(k,s)(2s−k) < 0.
+Two served sets are compatible iff their complements meet. So for each size
+s, the served sets of size s have complements forming an intersecting
+family, and there are at most C(k−1, k−s−1) of them (EKR).
+
+**This gives short human proofs of Theorem 10.4.**
+- U₅,₇: a served 4-set gains +1 and has 4 rigid singletons. Each costs
+  5/20 = 1/4, so the net is 0 and value ≤ −7.
+- U₆,₈: a served 5-set gains +2. It has 5 rigid singletons (6/35 each) and
+  10 rigid pairs (1/5 each), so the net is −6/7 and value ≤ −8.
+
+Both match the exact maxima found by computer.
+
+**Theorem 10.6.** Let L be a finite lattice whose Max-J closure is a uniform
+closure U_{r,k} with k ≤ 10 (any 2 ≤ r ≤ k − 1). Then
+
+  Σ_i (2|↑m_i| − n) ≤ W₀ < 0.
+
+So Frankl holds for L, and so does AF-max.
+
+*Proof.* Theorem 10.3 applies, with value(P) bounded by one of three
+arguments. `computations/collapse_charging_uniform.py` checks each case in
+exact rational arithmetic and prints the bound used.
+- **(A)** Every served size has net gain w(C) − rigid(s) ≤ 0. Then
+  value ≤ −k. This covers U₄,₅, U₅,₆, U₅,₇, U₆,₇, U₆,₈, U₇,₈, U₈,₁₀, and
+  trivially every r ≤ ⌊k/2⌋ + 1, where no positive closed set exists.
+- **(B)** The EKR-weighted sum Σ_s max(net(s), 0)·C(k−1, k−s−1) is < k. For
+  example, U₈,₉ gives value ≤ 28·516/5005 + 8·4/143 − 9 = −4211/715. This
+  also covers U₇,₉ (−77/9) and U₉,₁₀.
+- **(C)** Rigidity plus pairwise intersections. For C ∈ P, the partners
+  C′ ∈ P∖C meet C in sets Z = C ∩ C′ ∈ G_b.
+  - Z is *free* if it is rigid or has weight ≥ 0. At most F(s) partners
+    have free Z.
+  - Each costly Z is shared by at most M(s) partners and costs at least
+    c_min(s).
+  - So C pays at least rigid(s) + c_min(s)·⌈(p−1−F(s))/M(s)⌉, where p = |P|.
+
+  Maximise over p up to the EKR bound. U₆,₉ gives value ≤ −87/14: here
+  F = 0, M = 6, c_min = 1/7, net 1/2, and the worst case is p = 13.
+  U₇,₁₀ gives value ≤ −5/3. ∎
+
+The same three bounds settle *no* further case with k = 11, 12. Examples
+are U₇,₁₁ and U₈,₁₂; their pattern spaces need the full ∩-closure and
+confinement (the MILP of `collapse_charging_milp.py` or the branch and
+bound). As a floating-point cross-check, the MILP, which uses rigidity
+plus pairwise intersections, reproduces the exact maxima −4, −7 and −62/7
+for U₅,₇ and U₆,₈. It gives maxima −7.5 (U₆,₉), −8.98 (U₇,₉) and −5.89
+(U₈,₉), consistent with the exact bounds above.
+
+**What this shows about the programme.** For every uniform closure with
+k ≤ 10, the "collapse budget" is now a theorem. A residual b can push
+elements above maximal join-irreducibles (+w(C) for each served C). But
+the confinement it inherits from b ≤ m_{C^c} forces it to create low elements
+m_S ∨ b. By the uniqueness lemma these can be charged, and they more than
+pay for the gain. The general obstacle is that (★) fails for non-uniform
+closures, where residuals can themselves be collapsed.
