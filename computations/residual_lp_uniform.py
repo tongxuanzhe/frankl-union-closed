@@ -13,7 +13,7 @@ infeasible.  Invariant variables (orbit representatives):
 Each constraint orbit is represented by one row, written out by brute force over subsets for one
 representative, and then every variable is replaced by its orbit variable.
 
-Usage: python3 residual_lp_uniform.py r k [pairs(0/1)]
+Usage: python3 residual_lp_uniform.py r k [pairs(0/1)] [layered(0/1)]
 Prints the LP margin max min_i ex_i and the exactly verified certificate bound G (G < 1: proved)."""
 import sys
 from fractions import Fraction as Fr
@@ -23,7 +23,7 @@ from scipy.optimize import linprog
 from scipy.sparse import lil_matrix
 
 
-def build(r, k, pairs):
+def build(r, k, pairs, layered=False):
     FULL = (1 << k) - 1
     pc = lambda S: bin(S).count('1')
     closed = lambda S: pc(S) <= r - 1 or S == FULL
@@ -127,14 +127,55 @@ def build(r, k, pairs):
             r_ = {('u', d, z, c): comb(z, d) for (d, z2, c2) in Ms if (z2, c2) == (z, c)}
             r_[('f', z)] = r_.get(('f', z), 0) - 1
             rows.append((r_, -1))
+    # (Y) layered lift counts (notes 12.7).  y(S,C) = #{non-skeleton a with B(a) = C : phi_{rho(a)}(S) = S},
+    #     for C in K (positive), closed S strictly inside C.  Equivalently #{g at level S : C in Lift(g)}.
+    #     y(S,C) <= f(C) - 1,  y(S,C) <= f(S) - 1,  y(D,C) >= x(D,C);
+    #     T_S = sum_C y(S,C);  R_S = sum_g |Lift(g)|(|Lift(g)| - 1) >= 2q T_S - q(q+1)(f(S) - 1);
+    #     R_S <= sum_C [ Mfree(S,C) y(S,C) + sum_{S < T < C} M(S,T,C) v(S,T,C) ],  v <= y(S,C), v <= y(T,C).
+    if layered:
+        K = [c for c in cs if 2 * c > k]
+        Mfree, Mpaid = {}, {}
+        for c in K:
+            C = first(c)
+            for s_ in range(0, c):
+                S = first(s_); cnt = {}
+                for C2 in range(FULL + 1):
+                    if C2 == C or pc(C2) not in K or C2 & S != S: continue
+                    if cl(S | (FULL & ~C2)) & ~C == 0 or cl(S | (FULL & ~C)) & ~C2 == 0: continue
+                    t = pc(C & C2); cnt[t] = cnt.get(t, 0) + 1
+                Mfree[(s_, c)] = cnt.get(s_, 0) + cnt.get(c, 0)
+                for t, m in cnt.items():
+                    if s_ < t < c: Mpaid[(s_, t, c)] = Fr(m, comb(c - s_, t - s_))
+                rows.append(({('y', s_, c): 1, ('f', c): -1}, -1))
+                rows.append(({('y', s_, c): 1, ('f', s_): -1}, -1))
+                if ('x', s_, c) in {('x',) + kk for kk in xs}:
+                    rows.append(({('x', s_, c): 1, ('y', s_, c): -1}, 0))
+        for (s_, t, c) in Mpaid:
+            rows.append(({('v', s_, t, c): 1, ('y', s_, c): -1}, 0))
+            rows.append(({('v', s_, t, c): 1, ('y', t, c): -1}, 0))
+        for s_ in sorted(set(a for (a, c) in Mfree)):
+            Tr = {('y', s_, c): comb(k - s_, c - s_) for c in K if c > s_}
+            r_ = {('R', s_): 1}
+            for c in K:
+                if c <= s_: continue
+                r_[('y', s_, c)] = r_.get(('y', s_, c), 0) - comb(k - s_, c - s_) * Mfree[(s_, c)]
+                for (a, t, c2), M in Mpaid.items():
+                    if a == s_ and c2 == c:
+                        r_[('v', s_, t, c)] = -comb(k - s_, c - s_) * comb(c - s_, t - s_) * M
+            rows.append((r_, 0))
+            for q in range(1, sum(Tr.values()) + 1):
+                r_ = {key: 2 * q * v for key, v in Tr.items()}
+                r_[('f', s_)] = r_.get(('f', s_), 0) - q * (q + 1)
+                r_[('R', s_)] = -1
+                rows.append((r_, -q * (q + 1)))
     # (F)  ex_0 = sum_s f_s (2 C(k-1, s-1) - C(k, s)) + f_FULL  >= t
     exrow = {('f', s): 2 * comb(k - 1, s - 1) - comb(k, s) if s >= 1 else -1 for s in range(0, r)}
     exrow[('f', 'F')] = 1
     return rows, eqs, exrow
 
 
-def solve(r, k, pairs, eps=0.0):
-    rows, eqs, exrow = build(r, k, pairs)
+def solve(r, k, pairs, eps=0.0, layered=False):
+    rows, eqs, exrow = build(r, k, pairs, layered)
     keys = sorted({kk for rr, _ in rows + eqs for kk in rr} | set(exrow), key=str)
     idx = {kk: i for i, kk in enumerate(keys)}; n = len(keys); tj = n
     def mat(rs, extra=None):
@@ -186,9 +227,10 @@ def solve(r, k, pairs, eps=0.0):
 
 if __name__ == "__main__":
     r, k = int(sys.argv[1]), int(sys.argv[2]); pairs = len(sys.argv) > 3 and sys.argv[3] == '1'
-    m, G = solve(r, k, pairs, 0.0)
+    layered = len(sys.argv) > 4 and sys.argv[4] == '1'
+    m, G = solve(r, k, pairs, 0.0, layered)
     if not (G is not None and G < 1):
         for eps in (1e-6, 1e-8):
-            m2, G = solve(r, k, pairs, eps)
+            m2, G = solve(r, k, pairs, eps, layered)
             if G is not None and G < 1: break
-    print(f"U{r},{k} pairs={pairs}: LP margin={m}  exact G={G}  certified={G is not None and G < 1}", flush=True)
+    print(f"U{r},{k} pairs={pairs} layered={layered}: LP margin={m}  exact G={G}  certified={G is not None and G < 1}", flush=True)

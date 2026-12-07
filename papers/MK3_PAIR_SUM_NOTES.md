@@ -1384,3 +1384,80 @@ Turning this into linear cuts needs, for the shared elements, the same
 pair-count argument one level up: the residual β of a shared element plays
 the role of b. That is the next step. It is the first place where the
 recursion of "plan 1" (§11) appears in a concrete, checkable form.
+
+### 12.7 Layered lift counts, and the self-similar sharing ray  [proof + computation]
+
+The sharing leak of §12.6 suggests counting pairs at **every** level, not
+only at the residual level. Fix C ∈ K and a non-skeleton a with B(a) = C,
+and write φ_a = φ_{ρ(a)} (Lemma 10.1). For closed S ⊊ C put
+
+  y(S, C) = #{a : B(a) = C, a ≠ m_C, φ_a(S) = S}.
+
+For a non-skeleton g with B(g) = S, its **lift set** Lift(g) is the set of
+C ∈ K, C ⊋ S, such that a = m_C ∨ g is non-skeleton with B(a) = C and
+g = m_S ∨ ρ(a).
+
+**Lemma 12.9.**
+1. a ↦ g = m_S ∨ ρ(a) is a bijection from {a counted in y(S, C)} onto
+   {g : B(g) = S, C ∈ Lift(g)}. Hence Σ_{C∈K} y(S, C) = Σ_{B(g)=S} |Lift(g)|.
+2. If C ≠ C′ ∈ Lift(g) and T = C ∩ C′, then:
+   - φ_a(T) = T for a = m_C ∨ g, and likewise for C′;
+   - cl(S ∪ C′^c) ⊄ C and cl(S ∪ C^c) ⊄ C′.
+
+   So a pair with S ⊊ T ⊊ C puts a into y(T, C). The pairs with T = S or
+   T = C are free.
+3. y(D, C) ≥ x(D, C), y(S, C) ≤ f(C) − 1 and y(S, C) ≤ f(S) − 1.
+
+*Proof.*
+1. If φ_a(S) = S, then g is non-skeleton (ρ(a) ≰ m_S, since ρ(a) ≰ m_C).
+   Also m_C ∨ g = a, so C ∈ Lift(g). Conversely, Lift(g) ∋ C gives a with
+   g = m_S ∨ ρ(a) and B(g) = S. The map is injective because a = m_C ∨ g.
+2. m_T ∨ ρ(a) = m_T ∨ g lies below both a and a′ = m_{C′} ∨ g, so its B is T.
+   For the second claim: ρ(a′) ≤ m_{C′^c} (Lemma 12.1), so
+   g ≤ m_{S ∪ C′^c}, while g ≰ m_C.
+3. Part 1, together with ρ(a) = m_D ∨ ρ(a) when D = B(ρ(a)). ∎
+
+With R_S = Σ_{B(g)=S} |Lift(g)|(|Lift(g)| − 1), the secant cuts of
+Lemma 12.6 apply at every level S:
+
+  R_S ≥ 2q·Σ_C y(S,C) − q(q+1)(f(S) − 1).
+
+Part 2 gives the upper bound
+
+  R_S ≤ Σ_C [ M_free(S,C)·y(S,C) + Σ_{S⊊T⊊C} M(S,T,C)·v(S,T,C) ],
+  with v(S,T,C) ≤ min(y(S,C), y(T,C)).
+
+These **(Y) cuts** contain (P): take S = D. They are implemented for uniform
+closures (`residual_lp_uniform.py r k 1 1`). Alone they again certify U₆,₉
+(G = −55) and U₇,₁₀ (G = −83).
+
+**They do not settle U₇,₁₁, U₈,₁₁ or U₈,₁₂.** The LP's best invariant point
+at U₇,₁₁ changes character with scale:
+- with f(∅) fixed at 2, 5, 20 or 1001, the maximal average excess is
+  negative (about −209, −208, −206, −65);
+- with f(∅) = 10⁵ + 1 it is positive (≈ +14,160).
+
+Only these values were tested.
+
+The structure at f(∅) = 1001 is **self-similar sharing**:
+- 10³ residuals each serve about 32 six-sets (about 69 per six-set);
+- every closed set of size 2 to 5 carries about 4.7 non-skeleton elements;
+- every one of them lifts every six-set above it;
+- y(T, C) = f(T) − 1 at every level, and all pairs are paid at the next
+  level up, where they are again shared.
+
+The (Y) cuts are consistent with this because each level hands its cost to
+the level above. At the top level (5-sets inside 6-sets) every pair is
+free.
+
+So the residual-LP family, with all cuts found so far, stops at U₇,₁₁. Two
+outcomes are possible:
+- the self-similar sharing point is far from any real lattice, and a
+  further *global* constraint excludes it (one that relates the elements
+  at all levels to a single lattice, rather than level by level);
+- or it points to genuinely large lattices over U₇,₁₁ with strong collapse.
+  Their size would be at least of order 10⁵, which is out of reach of the
+  hill climbs of §8 and §11. That would make U₇,₁₁ the natural place to
+  look for a counterexample.
+
+Telling these apart is the next concrete problem.
