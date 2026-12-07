@@ -469,6 +469,8 @@ small witnesses are listed.
 | pair below a coatom | an MK3 pair with u ∨ v a coatom (whenever such pairs exist) | C₄, the 4-chain |
 | doubled inequality | a pair with 2·\|↑(u∨v)\| ≤ \|N(u,v)\| | C₃, B₂, B₃, two lattices with n = 9 (and B₄) |
 | triple sum | three distinct u, v, w ∈ J with \|↑u\|+\|↑v\|+\|↑w\| ≤ 3n/2 | 1 ⊕ B₂ (n = 5) |
+| AF-max (uniform average over Max J) | mean of \|↑m\| over maximal join-irreducibles ≤ n/2 (this would imply MaxJ-MK3 and Frankl) | none with n ≤ 15 (`results/afmax_n_le_15.txt`), but **false**: the closure lattice {∅, {2}, …, {k}} ∪ {S ∋ 1} on [k] with k = 6 (n = 38, Max J = the 6 atoms, \|↑\| = 17,17,17,17,17,32, so 2Σ − kn = +6). It fails for every k ≥ 6. |
+| per-residual | for each b, Σ_{a: ρ(a)=b}(2\|B(a)\| − k) ≤ 0, where ρ(a) = ⋁{x ∈ J : x ≤ a, x ≰ m_{B(a)}} | one lattice with n = 11 (`results/afmax_n_le_15.txt`) |
 
 ---
 
@@ -531,6 +533,15 @@ Lemma 2.13. This is an LP feasibility question for each closure space
   a finer bookkeeping of which b lie below which m_S. This is the most
   concrete lead found here. Either a new inequality excludes these profiles
   (giving Frankl for k = 7), or a lattice realises one (a counterexample).
+* A targeted search over closure systems with exactly this U₅,₇ skeleton
+  (`counterexample_search/u57.cpp`, 6–9 extra points) never got closer than
+  min_e (2·freq_e − n)/n ≈ −0.146. Real lattices of this shape look far from
+  the LP profile.
+* **Uniform averaging is not enough.** Uniform weights over pairs reduce
+  MaxJ-MK3 to AF-max (§6), and AF-max is false from k = 6 on. So any proof
+  along these lines must use non-uniform pair weights, as the certificates
+  of Theorem 2.14 do. The data hide this: AF-max has no counterexample with
+  n ≤ 15.
 * Direct searches (`counterexample_search/`) on union-closed families with
   13–15 points, and on closure systems given by Horn implications with 13–16
   points, never got past the Boolean equality case.
