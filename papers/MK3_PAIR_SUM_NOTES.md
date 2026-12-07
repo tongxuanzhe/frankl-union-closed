@@ -1461,3 +1461,80 @@ outcomes are possible:
   look for a counterexample.
 
 Telling these apart is the next concrete problem.
+
+### 12.8 Decoding the U₇,₁₁ failure  [computation, exact]
+
+`computations/residual_lp_decode.py 7 11` computes the maximising recession ray of the S₁₁-reduced LP,
+with all cuts (L), (H), (B), (P), (Y). Put f_s = 1 + F_s, drop the constants, and normalise F₀ = 1.
+- The average excess per unit along the ray is **1373/9555 > 0**. So the LP fails by scaling, not at a
+  finite point.
+- The ray was reconstructed exactly from its active set. All 1,479 rows hold in rational arithmetic
+  (`candidates/U7_11_ray.json`).
+- Per residual: 32 served six-sets (secant tight at q = 31, 32), 0.762 singleton elements, and density
+  496/105105 on every closed set of size 2–5. Every such element lifts every six-set above it.
+- The β-injection rows (B) are slack throughout. The ray lives entirely in the aggregated "who shares
+  which forced element" counts.
+
+The full diagnosis is in `papers/U7_11_DIAGNOSTICS.md`. In short, the LP never sees the actual family
+P_b served by one residual. So it misses the sets that confinement (Lemma 10.2) forces from three or
+more served sets at once.
+
+### 12.9 U₇,₁₁ settled: the trace bound  [proof + exact computation]
+
+Let U_{r,k} have a single positive size c = r − 1 (that is, 2(c−1) ≤ k < 2c). Put w = 2c − k and
+ρ = 2c − k. Let P be a pattern as in Theorem 10.3: c-sets with pairwise intersecting complements.
+For C ∈ P, its **traces** are Tr(C) = {C ∩ C′ : C′ ∈ P ∖ C}. Every trace has ρ + 1 ≤ |T| ≤ c − 1,
+and a trace of size t carries at most M_t = C(k − c, c − t) members of P.
+
+**Lemma 12.10 (forced subsets are determined by traces).** Let S ⊆ C ∈ P be closed. Then
+U_P(S) ∩ C = S, so S lies in every admissible G of Theorem 10.3, in either of these cases:
+- |S| ≤ ρ;
+- for every x ∈ C ∖ S there is a trace T ∈ Tr(C) with (S ⊆ T and x ∉ T) or (|S ∩ T| ≤ ρ and x ∈ T).
+
+*Proof.* U_P(S) = ⋂_{C′∈P} cl(S ∪ C′^c) ∩ (C′ if S ⊆ C′). The factor of C′ = C gives U_P(S) ⊆ C,
+and gives S itself if |S| ≤ ρ (then S ∪ C^c is closed). Now take C′ ≠ C with trace T, and recall that
+sets of size ≤ c are closed.
+- If S ⊆ C′ and |S| > ρ, then S ∪ C′^c is not closed, so the factor is C′, which removes every
+  x ∉ T.
+- If |S ∩ T| ≤ ρ, then S ∪ C′^c is closed, and its trace on C is S ∪ (C ∖ C′), which removes every
+  x ∈ T ∖ S.
+
+So U_P(S) ∩ C = S as soon as every x ∈ C ∖ S is removed. An admissible G must contain a member of
+[S, U_P(S)] = {S}. ∎
+
+Write h(Tr) for the sum of κ(S) = −w(S)/N_S over the forced S ⊊ C, with S ≠ ∅. Then:
+- h is monotone in the trace family;
+- value(P) ≤ Σ_{C∈P} (w − h(Tr(C))) − k;
+- each C has Σ_{T∈Tr(C)} M_|T| ≥ p − 1, where p = |P|.
+
+Hence, with H(m) = min{h(Tr) : Σ_T M_|T| ≥ m},
+
+  **value(P) ≤ p·(w − H(p − 1)) − k.**
+
+**Theorem 12.11.** Let L be a finite lattice whose Max-J closure is U₇,₁₁. Then
+Σ_i (2|↑m_i| − n) ≤ W₀ = −2299. In particular Frankl (and AF-max) holds for L.
+
+*Proof.* Theorem 10.3 applies: (★) holds, and W₀ < 0. It remains to show value(P) ≤ 0. Here c = 6,
+w = 1, ρ = 1, and M = (5, 10, 10, 5) for trace sizes 2..5.
+
+Since h is monotone, H(m) is attained by a minimal trace family. A minimal family with capacity ≥ m
+has at most ⌊m/5⌋ + 1 traces. `computations/trace_bound.py 7 11 exact` enumerates all of them for
+m ≤ 11 in exact arithmetic (`results/trace_bound_U7_11.txt`):
+- H(0) = 3/14;
+- H(m) = 83/126 for 1 ≤ m ≤ 5;
+- H(m) = 97/126 for 6 ≤ m ≤ 10;
+- H(11) = 25/21 > 1.
+
+So p(1 − H(p−1)) − 11 ≤ −1067/126 for p ≤ 11. For p ≥ 12, H(p−1) ≥ H(11) > 1 gives value ≤ −11. ∎
+
+*Checks.*
+- The trace rule was compared with a direct computation of U_P on random patterns: 445 (family, member)
+  pairs for U₇,₁₁ and 386 for U₈,₁₂, with 0 mismatches.
+- A MILP for H(m), solved independently with HiGHS, reproduces every value.
+- Annealing on the exact per-pattern objective never exceeds −8.95. This is consistent with the
+  bound −1067/126 ≈ −8.47.
+
+**Consequence for the LP programme.** The U₇,₁₁ ray of §12.8 is a ghost. It is excluded by structure
+that Theorem 10.3 already contains but the aggregated LP loses. The "missing inequality" was not a
+new lattice axiom: it was the per-residual family view. For non-uniform closures (no (★), no symmetry)
+the analogous step would be a per-C trace cut inside the LP.

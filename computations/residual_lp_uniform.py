@@ -23,7 +23,7 @@ from scipy.optimize import linprog
 from scipy.sparse import lil_matrix
 
 
-def build(r, k, pairs, layered=False):
+def build(r, k, pairs, layered=False, labels=None):
     FULL = (1 << k) - 1
     pc = lambda S: bin(S).count('1')
     closed = lambda S: pc(S) <= r - 1 or S == FULL
@@ -49,6 +49,9 @@ def build(r, k, pairs, layered=False):
         for D in subsets(U0(C)):
             if compatible(D, C): xs[(pc(D), c)] = xs.get((pc(D), c), 0) + 1
     rows, eqs = [], []                                 # rows: (dict, rhs) meaning dict.v <= rhs
+    def add(lab, row):                                 # labels (optional) run parallel to rows
+        rows.append(row)
+        if labels is not None: labels.append(lab)
     # (L)  f_c - sum_d (#D of size d) X_{d,c} = 1
     for c in cs:
         r_ = {('f', c): 1}
@@ -72,7 +75,7 @@ def build(r, k, pairs, layered=False):
                 for D in Ds:
                     if I[D] <= I[D0]: r_[('x', pc(D), c)] = r_.get(('x', pc(D), c), 0) + 1
                 for Y in I[D0]: r_[fkey(Y)] = r_.get(fkey(Y), 0) - 1
-                rows.append((r_, -len(I[D0])))
+                add(('H', c, z, key), (r_, -len(I[D0])))
     # (B)  Lemma 2.13: representative C = first(c); Y up to Stab(C) by (|Y & C|, |Y - C|)
     allclosed = [S for S in range(FULL + 1) if closed(S)]
     for c in cs:
@@ -88,7 +91,7 @@ def build(r, k, pairs, layered=False):
                 if C1 & C == C and (C1 & Zb) & ~Y == 0: r_[fkey(C1)] = r_.get(fkey(C1), 0) + 1
             for C2 in allclosed:
                 if C2 & Y == C2: r_[fkey(C2)] = r_.get(fkey(C2), 0) - 1
-            rows.append((r_, 0))
+            add(('B', c, key), (r_, 0))
     # (P)  pair-count cuts inside K = positive closed sets
     if pairs:
         K = [c for c in cs if 2 * c > k]
@@ -108,25 +111,25 @@ def build(r, k, pairs, layered=False):
                 for z, m in cnt.items():
                     Ms[(d, z, c)] = Fr(m, comb(c - d, z - d))      # per Z of size z with D <= Z <= C
         for (d, z, c), M in Ms.items():
-            rows.append(({('u', d, z, c): 1, ('x', d, c): -1}, 0))
+            add(('P:u<=x', d, z, c), ({('u', d, z, c): 1, ('x', d, c): -1}, 0))
         ds = sorted(set(d for (d, z, c) in Ms))
         for d in ds:
             r_ = {('Q', d): 1}
             for (d2, z, c), M in Ms.items():
                 if d2 == d: r_[('u', d, z, c)] = -comb(k - d, c - d) * comb(c - d, z - d) * M
-            rows.append((r_, 0))
+            add(('P:Q<=sumMu', d), (r_, 0))
             T = {('x', d, c): comb(k - d, c - d) for c in K if ('x', d, c) in {('x',) + kk for kk in xs}}
             Tmax = sum(T.values())
             for q in range(1, Tmax + 1):
                 r_ = {key: 2 * q * v for key, v in T.items()}
                 r_[('f', d)] = r_.get(('f', d), 0) - q * (q + 1)
                 r_[('Q', d)] = -1
-                rows.append((r_, -q * (q + 1)))
+                add(('P:secant', d, q), (r_, -q * (q + 1)))
         zc = sorted(set((z, c) for (d, z, c) in Ms))
         for z, c in zc:
             r_ = {('u', d, z, c): comb(z, d) for (d, z2, c2) in Ms if (z2, c2) == (z, c)}
             r_[('f', z)] = r_.get(('f', z), 0) - 1
-            rows.append((r_, -1))
+            add(('P:sum_u<=f-1', z, c), (r_, -1))
     # (Y) layered lift counts (notes 12.7).  y(S,C) = #{non-skeleton a with B(a) = C : phi_{rho(a)}(S) = S},
     #     for C in K (positive), closed S strictly inside C.  Equivalently #{g at level S : C in Lift(g)}.
     #     y(S,C) <= f(C) - 1,  y(S,C) <= f(S) - 1,  y(D,C) >= x(D,C);
@@ -146,13 +149,13 @@ def build(r, k, pairs, layered=False):
                 Mfree[(s_, c)] = cnt.get(s_, 0) + cnt.get(c, 0)
                 for t, m in cnt.items():
                     if s_ < t < c: Mpaid[(s_, t, c)] = Fr(m, comb(c - s_, t - s_))
-                rows.append(({('y', s_, c): 1, ('f', c): -1}, -1))
-                rows.append(({('y', s_, c): 1, ('f', s_): -1}, -1))
+                add(('Y:y<=f(C)-1', s_, c), ({('y', s_, c): 1, ('f', c): -1}, -1))
+                add(('Y:y<=f(S)-1', s_, c), ({('y', s_, c): 1, ('f', s_): -1}, -1))
                 if ('x', s_, c) in {('x',) + kk for kk in xs}:
-                    rows.append(({('x', s_, c): 1, ('y', s_, c): -1}, 0))
+                    add(('Y:x<=y', s_, c), ({('x', s_, c): 1, ('y', s_, c): -1}, 0))
         for (s_, t, c) in Mpaid:
-            rows.append(({('v', s_, t, c): 1, ('y', s_, c): -1}, 0))
-            rows.append(({('v', s_, t, c): 1, ('y', t, c): -1}, 0))
+            add(('Y:v<=y(S)', s_, t, c), ({('v', s_, t, c): 1, ('y', s_, c): -1}, 0))
+            add(('Y:v<=y(T)', s_, t, c), ({('v', s_, t, c): 1, ('y', t, c): -1}, 0))
         for s_ in sorted(set(a for (a, c) in Mfree)):
             Tr = {('y', s_, c): comb(k - s_, c - s_) for c in K if c > s_}
             r_ = {('R', s_): 1}
@@ -162,12 +165,12 @@ def build(r, k, pairs, layered=False):
                 for (a, t, c2), M in Mpaid.items():
                     if a == s_ and c2 == c:
                         r_[('v', s_, t, c)] = -comb(k - s_, c - s_) * comb(c - s_, t - s_) * M
-            rows.append((r_, 0))
+            add(('Y:R<=sumMv', s_), (r_, 0))
             for q in range(1, sum(Tr.values()) + 1):
                 r_ = {key: 2 * q * v for key, v in Tr.items()}
                 r_[('f', s_)] = r_.get(('f', s_), 0) - q * (q + 1)
                 r_[('R', s_)] = -1
-                rows.append((r_, -q * (q + 1)))
+                add(('Y:secant', s_, q), (r_, -q * (q + 1)))
     # (F)  ex_0 = sum_s f_s (2 C(k-1, s-1) - C(k, s)) + f_FULL  >= t
     exrow = {('f', s): 2 * comb(k - 1, s - 1) - comb(k, s) if s >= 1 else -1 for s in range(0, r)}
     exrow[('f', 'F')] = 1

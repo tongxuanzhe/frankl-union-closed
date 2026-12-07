@@ -1,0 +1,19 @@
+# family_value_anneal (MODE 0: exact confinement-forced objective V(P)), 600 s per run
+## fvb_7_11_1
+BEST F = -8.952381 |P| = 6 : 6aa 6a9 6b8 7a8 6ac 6e8
+## fvb_7_11_2
+BEST F = -8.952381 |P| = 6 : 599 49b 4d9 699 4b9 49d
+## fvb_8_11_1
+BEST F = -10.108586 |P| = 1 : 5d3
+## fvb_8_12_1
+BEST F = -9.194805 |P| = 6 : 9d5 9d3 9f1 bd1 9d9 dd1
+# MODE 1 (weaker objective: <P> u rigid only), 400 s per run -- superseded
+## fva_7_11_1
+BEST F = -4.500000 |P| = 21 : 437 639 535 6b1 731 635 5b1 4b3 533 671 4b5 4b9 539 571 633 475 43b 473 43d 4f1 479
+## fva_7_11_2
+BEST F = -4.500000 |P| = 21 : 62e 23b 32b 33a 32e 22f 2ea 2ae 2ba 63a 62b 72a 26e 3aa 2ab 26b 36a 6aa 66a 23e 27a
+## fva_8_11_1
+BEST F = 12.629509 |P| = 34 : 62f 2b7 6a7 2af 3a7 7f 5a7 52f 4af 16f ef 537 367 1af 4b7 567 f7 177 2e7 32f 23f bf 337 43f 46f 26f 1b7 277 727 637 667 13f 4e7 1e7
+## fva_8_12_1
+BEST F = 32.532468 |P| = 54 : f98 f70 f32 f91 f92 f38 f58 f46 f0e f15 fc1 fa2 fa1 f51 f52 f23 f2a f25 f8c fc4 fa4 f1c fd0 f61 f34 f62 f0b fa8 f07 f83 f1a f86 f29 f94 f16 f54 f43 f0d fe0 f89 f85 f4c fb0 f2c fc2 f19 f4a f8a f64 f26 f49 f31 f68 f13
+# exact values of the MODE-1 maximisers (family_value_exact.py): U7,11 -45/2, U8,11 -31063/396, U8,12 -12543/77
