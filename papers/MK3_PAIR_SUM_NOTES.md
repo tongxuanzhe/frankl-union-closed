@@ -301,8 +301,11 @@ following hold for every lattice:
 If some pair satisfies the T-criterion, Prop. 2.9 finishes. Otherwise the
 closure space is one of the **109,826** closure spaces on 6 points (up to
 isomorphism) that defeat the T-criterion for every pair. They are listed by
-`computations/bad_closures.cpp` (exact pruning; cross-checked against an
-unpruned search, see `computations/results/bad_closures_k6_summary.txt`).
+`computations/bad_closures.cpp` (exact pruning). The list was re-derived
+independently in two parts. An unpruned search covers the 97,002 spaces with
+at most 14 closed pairs. A hand count by Burnside's lemma covers the 12,824
+spaces with all 15 pairs closed (see the remark below, and
+`computations/results/bad_closures_k6_summary.txt`).
 For each of them, `computations/mk3_lp_certificates.py` exhibits
 nonnegative **rational** weights w_ij on the 15 pairs (not all zero) and
 y_r ≥ 0 on the injection inequalities r of Lemma 2.13. The weights are read
