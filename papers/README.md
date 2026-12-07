@@ -7,6 +7,6 @@
   (w†) is in preparation.
 - `MK3_PAIR_SUM_NOTES.md` — the pair-sum strengthening MK3: exact strength
   (MK3 on K × 2 is equivalent to Frankl on K), elementary propositions with
-  complete proofs, MaxJ-MK3 for at most five maximal join-irreducibles, and
+  complete proofs, MaxJ-MK3 for at most six maximal join-irreducibles, and
   exhaustive verification on small lattices. Does **not** prove Frankl's
   conjecture. Status: not externally reviewed.

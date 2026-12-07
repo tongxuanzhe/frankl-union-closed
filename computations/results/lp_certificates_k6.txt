@@ -1,0 +1,4 @@
+# python3 mk3_lp_certificates.py 6 <list>   (list split into two parts, run in parallel)
+K=6 configurations=59534 worst_max_t=-5.0 lp_positive_or_unbounded=0 certified=59534 uncertified=0
+K=6 configurations=50292 worst_max_t=-5.0 lp_positive_or_unbounded=0 certified=50292 uncertified=0
+# total: 109826 configurations, 109826 exact certificates verified, 0 uncertified, 0 with LP optimum > 0; worst LP optimum -5

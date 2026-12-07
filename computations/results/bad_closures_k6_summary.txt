@@ -1,0 +1,24 @@
+# ./bad_closures 6   (computations/bad_closures.cpp; ~17 min on one core)
+K=6 pair-graph classes=156 nodes=80534526 leaves=8680872 bad(labelled, pair-graph reps)=8680872 bad classes=109826
+#
+# Closure spaces on 6 points (empty set, singletons, [6] closed) for which the
+# T-criterion fails for every pair: 109,826 up to isomorphism.
+# Full list: bad_closures_k6.txt.gz (one line per space: its closed sets of size 2..5).
+#
+# Distribution by number of closed 2-sets (an isomorphism invariant):
+#   closed pairs:   3   4   5    6    7     8     9     10     11     12     13     14     15
+#   spaces:         2   6  47  247  933  2655  6155  11038  16727  20168  21300  17724  12824
+#
+# K = 5 with the same program: 2 spaces (U_{3,5}, and U_{3,5} plus one closed 4-set),
+# identical to bad_closures.py.
+#
+# Cross-check of the pruning: an unpruned search (intersection-closure only, pair
+# closures of size <= K-2 required, T-criterion tested at the leaves) was run on all
+# pair graphs with at most E closed pairs.  Its list of isomorphism classes is compared
+# with the restriction of the list above:
+#   E<=6: unpruned 302, pruned (restricted) 302, identical: True
+#   E<=7: unpruned 1235, pruned (restricted) 1235, identical: True
+#   E<=8: unpruned 3890, pruned (restricted) 3890, identical: True
+#   E<=9: unpruned 10045, pruned (restricted) 10045, identical: True
+#   E<=10: unpruned 21083, pruned (restricted) 21083, identical: True
+#   E<=11: unpruned 37810, pruned (restricted) 37810, identical: True

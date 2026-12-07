@@ -7,10 +7,11 @@ sets conjecture. That conjecture remains open. The note contains:
 * complete paper proofs of a few elementary propositions (§2–§3);
 * a proof that MK3 restricted to lattices of the form K × 2 *is* Frankl's
   conjecture for K (§3, Theorem 3.2), which fixes how strong MK3 is;
-* a complement criterion (Prop. 2.9). It yields MaxJ-MK3, hence MK3 and
-  Frankl, for every lattice with at most five maximal join-irreducibles
-  (Cor. 2.10, 2.11, Theorem 2.12; the case of five needs one small exhaustive
-  computation);
+* a complement criterion (Prop. 2.9) and an injection lemma (Lemma 2.13).
+  They yield MaxJ-MK3, hence MK3 and Frankl, for every lattice with at most
+  six maximal join-irreducibles (Cor. 2.10, 2.11, Theorems 2.12, 2.14). The
+  case of five needs one small exhaustive computation. The case of six needs
+  a larger classification plus exact LP certificates;
 * exhaustive computer verification of MK3 (and of a stronger variant) for all
   small lattices (§4), with the programs in `computations/`;
 * conjectures suggested by the data (§5), and strengthenings that are false (§6).
@@ -266,18 +267,65 @@ above all m_l) and f(∅) ≥ 1 (it counts ⊥).
 
 The only computer-assisted step is the classification of closure spaces on
 5 points (`computations/bad_closures.py`, a few seconds; output in
-`results/bad_closures_k5.txt`).
+`results/bad_closures_k5.txt`; reproduced by `computations/bad_closures.cpp 5`).
 
-*Toward k = 6 and beyond.* The same scheme is a finite programme for each k:
+**Lemma 2.13 (β-injection, general form).** Let Max(J) = {m₁, …, m_k}, let
+C be closed with ∅ ≠ C ≠ [k], R = [k] ∖ C and Z = cl(R). Then
+β(a) = ⋁{x ∈ J : x ≤ a, x ≰ m_C} maps ↑m_C injectively into ↓m_R, with
+B(β(a)) ⊆ B(a) ∩ Z. Consequently, for every closed Y with C ∩ Z ⊆ Y ⊆ Z,
+
+    #{a : B(a) ⊇ C, B(a) ∩ Z ⊆ Y}  ≤  #{b : B(b) ⊆ Y},
+
+that is, Σ_{C' ⊇ C, C' ∩ Z ⊆ Y} f(C') ≤ Σ_{C'' ⊆ Y} f(C'').
+In particular |↑m_C| ≤ |↓m_R| for every partition [k] = C ⊔ R.
+
+*Proof.* A join-irreducible x with x ≰ m_C is below some m_l, and l ∉ C (else
+x ≤ m_C); so x ≤ m_R and β(a) ≤ m_R. Injectivity is as in Prop. 2.9:
+m_C ∨ β(a) = a. Finally β(a) ≤ a and β(a) ≤ m_R give
+B(β(a)) ⊆ B(a) ∩ B(m_R) = B(a) ∩ Z. If B(a) ∩ Z ⊆ Y, then B(β(a)) ⊆ Y. ∎
+
+(The bound f(Q) ≤ f(∅) in case (b) above is the instance C = Q, Y = ∅.)
+
+**Theorem 2.14 (six maximal join-irreducibles; computer-assisted).**
+MaxJ-MK3 (and so MK3 and Frankl) holds for every finite lattice with
+|Max(J)| = 6, hence for every finite lattice with |Max(J)| ≤ 6.
+
+*Proof.* Write f, B, cl as in the proof of Theorem 2.12, with k = 6. The
+following hold for every lattice:
+
+* f(C) ≥ 1 for every closed C (witness m_C), and f([6]) = 1;
+* slack(i,j) := |↑m_i| + |↑m_j| − n = Σ_{C ∋ i,j} f(C) − Σ_{C ∌ i,j} f(C)
+  (Prop. 2.1);
+* the injection inequalities of Lemma 2.13.
+
+If some pair satisfies the T-criterion, Prop. 2.9 finishes. Otherwise the
+closure space is one of the **109,826** closure spaces on 6 points (up to
+isomorphism) that defeat the T-criterion for every pair. They are listed by
+`computations/bad_closures.cpp` (exact pruning; cross-checked against an
+unpruned search, see `computations/results/bad_closures_k6_summary.txt`).
+For each of them, `computations/mk3_lp_certificates.py` exhibits
+nonnegative **rational** weights w_ij on the 15 pairs (Σ w = 1) and y_r on
+the injection inequalities r of Lemma 2.13. It then checks in exact
+arithmetic that the linear form
+
+    h(f) = Σ w_ij slack(i,j) − Σ_r y_r (LHS_r − RHS_r)
+
+has h_C ≤ 0 for C ≠ [6] and h_[6] + Σ_{C≠[6]} h_C ≤ 0. Since LHS_r − RHS_r ≤ 0,
+f(C) ≥ 1 and f([6]) = 1, this gives Σ w_ij slack(i,j) ≤ h(f) ≤ 0, so some
+pair has slack ≤ 0. All 109,826 certificates verify. The LP optimum,
+max over admissible f of min_{i<j} slack(i,j), is at most −5 in every case. ∎
+
+*Toward k ≥ 7.* The same scheme is a finite programme for each k:
 
 1. classify the closure spaces on k points that defeat the T-criterion;
-2. for each one, show by a weighted average over pairs (an LP whose
-   constraints are f(C) ≥ 1 for realised closed sets, and β-injection bounds
-   such as the one used in (b)) that some pair works.
+2. for each one, find an exact LP certificate as above.
 
-For k = 6 the classification is already a large but feasible computation.
-For unbounded k this programme cannot finish. A uniform argument is needed,
-and by Theorem 3.2 such an argument would prove Frankl's conjecture.
+Already for k = 7 the first step is out of reach by this method. With all
+pairs closed, every 3-uniform hypergraph on 7 points gives an exceptional
+space, so there are more than 2³⁵/7! ≈ 6.8 million of them, and the full
+list is far larger. For unbounded k the programme cannot finish. A uniform
+argument is needed, and by Theorem 3.2 such an argument would prove
+Frankl's conjecture.
 
 *Remarks.*
 
@@ -412,8 +460,15 @@ small witnesses are listed.
   run in `computations/results/` reports no failures) and for every lattice
   with at most five join-irreducibles.
 * It establishes MaxJ-MK3 (hence MK3, hence Frankl) for every finite lattice
-  with at most five maximal join-irreducibles. The proof is on paper, except
-  for one exhaustive classification of closure spaces on 5 points.
+  with at most six maximal join-irreducibles, whatever the size of the
+  lattice. For at most four the proof is on paper. For five, it uses one small
+  exhaustive classification of closure spaces. For six, it uses a
+  classification of 109,826 closure spaces and an exactly verified LP
+  certificate for each. In the family language of §1 (F = F_L on the
+  universe J, where u ≤ v in J iff F_u ⊆ F_v for the stars
+  F_x = {A ∈ F : x ∈ A}), this says: Frankl holds whenever the stars have at
+  most six inclusion-maximal members. We have not found this statement in the
+  literature, but we have not searched exhaustively.
 * It establishes that MK3 is at least as hard as Frankl, in the precise sense
   of Theorem 3.2.
 * It does **not** prove Frankl's conjecture, MK3, or MaxJ-MK3 in general.

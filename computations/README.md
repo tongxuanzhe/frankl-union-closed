@@ -16,6 +16,9 @@ verdict. Mathematical background and statements are in
 | `near_boolean.cpp` | Exhaustive local search. Generates, up to isomorphism, every lattice within D add/delete-a-join-irreducible moves of a seed (B₄, B₅, B₃×C₃, B₂×C₃), up to 64 elements, and checks MK3 and MaxJ-MK3. |
 | `structured_lattices.py` | MK3 / MaxJ-MK3 on large structured lattices and their duals: weak orders, Tamari, partition, subgroup and face lattices, cyclic-window union-closed families (incl. the 30-element C₇ 3-window family), and the 11-element funnel. |
 | `bad_closures.py` | Classifies the closure spaces on k ≤ 5 points that defeat the T-criterion. This is the computer-assisted step of Theorem 2.12. |
+| `bad_closures.cpp` | The same classification with exact pruning, fast enough for k = 6 (first step of Theorem 2.14). Gives 2 spaces for k = 5 and 109,826 for k = 6, up to isomorphism. |
+| `bad_closures_unpruned.cpp` | Cross-check of `bad_closures.cpp`: the same enumeration without the T-criterion pruning, restricted to pair graphs with at most E closed pairs. |
+| `mk3_lp_certificates.py` | For each exceptional closure space, solves the LP of Theorem 2.14 (scipy/HiGHS). It then rationalizes the dual solution and **verifies it in exact rational arithmetic** as a certificate that some pair of maximal join-irreducibles has slack ≤ 0 (second step of Theorem 2.14). |
 
 ## Build
 
@@ -27,6 +30,9 @@ g++ -O2 -std=c++17 -DWORDSIZE=64 -DMAXN=WORDSIZE enum_variants.cpp \
     -I/usr/include/x86_64-linux-gnu -lnautyL1 -o enum_variants
 g++ -O2 -std=c++17 enum_families.cpp -o enum_families
 g++ -O2 -std=c++17 anneal_mk3.cpp   -o anneal_mk3
+g++ -O2 -std=c++17 bad_closures.cpp -o bad_closures
+g++ -O2 -std=c++17 bad_closures_unpruned.cpp -o bad_closures_unpruned
+pip install scipy numpy                       # for mk3_lp_certificates.py
 ```
 
 ## Run
@@ -39,6 +45,8 @@ for k in 0 1 2 3; do ./enum_lattices 16 dump16_$k.txt 11 $k 4 -1 15 > out16_$k.t
 ./near_boolean B4 5        # all lattices within 5 moves of B4
 python3 structured_lattices.py
 python3 bad_closures.py 5
+./bad_closures 6 > bad6.txt                   # ~15 min; 109,826 spaces
+python3 mk3_lp_certificates.py 6 bad6.txt     # ~20 min; exact certificate for each
 ./enum_families 5
 python3 crosscheck_bruteforce.py 9
 ```
@@ -66,6 +74,7 @@ number with MK3 slack −1. When the tree is split, each part only counts sizes
 | MK3 | all 1,471,613,387 lattices with \|L\| = 16 | see `lattices_n16_*` |
 | MK3, MaxJ-MK3 | all lattices with \|J\| ≤ 5 (1,385,552 labelled families on 5 points; lattices up to 32 elements) | 0 failures (`families_k_le_5.txt`) |
 | MaxJ-MK3, complement criterion, T-criterion | all 2,326,075 lattices with \|L\| ≤ 13 | 0 failures (`variants_n_le_13.txt`) |
+| MaxJ-MK3 for \|Max J\| = 6 (Theorem 2.14) | all 109,826 closure spaces on 6 points that defeat the T-criterion | exact LP certificate for every one; LP optimum ≤ −5 in all cases (`bad_closures_k6_summary.txt`, `lp_certificates_k6.txt`) |
 | MK3, MaxJ-MK3 | 6.4 million lattices within 3–5 moves of B₄, B₅, B₃×C₃, B₂×C₃ (up to 36 elements) | 0 failures. The near-tight (slack −1) lattices found are 1 ⊕ B_k, B_k with a subdivided atom edge, and B₄ minus a coatom (`near_boolean.txt`) |
 | MK3, MaxJ-MK3 | 31 structured lattices, each with its dual, up to 720 elements | 0 failures; all far from tight except B₄ (`structured_lattices.txt`) |
 | complement criterion | Π₄, Π₅, PG(2,2) and its dual | **fails** (no admissible pair). The criterion is not a general route. |
