@@ -1,0 +1,24 @@
+# Blacklist of resistant closures (plan, phase 2B).  A closure is RESISTANT when the residual LP with every
+# proved cut family ((L), (H), (B), pair cuts (P), layered cuts (Y)) does not certify it (margin t > 0).
+# Status codes: SETTLED (Frankl proved for every lattice with this Max-J closure, by the theorem named),
+# OPEN, OBSTRUCTED (a proved criterion is shown, exactly, to be insufficient).
+#
+# closure   LP status (pairs+layered)          current status
+U7,11       resistant: recession ray 1373/9555   SETTLED  Thm 12.11 (collapse charging + trace bound; ray decoded = ghost)
+U8,11       resistant                            SETTLED  Thm 12.15 (EKR-sharpened charging, Lemma 12.12) max value <= -9859/910
+U8,12       resistant                            SETTLED  Thm 12.15                                         max value <= -35/3
+U8,13       resistant                            SETTLED  Thm 12.15                                         max value <= -49/20
+U9,13       resistant                            OPEN     trace bound insufficient (H_8 stays < 3); no positive pattern found by annealing
+U9,14       resistant                            OPEN     Thm 10.3 OBSTRUCTED (sunflower t=6: +212/429); Thm 12.13 sunflower -108/11; trace bound +593/55 (p in 26..47)
+U10,14      resistant                            OPEN     not yet attacked by the trace bound
+# k >= 15: Theorem 12.13 itself is OBSTRUCTED by sunflowers (Prop. 12.14, exact, two programs):
+U9,15       not run                              OBSTRUCTED  sunflower t=6, p=36: +15/11
+U10,15      not run                              OBSTRUCTED  sunflower t=7, p=28: +31831/3762
+U10,16      not run                              OBSTRUCTED  sunflower t=7, p=36: +3648/143
+U10,17      not run                              OBSTRUCTED  sunflower t=7, p=45: +150/13
+U11,17      not run                              OBSTRUCTED  sunflower t=9, p=8:  +3378/1573
+#
+# Non-uniform closures: none resistant found.
+#   random dense closures without coloop: k=7 5,789 + 738, k=8 4,346 residual-only closures, all certified exactly;
+#   directed hill climbs maximising the LP margin (counterexample_search/residual_lp_climb.py), k=8 seeds 21, 22 and
+#   k=9 seed 31, 90 min each: see notes section 12 status board for the outcome.

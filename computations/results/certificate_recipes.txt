@@ -1,0 +1,9 @@
+# Phase 4: explicit weight recipes, exact rational checks (computations/certificate_mining.py)
+# samples: residual_lp_dense_sample.py 7 5 240 (738 residual-only closures), 8 15 900 (640)
+/tmp/claude-0/s/586341039601/scratchpad/dense7_5.pkl k=7: 738 closures, recipe R: {'uniform': 725, 'drop': 13}
+/tmp/claude-0/s/586341039601/scratchpad/dense7_5.pkl k=7: 738 closures; explicit recipe, EXACT: {'free(uniform)': 725, 'free': 13}
+/tmp/claude-0/s/586341039601/scratchpad/dense8_15.pkl k=8: 640 closures; explicit recipe, EXACT: {'free(uniform)': 636, 'free': 4}
+# named closures (recipe_free / recipe_hit + exact_recipe):
+P_5..P_9: free recipe = uniform, NOT certified; hitting recipe J0={centre}: certified, G = -20,-35,-54,-77,-104 (sum lambda = k-1)
+LC_W: free recipe J0=(1,2,3): certified, G = -18 (sum lambda 4); hitting recipe J0=(1,): not certified
+U5,7 U6,8 U7,9 U8,10: uniform, certified, G = -98, -160, -243, -350; U6,9 needs the pair cuts (P), not in exact_recipe

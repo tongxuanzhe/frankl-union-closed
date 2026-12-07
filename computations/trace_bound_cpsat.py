@@ -75,6 +75,7 @@ class Model:
         so = cp_model.CpSolver(); so.parameters.num_workers = workers; so.parameters.max_time_in_seconds = tlimit
         st = so.Solve(md)
         if st == cp_model.INFEASIBLE: return None, True
+        self.last_family = [self.traces[j] for j in range(len(t)) if so.Value(t[j])] if st in (cp_model.OPTIMAL, cp_model.FEASIBLE) else None
         lb = Fr(int(round(so.BestObjectiveBound())), self.L) + self.base
         val = Fr(int(round(so.ObjectiveValue())), self.L) + self.base
         return (val if st == cp_model.OPTIMAL else lb), st == cp_model.OPTIMAL

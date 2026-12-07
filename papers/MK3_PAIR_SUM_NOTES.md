@@ -1563,6 +1563,18 @@ containing Z. Let
 
 The charge −w(Z)/N*_Z per use is then still sound: e receives at most N*_Z · (−w(Z))/N*_Z = |w(e)|.
 
+**Remark 12.12′ (sharers have one closure above Z)** [proof]. If e = m_Z ∨ b₁ = m_Z ∨ b₂, then for every
+S ⊇ Z:
+
+  m_S ∨ b₁ = m_S ∨ m_Z ∨ b₁ = m_S ∨ e = m_S ∨ b₂.
+
+So φ_{b₁} = φ_{b₂} on ↑Z. By Lemma 10.2 applied to each sharer, this common closure is confined by every
+set C of every sharer's pattern: φ(S) ⊆ U_{P_{b₁} ∪ P_{b₂} ∪ …}(S) for S ⊇ Z.
+
+Heavy sharing at a low Z therefore forces large confined families above Z for *every* sharer. This is
+the multi-residual effect that §12.11 shows is needed for k ≥ 15. It is not yet turned into a
+criterion.
+
 **Theorem 12.13 (sharpened collapse charging).** Theorem 10.3 holds verbatim with N_Z replaced by
 N*_Z in c′_P.
 
@@ -1668,3 +1680,46 @@ bounds:
 Open: **U₉,₁₃, U₉,₁₄, U₁₀,₁₄**. For U₉,₁₄ the plain trace bound gives only +593/55. Its cheapest trace
 families put the partners of C in a few small traces (|T| = 3), and such partners meet *each other* in
 7-sets. The two-level "star bound" (`star_bound.py`) is designed to exploit this.
+
+### 12.13 Certificate mining: explicit weights  [computation, exact; conjecture]
+
+Plan phase 4 asks whether the certificates λ can be *written down* instead of solved for. The test
+is `computations/certificate_mining.py`:
+- fix λ by a formula;
+- find multipliers for (H) and (B) by an LP;
+- round them;
+- check in Fractions that λ·ex ≤ G < Σλ on the whole residual-LP polytope (`exact_recipe`).
+
+**Why uniform weights fail, when they do.** Call a closed set C ≠ [k] **free** if C ⊆ cl([k]∖C).
+
+Then I(D) ∋ C for Z = ∅, so no (H) row bounds f(C). This is not an artefact of the LP: the elements
+above m_C with B = C need not be limited by anything, and this is exactly the mechanism of the
+AF-max counterexample of §6.
+
+In every sampled closure where uniform weights fail, the recession ray of the uniform objective sits
+on a single *free positive* closed set (e.g. a 4-set for k = 7).
+
+**Free-set recipe.** Let J₀ be the smallest set (lexicographically first) such that every free closed
+C has 2|C ∖ J₀| ≤ k − |J₀|. Put λ = 1 on [k] ∖ J₀ and 0 on J₀. Results (exact; `results/certificate_recipes.txt`):
+
+| sample | closures | uniform (J₀ = ∅) | one point dropped | not certified |
+|---|---|---|---|---|
+| k = 7 residual-only | 738 | 725 | 13 | 0 |
+| k = 8 residual-only | 640 | 636 | 4 | 0 |
+
+The recipe also certifies:
+- LC_W (J₀ = {1, 2, 3}, G = −18);
+- U₅,₇, U₆,₈, U₇,₉, U₈,₁₀ (uniform).
+
+**Hitting-set recipe.** The punctured stars are not free-set cases: uniform weights fail there, and
+§9.2 shows no symmetric budget works. Let J₀ be a minimum hitting set of the (★)-defects
+C ∩ cl([k]∖C) of the positive closed sets C. This certifies P₅…P₉ with J₀ = {centre}, which is exactly
+the weight of Theorem 12.4. On generic k = 7 closures it over-corrects, so it is a second formula, not
+a replacement.
+
+**Conjecture 12.5-R** [conjecture]. For every coloop-free closure that the residual LP certifies, one
+of these explicit 0/1 weight vectors certifies it. Combined with a proof that the residual LP
+certifies every coloop-free closure, this would be a purely combinatorial route to Conjecture 12.5.
+
+*Open:* the uniform closures of the blacklist are not certified by the LP with any weights. There
+the obstacle is the LP itself (§12.8, §12.11), not the choice of λ.
