@@ -951,3 +951,70 @@ the confinement it inherits from b ≤ m_{C^c} forces it to create low elements
 m_S ∨ b. By the uniqueness lemma these can be charged, and they more than
 pay for the gain. The general obstacle is that (★) fails for non-uniform
 closures, where residuals can themselves be collapsed.
+
+## 11. Lifting from the skeleton: what a "collapse potential" can and cannot be  [computation + analysis]
+
+Section 10 proves, for special closures, Σ_i ex_i(L) ≤ W₀. Here
+ex_i(L) = 2|↑m_i| − n, and W₀ is the same sum for the **skeleton**
+L_𝒞, the lattice of closed sets of the Max-J closure, with all fibres equal
+to 1. A recursive "collapse potential" for arbitrary L would have to
+generalise this. This section tests what such a statement can possibly
+look like.
+
+Notation:
+- es_i = 2·#{C ∈ 𝒞 : i ∈ C} − |𝒞| is the skeleton excess;
+- d_i = ex_i(L) − es_i is the *lift*; it equals 2·#{non-skeleton a : i ∈ B(a)}
+  minus the number of non-skeleton elements.
+
+**The base case is open.** Every atomistic lattice is its own skeleton
+(d = 0). So any reduction of this kind ends at Frankl for atomistic
+lattices. That case contains the geometric lattices (atomistic upper
+semimodular), and as far as we know it is open. A lifting statement can
+therefore at best **reduce** Frankl to atomistic lattices. It cannot prove
+Frankl on its own.
+
+**Uniform weights are impossible on both sides.**
+- On the skeleton, uniform weights fail: the punctured star (§9) is
+  atomistic with Σ_i es_i > 0.
+- On the lift, uniform weights fail too: Σ_i d_i ≤ 0 holds for every
+  lattice with n ≤ 13, but fails for one lattice at n = 14. It fails more
+  strongly at n = 65 (Σ d = +18): there |J| = 9 and k = 8, so a single
+  non-maximal join-irreducible suffices. That example was rechecked
+  independently. Further failures were found by hill climbing at n = 83
+  and n = 672.
+- In these examples the lift raises exactly the points that already fail
+  Frankl in the skeleton (d = +14 there), while lowering the skeleton
+  witnesses.
+
+**Closure-determined weights fail as well.** Let W = {i : es_i ≤ 0} be the
+skeleton Frankl witnesses, which is closure data. The linear statement
+LC_W: Σ_{i∈W} d_i ≤ 0 would, together with Frankl for atomistic lattices,
+imply Frankl. It holds for n ≤ 13 and survives hill climbing on 9–11
+points, but it **fails at n = 14**. Data of the counterexample:
+- k = 7;
+- closed sets: ∅, the singletons, {1,…,5}, {0,…,5}, [7];
+- every point is a skeleton witness, d = (−1, 1, 1, 1, 1, 1, −3), so
+  Σ_W d = +1.
+
+Restricting to argmin es (LC_min) already fails at n = 13. So, as with R1
+in §8, the weights of any potential must depend on the fibres, not only on
+the closure.
+
+**What survives.** These hypotheses have no failure among all 19,199,439
+lattices with n ≤ 14, nor in any search
+(`results/lift_n_le_14.txt`, `enum_lift.cpp`, `lift_climb.cpp`):
+- **H_point:** some i has es_i ≤ 0 and d_i ≤ 0. That is, some skeleton
+  Frankl witness lies in at most half of the B-sets of the non-skeleton
+  elements.
+- **H_λ:** some probability vector λ has λ·es ≤ 0 and λ·d ≤ 0.
+
+Both imply Frankl, and both include Frankl for atomistic lattices. They
+are selection statements, not potentials: the good i depends on L.
+
+**Consequence for the proof programme.** A potential Ψ that is linear in
+the elements with fixed closure-determined weights, and that would prove
+Frankl by summing, does not exist in the forms tested: uniform, W-uniform,
+argmin-uniform. The positive results of §10 work because there (uniform
+closures, or (★)) symmetry makes the uniform weights legitimate. A general
+argument must choose its weights after seeing the fibres, as the LP
+certificates of Theorem 2.14 do.

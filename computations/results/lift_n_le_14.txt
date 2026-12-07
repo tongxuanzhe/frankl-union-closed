@@ -1,0 +1,13 @@
+# ./enum_lift 13 ; ./enum_lift 14 dump 10 PART 4 (PART = 0..3, summed).  Failures of each hypothesis.
+# H_point : some i with es_i <= 0 and d_i <= 0
+# H_lambda: some lambda >= 0, sum 1, with lambda.es <= 0 and lambda.d <= 0
+# LC_W    : sum over W = {i : es_i <= 0} of d_i <= 0         (weights determined by the closure)
+# LC_min  : sum over argmin es of d_i <= 0
+# sum_d   : sum over all i of d_i <= 0  (non-skeleton elements have average |B| <= k/2)
+#  n      lattices  H_point H_lambda  LC_W  LC_min  sum_d
+ 3..12   2,326,075 total     0     0     0      0      0
+ 13      2,018,305           0     0     0      1      0
+ 14     16,873,364           0     0     1      9      1
+# Skeleton (Max-J closure lattice) Frankl: no failure for n <= 14.
+# Beyond enumeration (hill climbing, lift_climb.cpp / lcw_climb.cpp, closure systems on 8-11 points):
+#   sum_d fails at n = 65, 83, 672 (n = 65 example rechecked independently); no LC_W or H_point failure found.
