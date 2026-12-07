@@ -1,0 +1,9 @@
+# ./enum_rule 12 ; ./enum_rule 14 f 10 k 4 (aggregated over 4 parts for n >= 10)
+# n lattices tested R1_fail R2_fail
+10 5994 4916 0 0
+11 37622 31628 0 0
+12 262776 225154 0 0
+13 2018305 1755529 0 1
+14 16873364 14855059 0 0
+# R1: some closure-minimal maximal join-irreducible satisfies Frankl.  R2: all of them do.
+# R2 fails at n = 13 (one lattice).  R1: no failure for n <= 14, but false at n = 99 (see notes section 6).

@@ -470,6 +470,8 @@ small witnesses are listed.
 | doubled inequality | a pair with 2·\|↑(u∨v)\| ≤ \|N(u,v)\| | C₃, B₂, B₃, two lattices with n = 9 (and B₄) |
 | triple sum | three distinct u, v, w ∈ J with \|↑u\|+\|↑v\|+\|↑w\| ≤ 3n/2 | 1 ⊕ B₂ (n = 5) |
 | AF-max (uniform average over Max J) | mean of \|↑m\| over maximal join-irreducibles ≤ n/2 (this would imply MaxJ-MK3 and Frankl) | none with n ≤ 15 (`results/afmax_n_le_15.txt`), but **false**: the closure lattice {∅, {2}, …, {k}} ∪ {S ∋ 1} on [k] with k = 6 (n = 38, Max J = the 6 atoms, \|↑\| = 17,17,17,17,17,32, so 2Σ − kn = +6). It fails for every k ≥ 6. |
+| R1 (closure localisation) | some maximal join-irreducible lying in the fewest closed sets of the Max-J closure satisfies \|↑m\| ≤ n/2 | none with n ≤ 14 (`results/closure_rule_n_le_14.txt`), but **false**: n = 99 (below) |
+| R2 | every such closure-minimal point satisfies Frankl | one lattice with n = 13 |
 | per-residual | for each b, Σ_{a: ρ(a)=b}(2\|B(a)\| − k) ≤ 0, where ρ(a) = ⋁{x ∈ J : x ≤ a, x ≰ m_{B(a)}} | one lattice with n = 11 (`results/afmax_n_le_15.txt`) |
 
 ---
@@ -567,3 +569,22 @@ extension of Theorem 2.14 to k = 7 needs an inequality that controls
 collapse, that is, one that bounds how many elements are generated above
 m_S by joins of join-irreducibles lying outside ↓m_S. This is where
 non-distributivity, the heart of the conjecture, enters.
+
+**Collapse defeats closure-only rules (counterexample to R1).** Take
+maximal points 0, 1, 2, 3 with Max-J closure: closed sets ∅, singletons,
+{0,1}, {0,2}, [4]. Below m₁ and m₂ hang blocks X₁, X₂ of t lower
+join-irreducibles. Every join x ∨ y with x ∈ X₁, y ∈ X₂ lies above m₃,
+which is collapse. As a closure system on 4 + 2t points: 1 → X₁, 2 → X₂,
+{x, y} → 3, and every non-closed set of maximal points forces everything.
+Point 3 is the **unique** point in the fewest closed sets (2), yet for
+t = 3 the lattice has n = 99 and |↑m₃| = 65 > 49.5. This was verified
+independently: lattice axioms, J, Max J and the up-set sizes were recomputed
+from the 99 closed sets. For t = 4: n = 323, |↑m₃| = 257 ≈ 0.80 n. Frankl
+still holds (m₁ and m₂ have |↑| = 3). Moral: collapse can push the up-set
+of any one prescribed maximal join-irreducible towards the whole lattice.
+So no rule that picks the Frankl witness from the closure space alone can
+work; the witness depends on the fibres. The symmetric attempts to lift
+*every* maximal join-irreducible at once
+(`counterexample_search/sym_collapse.py`, `r1_adv.py`) all fail. Lifting
+one point costs the free lower part, which deflates the points whose blocks
+are used. That trade-off is the mechanism a proof has to capture.
