@@ -1,0 +1,19 @@
+# Residual LP (notes section 12): random dense closures without coloop
+# counterexample_search/residual_lp_dense_sample.py k seed seconds out.pkl ; residual_lp_certify.py pickle out.pkl k
+# columns: coloop (skipped, coloop corollary) / fibre LP proves / only residual LP proves / neither
+## k=7, seeds 1-4, 500 s each
+7 {'coloop': 20399, 'old': 9347, 'new_only': 1412, 'neither': 0}
+7 {'coloop': 20352, 'old': 9265, 'new_only': 1423, 'neither': 0}
+7 {'coloop': 20150, 'old': 9188, 'new_only': 1419, 'neither': 0}
+7 {'coloop': 20396, 'old': 9239, 'new_only': 1535, 'neither': 0}
+## exact certificates (k=7)
+dense7_1.pkl: residual-only closures 1412, exactly certified 1412; neither 0
+dense7_2.pkl: residual-only closures 1423, exactly certified 1423; neither 0
+dense7_3.pkl: residual-only closures 1419, exactly certified 1418; neither 0
+dense7_4.pkl: residual-only closures 1535, exactly certified 1535; neither 0
+#   (dense7_3: 1419/1419 after adding the eps=0 fallback in residual_lp.certificate)
+## k=8, seeds 11-14, 1800 s each
+8 {'coloop': 9746, 'old': 4038, 'new_only': 1097, 'neither': 0}
+8 {'coloop': 9726, 'old': 4115, 'new_only': 1073, 'neither': 0}
+8 {'coloop': 9953, 'old': 4007, 'new_only': 1094, 'neither': 0}
+8 {'coloop': 10195, 'old': 3946, 'new_only': 1082, 'neither': 0}

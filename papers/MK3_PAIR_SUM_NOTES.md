@@ -501,6 +501,14 @@ small witnesses are listed.
   is a few lines by hand, and the full pattern check was also done by two
   independent programs. This is a narrow class: it shows the method can
   control collapse, not that it covers all of k = 7.
+* It establishes Frankl for every finite lattice whose Max-J closure is a
+  punctured star P_k, for every k (Theorem 12.4, a short proof by hand).
+  This is the family that defeats every symmetric budget (Theorem 9.2). It
+  also gives the residual LP (§12), a per-closure test without (★). It
+  certifies Frankl, with exact certificates, for U₅,₇, U₆,₈, U₇,₉ and U₈,₁₀
+  independently of §10, for U₆,₉ and U₇,₁₀ once the pair-count cuts of §12.5
+  are added, and for every sampled hard closure with k = 7.
+  These are samples, not a classification of k = 7.
 * It establishes that MK3 is at least as hard as Frankl, in the precise sense
   of Theorem 3.2.
 * It does **not** prove Frankl's conjecture, MK3, or MaxJ-MK3 in general.
@@ -997,8 +1005,10 @@ points, but it **fails at n = 14**. Data of the counterexample:
   Σ_W d = +1.
 
 Restricting to argmin es (LC_min) already fails at n = 13. So, as with R1
-in §8, the weights of any potential must depend on the fibres, not only on
-the closure.
+in §8, no fixed *rule* of this kind works. (This example has a coloop,
+point 6, so Frankl holds there by the coloop corollary. §12 shows that
+closure-determined weights do exist for this closure. What fails is the
+particular rule "uniform on W", not closure-determined weights as such.)
 
 **What survives.** These hypotheses have no failure among all 19,199,439
 lattices with n ≤ 14, nor in any search
@@ -1016,5 +1026,287 @@ the elements with fixed closure-determined weights, and that would prove
 Frankl by summing, does not exist in the forms tested: uniform, W-uniform,
 argmin-uniform. The positive results of §10 work because there (uniform
 closures, or (★)) symmetry makes the uniform weights legitimate. A general
-argument must choose its weights after seeing the fibres, as the LP
-certificates of Theorem 2.14 do.
+argument must choose its weights after seeing the closure, by something
+better than a fixed rule. The LP certificates of Theorem 2.14 do this, and
+§12 extends them with residual variables.
+
+## 12. The residual LP: closure-determined certificates without (★)  [proof + computation]
+
+§10 needs (★) or a uniform closure. This section drops both. Each
+non-skeleton element is tracked by the closed set B(ρ(a)) of its residual,
+and only inequalities valid in **every** lattice are kept. The result is one
+LP per closure space. If it is infeasible, Frankl holds for every lattice
+with that Max-J closure. The Farkas multipliers of the Frankl rows give a
+probability vector λ on [k], depending only on the closure, with
+λ·ex(L) < 1, and hence some ex_i(L) ≤ 0. Here ex_i = 2|↑m_i| − n. This is
+the plan-3 variant of the "H_λ" programme of §11, in its strongest form:
+the weights are closure-determined.
+
+### 12.1 The inequalities
+
+Fix a closure space (𝒞, cl) on [k] with ∅ and all singletons closed, and a
+lattice L whose Max-J closure it is. For closed C write
+f(C) = #{a : B(a) = C}. Then f(C) ≥ 1 (witness m_C) and f([k]) = 1 (an element
+above every m_i is above every join-irreducible, so it is ⊤). For
+C ∉ {∅, [k]} and closed D write
+
+  x(D, C) = #{a : B(a) = C, a ≠ m_C, B(ρ(a)) = D},
+
+where ρ(a) = ⋁{x ∈ J : x ≤ a, x ≰ m_C} is the residual of §10.1.
+
+**Lemma 12.1 (residual facts).** Let a ≠ m_C with B(a) = C ∉ {∅, [k]},
+b = ρ(a) and D = B(b). Then:
+1. a = m_C ∨ b;
+2. D ⊆ C ∩ cl(C^c);
+3. for every closed Z ⊆ C the element e = m_Z ∨ b satisfies
+   cl(Z ∪ D) ⊆ B(e) ⊆ C ∩ cl(Z ∪ C^c);
+4. e is not a skeleton element, and a = m_C ∨ e.
+
+*Proof.*
+1. Every join-irreducible below a lies below m_C or below b.
+2. A join-irreducible x ≤ b lies below some m_j. If j ∈ C then x ≤ m_C,
+   which is excluded. So j ∉ C, x ≤ m_{C^c}, and b ≤ m_{C^c}. Hence
+   D ⊆ B(m_{C^c}) = cl(C^c), and D ⊆ B(a) = C because b ≤ a.
+3. e ≥ m_Z ∨ m_D, so B(e) ⊇ cl(Z ∪ D). Also e ≤ a gives B(e) ⊆ C, and
+   e ≤ m_Z ∨ m_{C^c} gives B(e) ⊆ cl(Z ∪ C^c).
+4. m_C ∨ e = m_C ∨ b = a, because Z ⊆ C. If e = m_Y with Y = B(e) ⊆ C,
+   then a = m_C ∨ m_Y = m_C, a contradiction. ∎
+
+Call a closed D ⊆ C ∩ cl(C^c) **compatible** with C if, for every closed
+Z ⊆ C, cl(Z ∪ D) ⊆ C ∩ cl(Z ∪ C^c). By part 3, x(D, C) = 0 unless D is
+compatible. For compatible D and closed Z ⊊ C put
+
+  I_Z(D) = {Y ∈ 𝒞 : cl(Z ∪ D) ⊆ Y ⊆ C ∩ cl(Z ∪ C^c)}.
+
+**Lemma 12.2 (interval injection).** Let C ∉ {∅, [k]}, let Z ⊊ C be closed,
+and let D₀ be compatible with C. If C ∉ I_Z(D₀), then
+
+  Σ_{D : I_Z(D) ⊆ I_Z(D₀)} x(D, C)  ≤  Σ_{Y ∈ I_Z(D₀)} (f(Y) − 1).
+
+*Proof.* Send a non-skeleton a with B(a) = C and B(ρ(a)) = D to
+e = m_Z ∨ ρ(a).
+- By Lemma 12.1(4), a = m_C ∨ e, so the map is injective.
+- Also e is non-skeleton, with B(e) ∈ I_Z(D) ⊆ I_Z(D₀).
+- The right side counts all non-skeleton elements with B in I_Z(D₀). ∎
+
+The **residual LP** of the closure space has variables f(C) ≥ 1
+(f([k]) = 1) and x(D, C) ≥ 0 for compatible pairs, and these constraints:
+- **(L)** f(C) − 1 = Σ_D x(D, C) for C ∉ {∅, [k]};
+- **(H)** Lemma 12.2, for all C, Z and D₀ as there;
+- **(B)** the β-injection inequalities of Lemma 2.13;
+- **(F)** 2 Σ_{C ∋ i} f(C) − Σ_C f(C) ≥ 1 for every i ∈ [k]. This holds for
+  every i iff no maximal join-irreducible satisfies |↑m_i| ≤ n/2.
+
+Without the x-variables, (H) and (L), this is the fibre LP of §8 and
+Theorem 2.14.
+
+**Theorem 12.3.** If the residual LP of (𝒞, cl) is infeasible, every finite
+lattice with Max-J closure (𝒞, cl) has a maximal join-irreducible m_i with
+|↑m_i| ≤ n/2. In particular it satisfies Frankl.
+
+*Certificate.* `computations/residual_lp.py` (`certificate`) solves
+max t subject to ex_i ≥ t, with a small bonus ε·Σ v that buys strict dual
+slack. It rounds the multipliers λ ≥ 0 of the ex-rows and μ ≥ 0 of
+(H), (B) to rationals, and normalises Σλ = 1. It then sets the free
+multipliers ν_C of (L) exactly: each x(·, C) occurs in exactly one
+(L)-row, so the best ν_C is a maximum. Finally it checks in exact
+arithmetic that
+
+  g(v) = λ·ex(v) − Σ_r μ_r (A_r v − b_r) + Σ_C ν_C (L_C(v) − 1)
+
+has coefficient ≤ 0 on every variable that has only a lower bound. Then for
+every feasible v, λ·ex(v) ≤ g(v) ≤ G, the value of g at the lower bounds.
+If G < 1, the vector ex is not ≥ 1 everywhere. Since ex_i is an integer,
+some ex_i ≤ 0.
+
+### 12.2 Results  [computation, exact certificates]
+
+`computations/residual_lp_certify.py named`. "Margin" is the LP value
+max min_i ex_i (capped at 1); margin ≤ 0 means Frankl is proved. G is the
+exactly verified certificate bound.
+
+| closure | k | fibre LP margin | residual LP margin | exact G |
+|---|---|---|---|---|
+| U₅,₇ | 7 | 1 (fails) | −14 | −14 |
+| U₆,₈ | 8 | 1 (fails) | −20 | −20 |
+| U₇,₉ | 9 | 1 (fails) | −27 | −27 |
+| U₆,₉ | 9 | 1 (fails) | 1 (fails) | — |
+| punctured star P_k, k = 5..10 | k | −5, −3, 0, 0, 0, 0 | −5, −7, −9, −11, −13, −15 | same |
+| LC_W example of §11 | 7 | −7 | −7 | ≈ −7 |
+
+Over all uniform closures U_{r,k} with 5 ≤ k ≤ 10, the residual LP certifies
+every case except U₆,₉ and U₇,₁₀. The fibre LP fails at U₅,₇, U₆,₈, U₆,₉,
+U₇,₉, U₇,₁₀ and U₈,₁₀; the residual LP repairs four of these six. The two
+remaining cases need one residual serving many closed sets, whose pairwise
+intersections are then forced to carry elements (bound (C) of §10.5). The
+pair-count cuts of §12.5 express exactly this in linear form, and with them
+the LP certifies U₆,₉ (G = −55) and U₇,₁₀ (G = −83) as well.
+
+**Random hard closures (k = 7).** The sampler draws closures near the
+uniform ones, where collapse is strongest
+(`counterexample_search/residual_lp_dense_sample.py`). It discards closures
+with a coloop, which are settled by the coloop corollary (§9): β_{m_i} maps
+↑m_i injectively into ↓m_{[k]∖i}, and this avoids ↑m_i when
+m_i ≰ m_{[k]∖i}. Four runs of 500 s each gave:
+- 81,297 closures with a coloop;
+- 37,039 settled by the fibre LP;
+- 5,789 settled only by the residual LP;
+- **0 settled by neither**.
+
+Every one of the 5,789 was re-certified in exact arithmetic
+(`residual_lp_certify.py pickle`). The same experiment with k = 8 (four runs
+of 1800 s) gave 39,620 coloop closures, 16,106 settled by the fibre LP,
+4,346 settled only by the residual LP, and again **0 settled by neither**
+(`results/residual_lp_samples.txt`).
+
+A hill climb that maximises the residual-LP margin
+(`counterexample_search/residual_lp_climb.py`, k = 7) found no closure with
+positive margin. These are samples, not a classification. The number of
+closure spaces on 7 points is far beyond enumeration.
+
+### 12.3 The punctured stars, for every k  [proof]
+
+The punctured star P_k of §9 has closed sets ∅, the singletons, all S ∋ 0
+with |S| ≤ k − 2, and [k]. It defeats every symmetric budget (Theorem 9.2).
+It nevertheless has a short closure-determined certificate, read off the
+LP duals for k = 7, 8, 9: uniform weight on the non-centre points, and the
+β-injections of the triples {0} ∪ P.
+
+**Theorem 12.4.** Let k ≥ 5 and let L be a finite lattice whose Max-J
+closure is P_k. Then Σ_{i=1}^{k−1} (2|↑m_i| − n) ≤ 0. So some non-centre
+maximal join-irreducible has |↑m_i| ≤ n/2, and Frankl holds for L.
+
+*Proof.* Put m = k − 1 and s(a) = |B(a) ∖ {0}|. Fix a pair P ⊆ [k] ∖ {0}.
+- C = {0} ∪ P is closed (|C| = 3 ≤ k − 2).
+- R = [k] ∖ C does not contain 0 and has k − 3 ≥ 2 points, so
+  cl(R) = R ∪ {0} = [k] ∖ P.
+
+Lemma 2.13 gives |↑m_C| ≤ |↓m_R|. Moreover b ≤ m_R implies
+B(b) ⊆ cl(R) = [k] ∖ P. So
+
+  #{a : 0 ∈ B(a), P ⊆ B(a)} ≤ #{b : B(b) ∩ P = ∅}.
+
+Sum over all C(m, 2) pairs P:
+
+  Σ_a [0 ∈ B(a)]·C(s(a), 2) ≤ Σ_a C(m − s(a), 2).
+
+If 0 ∉ B(a), then B(a) is ∅ or a singleton, so s(a) ≤ 1 and C(s(a), 2) = 0.
+So the indicator can be dropped, and
+
+  Σ_a [C(s(a), 2) − C(m − s(a), 2)] ≤ 0.
+
+The identity C(s, 2) − C(m − s, 2) = (m − 1)(2s − m)/2 then gives
+(m − 1)/2 · Σ_a (2s(a) − m) ≤ 0. Finally,
+Σ_a (2s(a) − m) = Σ_{i≥1} (2|↑m_i| − n). ∎
+
+*Remark.* The proof only uses two facts:
+- some centre c has every closed set not containing c of size ≤ 1;
+- every pair P ∌ c satisfies P ∩ cl([k] ∖ cl(P ∪ c)) = ∅.
+
+Under these two facts the same computation gives Σ_{i≠c} ex_i ≤ 0. The
+uncentred version, with all pairs, is Σ_i ex_i ≤ 0 under the T-criterion
+for all pairs. This is the mechanism of Corollary 2.11. For k ≥ 6 the
+residual LP has the strictly better margin −(2k − 5) on P_k (checked up to
+k = 11).
+
+### 12.4 What this means for the programme
+
+All closures examined so far admit **closure-determined weights**:
+- every closure with k ≤ 6 (Theorem 2.14, the T-criterion, coloops);
+- every uniform closure with k ≤ 10 (§10, §12.2);
+- every punctured star (Theorem 12.4);
+- every sampled hard closure with k = 7.
+
+This suggests the following.
+
+**Conjecture 12.5 (closure-determined weights).** For every closure space
+(𝒞, cl) on [k] with ∅ and all singletons closed, there is a probability
+vector λ on [k] such that λ·ex(L) ≤ 0 for every finite lattice L with Max-J
+closure (𝒞, cl).
+
+Conjecture 12.5 implies Frankl. It is consistent with §8 and §11. Those
+sections refute *rules* that pick one witness, or fixed weights such as
+"uniform on W", from the closure alone. Here λ is a mixed strategy chosen
+per closure, and the witness i with ex_i ≤ 0 still depends on L.
+
+By LP duality, Conjecture 12.5 fails for a closure exactly when some convex
+combination of lattices over it has every ex-coordinate positive. Whether
+two lattices with the same Max-J closure can be "glued" into one whose
+ex-vector dominates a positive combination of theirs is open. Such a gluing
+would make 12.5 equivalent to Frankl closure by closure.
+
+Theorem 12.3 is a sufficient test for 12.5. It is not a proof strategy for
+all k as it stands. The closures U₆,₉ and U₇,₁₀ defeat it, which shows that
+a further family of inequalities is necessary. §12.5 supplies one: it
+covers residuals serving several closed sets at once, and it is bound (C)
+of §10.5 in general, linear form. Whether these families suffice for all
+closures is the open question.
+
+### 12.5 Pair-count cuts: residuals that serve many closed sets  [proof + computation]
+
+Say that b **serves** C if b = ρ(a) for some non-skeleton a with B(a) = C.
+Let K be the set of positive closed sets (w(C) = 2|C| − k > 0); any fixed
+class K would do. For a residual b put p_b = #{C ∈ K : b serves C}. For
+closed D put:
+- T_D = Σ_{C∈K} x(D, C) = Σ_{b : B(b)=D} p_b;
+- Q_D = Σ_{b : B(b)=D} p_b(p_b − 1).
+
+**Lemma 12.6.**
+1. A residual b serving C is a non-skeleton element with B(b) = D ⊆ C.
+   Distinct residuals are distinct elements. So
+   #{residuals b with B(b) = D} ≤ f(D) − 1.
+2. For every integer q ≥ 1,
+   Q_D ≥ 2q·T_D − q(q+1)·(f(D) − 1).
+3. Let b serve C ≠ C′ in K, and put Z = C ∩ C′. Then:
+   - Z is closed and contains D;
+   - cl(C′^c) ⊄ C and cl(C^c) ⊄ C′;
+   - e = m_Z ∨ b is a non-skeleton element with B(e) = Z.
+4. For fixed C and closed Z ⊆ C, the map b ↦ m_Z ∨ b is injective on the
+   residuals serving C.
+
+*Proof.*
+1. b ≠ 0 because a ≠ m_C. b is a join of join-irreducibles not below
+   m_C, so b ≰ m_C. If b = m_D, then D ⊆ C would give b ≤ m_C.
+2. (p − q)(p − q − 1) ≥ 0 for integers p, q, that is,
+   p(p − 1) ≥ 2qp − q(q+1). Sum this over the residuals at level D, and
+   use part 1 together with −q(q+1) ≤ 0.
+3. D ⊆ C ∩ C′ because D = B(b) ⊆ B(a). If cl(C′^c) ⊆ C, then
+   b ≤ m_{C′^c} ≤ m_C (Lemma 12.1(2)), which is impossible. Next, e lies
+   below both served elements m_C ∨ b and m_{C′} ∨ b, so
+   Z ⊆ B(e) ⊆ C ∩ C′ = Z. If e = m_Z, then b ≤ m_Z ≤ m_C.
+4. m_C ∨ (m_Z ∨ b) = m_C ∨ b, and the residual of that element is b. ∎
+
+Let M_D(C, Z) be the number of C′ ∈ K ∖ {C} such that:
+- C ∩ C′ = Z;
+- D is compatible with C′;
+- the conditions of part 3 hold.
+
+Let u(D, C, Z) = #{b : B(b) = D, b serves C and some C′ ∈ K with C ∩ C′ = Z}.
+Lemma 12.6 gives the **(P) cuts**:
+
+  u(D,C,Z) ≤ x(D,C),   Σ_D u(D,C,Z) ≤ f(Z) − 1,
+  Q_D ≤ Σ_{C,Z} M_D(C,Z)·u(D,C,Z),   Q_D ≥ 2q·T_D − q(q+1)(f(D) − 1)  (q ≥ 1),
+
+with new variables u ≥ 0 and Q_D ≥ 0. Theorem 12.3 holds verbatim for the
+LP with (P) added (`residual_lp(..., use_pairs=True)`; the certificate is
+checked exactly in the same way).
+
+*Why it works.* The secant cuts make Q_D at least about T_D²/N_D. So a few
+residuals serving many positive sets must create many pairwise
+intersections. Each intersection costs a non-skeleton element of negative
+weight. This is the symmetric computation of §10.5(C), now with no symmetry
+assumption.
+
+*Remark on the class K.* With K = all closed sets, U₆,₉ is **not**
+certified. M then counts partners of negative weight, which inflates the
+upper bound on Q_D by a factor of about 4.
+
+**Theorem 12.7.** Let L be a finite lattice whose Max-J closure is U₆,₉ or
+U₇,₁₀. Then some maximal join-irreducible satisfies |↑m_i| ≤ n/2. The exact
+certificates have G = −55 and G = −83
+(`computations/residual_lp_certify.py named`).
+
+This re-proves the last two cases of Theorem 10.6 by a method that does not
+use (★) or symmetry. So for every uniform closure with k ≤ 10 there are now
+two independent proofs: the charging arithmetic of §10, and exact LP
+certificates (with (P) needed only for U₆,₉ and U₇,₁₀).
