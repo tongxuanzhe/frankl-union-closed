@@ -1,0 +1,20 @@
+# ./enum_budget 13 ; ./enum_budget 14 dump 10 PART 4 (PART = 0..3, n = 14 summed over the 4 parts)
+# tested = lattices with |Max J| >= 2.  allcoll = lattices in which every maximal JI has cim > 0
+# identity = failures of 2|up m| - n = cim - nim (must be 0)
+# R3  = no maximal JI of minimal collapse count c satisfies Frankl
+# W   = sum_i ex_i / c_i > 0      (c_i = number of m_i-free elements above m_i)
+# CB  = sum_i ex_i / cim_i > 0, i.e. sum_i nim_i/cim_i < k   (the collapse-budget inequality)
+# GM  = sum_i log(nim_i/cim_i) < 0
+# max = largest value (long double, 4 decimals) of sum_i ex_i/cim_i over lattices with all cim_i > 0 (CB says <= 0)
+#  n     lattices     tested  identity  allcoll  R3  W  CB  GM     max
+   5            5          3     0          1     0  0   0   0   -3
+   6           15         10     0          4     0  0   0   0   -6
+   7           53         38     0         16     0  0   0   0   -7
+   8          222        169     0         79     0  0   0   0   -8
+   9         1078        856     0        433     0  0   0   1   -6.3333
+  10         5994       4916     0       2680     0  0   0   0   -6.6667
+  11        37622      31628     0      18433     0  0   0   4   -6.1667
+  12       262776     225154     0     139077     0  0   0   3   -6
+  13      2018305    1755529     0    1139420     0  0   0  19   -6.5833
+  14     16873364   14855059     0   10051746     0  0   0  37   -7
+# R3 is nevertheless false: atomistic lattice with n = 44 (notes section 9).

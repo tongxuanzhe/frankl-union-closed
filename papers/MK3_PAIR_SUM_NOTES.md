@@ -588,3 +588,132 @@ work; the witness depends on the fibres. The symmetric attempts to lift
 (`counterexample_search/sym_collapse.py`, `r1_adv.py`) all fail. Lifting
 one point costs the free lower part, which deflates the points whose blocks
 are used. That trade-off is the mechanism a proof has to capture.
+
+## 9. The collapse budget  [proof + computation + conjecture]
+
+Section 8 showed that collapse is the obstruction and that it cannot lift
+every maximal join-irreducible at once. This section turns that trade-off
+into an exact identity, proves that no *symmetric* version of a budget
+holds, and isolates one asymmetric inequality, CB, that survives every
+test. **CB implies Frankl and is not proved.**
+
+### 9.1 The exact budget identity  [proof]
+
+Fix a maximal join-irreducible m and put
+β_m(a) = ⋁{x ∈ J : x ≤ a, x ≰ m} for a ∈ ↑m.
+
+- Every join-irreducible below a is either ≤ m or counted in β_m(a), so
+  a = m ∨ β_m(a). Hence β_m is injective on ↑m.
+- Let I_m = β_m(↑m). Define
+  - cim(m) = |I_m ∩ ↑m|, the **collapse**: elements above m that are
+    generated without using anything below m;
+  - nim(m) = |(L ∖ ↑m) ∖ I_m|, the **deficit**: elements not above m that
+    β_m misses.
+
+**Lemma 9.1.** 2|↑m| − n = cim(m) − nim(m).
+
+*Proof.* |↑m| = |I_m| = cim(m) + |I_m ∖ ↑m|, and
+n − |↑m| = |I_m ∖ ↑m| + nim(m). Subtract the second equation from the
+first. ∎
+
+So Frankl holds at m if and only if cim(m) ≤ nim(m). In particular it holds
+whenever cim(m) = 0; the coloop corollary is a special case.
+
+In an **atomistic** lattice, i.e. a closure system on [k] with ∅ and every
+singleton closed, the maximal join-irreducibles are the atoms, and the
+quantities become
+- cim_i = c_i = #{closed A ∋ i : A ∖ i not closed}, and
+- nim_i = g_i = #{closed B ∌ i : B ∪ i not closed}.
+
+Lemma 9.1 was rechecked by machine on every lattice with n ≤ 14
+(`enum_budget.cpp`, column `identity`).
+
+### 9.2 No symmetric budget  [proof]
+
+**The punctured star P_k.** Points 0, …, k−1. The closed sets are:
+- ∅ and all singletons;
+- every S ∋ 0 with |S| ≤ k − 2;
+- [k].
+
+This family is intersection-closed and has no coloop. Its parameters are:
+- n = 2^{k−1} + 1;
+- |↑m_0| = 2^{k−1} − k + 1;
+- |↑m_j| = 2^{k−2} − k + 3 for j ≥ 1.
+
+For the centre, nim_0 = 0, so ex_0 = cim_0: point 0 is pure collapse. All
+of this was verified by brute force for k ≤ 10 (`punctured_star.py`).
+
+**Theorem 9.2.** For every real p, the power mean
+M_p(|↑m_0|, …, |↑m_{k−1}|) exceeds n/2 in P_k for all large k. This covers
+the arithmetic mean (AF-max, already false for k ≥ 8, n = 129), the geometric
+mean (false from k = 8) and the harmonic mean (false from k = 9).
+
+*Proof.* M_p is increasing in p, so it suffices to treat p < 0. Put
+x = |↑m_0|/(n/2), y = |↑m_j|/(n/2) = 1 − δ with δ = (2k−5)/n, and s = −p.
+
+- M_p ≤ n/2 is equivalent to (x^p + (k−1)y^p)/k ≥ 1.
+- y^p = (1−δ)^{−s} ≤ 1 + 2sδ once sδ ≤ 1/2.
+- So the left side is at most 1 + (x^p − 1 + 2s(k−1)δ)/k.
+- As k → ∞: x^p → 2^p < 1, while (k−1)δ = (k−1)(2k−5)/(2^{k−1}+1) → 0.
+- Hence the left side is eventually < 1. ∎
+
+**Moral.** The Frankl witnesses (the leaves) have margin only 2k − 5, while
+the collapsed centre has an excess of order n. So any correct budget must
+give a pure-collapse point essentially zero weight. "Conservation" in any
+symmetric averaged form is false.
+
+### 9.3 Candidate inequalities  [computation]
+
+All of the following imply Frankl.
+
+| candidate | statement | status |
+|---|---|---|
+| B_t | some i has cim_i ≤ t_i, where t_i counts elements not above m_i that genuinely use ↓m_i | false at n = 5 (M₃); the bound is too lossy |
+| R3 | some maximal join-irreducible with the fewest m-free elements above it satisfies Frankl | none for n ≤ 14, but **false**: atomistic, n = 44, on 7 points, with implications 0,5→6; 2,3→4; 0,6→5; 5,6→0; 3,4→2; 2,5→1; 2,4→3; 4,5→1; 2,3,4,5,6→1; 0,1,2,5→6. Up-set excesses (−10, 6, −12, −8, −12, −16, −10); collapse counts (7, 6, 8, 8, 8, 7, 7). Independently rechecked. |
+| GM | Σ_i log(nim_i/cim_i) ≥ 0 | false at n = 9 (37 failures at n = 14) |
+| W | Σ_i ex_i/c_i ≤ 0, where c_i counts all m_i-free elements above m_i | no failure found (same tests as CB) |
+| **CB** | **Σ_i nim_i/cim_i ≥ k**, when every cim_i > 0 | **no failure found** |
+
+**Collapse-budget conjecture (CB).** In every finite lattice whose maximal
+join-irreducibles m_1, …, m_k all have cim_i > 0,
+  Σ_{i=1}^k nim_i / cim_i ≥ k,
+or equivalently Σ_i (2|↑m_i| − n)/cim_i ≤ 0.
+
+CB implies Frankl. If some cim_i = 0, Frankl holds at m_i. Otherwise, if
+Frankl failed, every ratio nim_i/cim_i would be < 1 and the sum would be
+< k.
+
+CB is asymmetric in the right way:
+- a pure-collapse point (nim = 0) contributes 0;
+- a Frankl witness contributes its ratio, which is ≥ 1;
+- CB says the witnesses must pay back, on average, for the collapsed
+  points.
+
+**Evidence.**
+- *Exhaustive.* All 19,199,439 lattices with n ≤ 14: no failure
+  (`results/collapse_budget_n_le_14.txt`).
+- *Adversarial families* (`budget_check.py`): stars, punctured stars
+  (k ≤ 9), and the R1 counterexamples of §6 (n = 15, 35, 99).
+- *Hill climbing* (`budget_climb.cpp`): over closure systems on 7 and 9
+  points, atomistic and general.
+- *Two-orbit families.* Exact two-orbit size-pattern families
+  (`twoorbit.py`, `twoorbit_climb.py`) with |P|, |C| ≤ 14 and
+  lattices up to about 10^8 elements. There CB has an exact closed form
+  in binomial coefficients.
+
+**CB is far from tight.** Over all lattices with every cim_i > 0:
+- the largest value of Σ_i ex_i/cim_i is −3, attained only by M₃
+  (n = 5);
+- for 6 ≤ n ≤ 14 the maximum is ≤ −6;
+- the best value found by hill climbing is −3 again.
+
+This suggests a strengthening: Σ_i nim_i/cim_i ≥ k + 3. The slack is the
+first sign that a proof of CB might have room to lose constants.
+
+**What a proof would need.** For k = 2, CB is the coloop corollary, since
+both excesses are ≤ 0. The first open case is a lattice with no coloop in
+its Max-J closure. There a proof must relate collapse onto m_i (cim_i) to
+the deficits nim_j of the points whose lower parts generate it, as in §8.
+The available tools are β-injection and the k ≤ 6 LP certificates. They
+see only closure-level data and fibre sizes, not cim and nim, so a new LP
+with these variables is the natural next step.
