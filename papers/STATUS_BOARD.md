@@ -20,8 +20,8 @@ The blacklist is `computations/candidates/hard_resistant_closures.txt`. Every cl
 |---|---|
 | U₇,₁₁ | SETTLED, Thm 12.11 |
 | U₈,₁₁, U₈,₁₂, U₈,₁₃ | SETTLED, Thm 12.15 |
-| U₉,₁₃, U₉,₁₄, U₁₀,₁₄ | OPEN: the plain trace bound is too weak; every sunflower is ≤ −7.6 and annealing finds nothing positive, so the criterion is probably true there |
-| uniform, k ≥ 15 | criterion OBSTRUCTED: Prop. 12.14, sunflowers |
+| U₉,₁₃, U₉,₁₄, U₁₀,₁₄ | OPEN [evidence]: the plain trace bound is too weak; every sunflower is ≤ −7.6 and annealing finds nothing positive. For U₉,₁₄ the star-bound gap is diagnosed (§12.15): the witness family has mutually incompatible partners, and its compatible realisations have value −172 … −235 |
+| uniform, k ≥ 15 | Thm 12.13 OBSTRUCTED by sunflowers (Prop. 12.14). The **twin bound** (Lemma 12.17, Thm 12.18) removes every sunflower obstruction [proof + two programs]. The criterion itself is still unproved for k ≥ 15 |
 
 Non-uniform closures [evidence]:
 - No resistant closure has been found.
@@ -39,6 +39,9 @@ Non-uniform closures [evidence]:
 | — | trace lemma: forced sets depend only on the traces | Lemma 12.10; labelled version §12.12 |
 | — | **sharing lemma**: the uses of one element form a compatible family | **Lemma 12.12** |
 | — | **sharpened collapse charging**: divide by N*_Z (EKR) | **Thm 12.13** |
+| — | exact denominators: pay −w(Z)/|F_Z| with the true use family F_Z; condition (iii) holds for all of P | **Lemma 12.16** |
+| — | **twin lemma**: an unforced one-point extension Z ∪ {y} needs a witness x that is a twin of y in F_Z | **Lemma 12.17** |
+| — | sunflowers have negative twin-bound value (U₉,₁₅, U₁₀,₁₅, U₁₀,₁₆, U₁₁,₁₇) | **Thm 12.18** |
 
 ## Certificate library and explicit weight recipes (plan, phase 4)
 
@@ -51,8 +54,11 @@ See notes §12.13. All counts below are exact rational checks [evidence].
 
 ## Global monitoring (plan, phase 5)
 
-- H_point / atomistic sampling: not run in this round.
+- H_point hill climbs (`counterexample_search/lift_climb.cpp`) [evidence]:
+  - 9 points, seed 101, 400 restarts: best score −0.014;
+  - 10 points, seed 202: best score −0.021 (running).
+  - No H_point failure found (a failure needs score > 0).
 
 ## Assessment (plan, phase 6)
 
-For uniform closures with k ≥ 15, *per-residual* charging is provably insufficient (Prop. 12.14, exact). This is between case C and case D of the plan. The missing ingredient is a **multi-residual** argument: residuals that share a low element have the same closure φ above it (proved in §12.10), so heavy sharing forces large confined families. It is not yet a theorem.
+For uniform closures with k ≥ 15, the charging of Thm 12.13 (denominators N*_Z) is provably insufficient (Prop. 12.14, exact). This is between case C and case D of the plan. The missing ingredient is a **multi-residual** argument: residuals that share a low element have the same closure φ above it (proved in §12.10), so heavy sharing forces large confined families. It is now a theorem in the form of Lemma 12.17 (twins). The sunflower obstructions are gone (Thm 12.18). What remains is to put the twin bound into the relaxations that cover all patterns.

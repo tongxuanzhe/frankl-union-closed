@@ -104,9 +104,38 @@ def profiles(types, q):
             yield d
 
 
+def gmin_q(Gt, c, types, cnt, q, m):
+    """exact min sum G_y(n_j) over EXACTLY q traces (at most cnt[y] of type y), 1 <= n_j <= M_y, sum n_j = m."""
+    # dp over types: state (traces used, partners used) -> min cost
+    dp = {(0, 0): Fr(0)}
+    for y in types:
+        G = Gt[(c,) + y]; M = len(G) - 1
+        # best cost of a traces of this type carrying s partners
+        one = {0: {0: Fr(0)}}
+        for a in range(1, min(cnt[y], q) + 1):
+            prev = one[a - 1]; cur = {}
+            for s, v in prev.items():
+                for n in range(1, M + 1):
+                    if s + n > m: break
+                    if s + n not in cur or v + G[n] < cur[s + n]: cur[s + n] = v + G[n]
+            one[a] = cur
+        nd = {}
+        for (u, s), v in dp.items():
+            for a, tab in one.items():
+                if u + a > q: break
+                for s2, v2 in tab.items():
+                    if s + s2 > m: continue
+                    key = (u + a, s + s2)
+                    if key not in nd or v + v2 < nd[key]: nd[key] = v + v2
+        dp = nd
+    return dp.get((q, m))
+
+
 if __name__ == "__main__":
     r, k, pmin, pmax, Q = map(int, sys.argv[1:6])
     alphas = [Fr(x) for x in (sys.argv[6].split(',') if len(sys.argv) > 6 else ['1/4', '1/3', '1/2', '2/3', '3/4'])]
+    Q2 = int(sys.argv[7]) if len(sys.argv) > 7 else Q      # catch-all: exact h_q for Q <= q <= Q2, tail beyond
+    GMIN = min(G[n] / n for G in tables(r, k)[2].values() for n in range(1, len(G)))
     Kz, Ds, Gt = tables(r, k)
     # pruning threshold: a profile with alpha_min * h >= max target needs no further refinement
     CUT = max(Fr(2 * c - k) for c in [cc for cc in range(r) if 2 * cc > k]) / min(alphas)
@@ -116,7 +145,10 @@ if __name__ == "__main__":
     for c in Kz:
         H = hm[c]; lst = []
         hQ, okQ = H.hmin(q=Q)
-        big = {}                                    # profiles known to have h_min >= CUT (pruned)
+        hq = {q: H.hmin(q=q)[0] for q in range(Q, Q2 + 1)}     # proven lower bounds (exact if OPTIMAL)
+        H.hq = hq
+        print(f"c={c}: h_q for q={Q}..{Q2}: " + ', '.join(f'{q}:{float(v):.4f}' for q, v in hq.items()) + f"; g_min = {GMIN}", flush=True)
+        big = {}                                 # profiles known to have h_min >= CUT (pruned)
         for q in range(1, Q):
             for prof in profiles(H.types, q):
                 if any(a > H.cnt[y] for y, a in prof.items()): continue
@@ -138,7 +170,15 @@ if __name__ == "__main__":
             be = (1 - al) / (p - 1); vals = []
             for c in Kz:
                 lst, hQ, okQ = prof_h[c]
-                I = al * hQ; arg = f"|Phi|>={Q}"
+                # catch-all for |Phi| >= Q:  min( min_{Q<=q<=Q2} [al h_q + be Gmin_q(p)],  al h_{Q2+1..} + (1-al) g_min )
+                hq = hm[c].hq
+                I = al * hq[Q2] + (1 - al) * GMIN; arg = f"|Phi|>{Q2} tail"
+                for q, hv in hq.items():
+                    if al * hv + (1 - al) * GMIN >= I and q < Q2: pass
+                    g = gmin_q(Gt, c, hm[c].types, hm[c].cnt, q, p - 1)
+                    if g is None: continue
+                    v = al * hv + be * g
+                    if v < I: I = v; arg = f"|Phi|={q} catch-all"
                 for (prof, h, ok) in lst:
                     if al * h >= I: continue
                     g = gopt(prof, Gt, c, p - 1)

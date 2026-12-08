@@ -1629,6 +1629,10 @@ sunflower world those uses come from many residuals with *different* cores. Boun
 residuals can coexist needs a new ingredient: a global (multi-residual) argument, not a per-residual
 one.
 
+*Update.* §12.14 supplies this ingredient: the twin lemma (Lemma 12.17) together with exact
+denominators (Lemma 12.16). With them every sunflower above has negative value (Theorem 12.18). So
+Prop. 12.14 is an obstruction for Theorem 12.13 only, not for collapse charging as such.
+
 ### 12.12 U₈,₁₁, U₈,₁₂, U₈,₁₃ settled  [proof + computation, two solvers]
 
 **Labelled trace bound.** This is the argument of §12.9 for any set of positive sizes. For C ∈ P, its
@@ -1723,3 +1727,119 @@ certifies every coloop-free closure, this would be a purely combinatorial route 
 
 *Open:* the uniform closures of the blacklist are not certified by the LP with any weights. There
 the obstacle is the LP itself (§12.8, §12.11), not the choice of λ.
+
+### 12.14 Twins: the sunflower obstruction is removed  [proof + computation, two programs]
+
+Prop. 12.14 charges every small Z ∈ G0 as if its element e_Z = m_Z ∨ b were shared by N*_Z uses. This
+section shows that heavy sharing has a price that the per-residual criterion can see. Sharing forces
+the one-point extensions of Z into G_b unless the sharing family has a rigid "twin" structure, and
+that structure caps the family far below N*_Z.
+
+**Lemma 12.16 (exact denominators).** For Z ∈ G_b with w(Z) < 0, let F_Z be the family of the sets C of
+all uses of e_Z = m_Z ∨ b. Then:
+- they are distinct (§10.3, uniqueness);
+- P_b^Z ⊆ F_Z, and |F_Z| ≤ N*_Z;
+- every C″ ∈ F_Z is positive, closed and ⊋ Z;
+- (iii) cl(C₂^c) ⊄ C″ for **every** C₂ ∈ P_b. The proof of Lemma 12.12 uses only that b serves C₂ and
+  that m_Z ≤ m_{C″}; C₂ ⊇ Z is not needed.
+
+Charging e_Z the amount −w(Z)/|F_Z| per use distributes exactly |w(e_Z)|. So Theorem 10.3 holds with
+b paying
+
+  cost_b = Σ_{Z ∈ G_b, w(Z)<0} −w(Z) |P_b^Z| / |F_Z|,
+
+and each forced Z pays at least κ(Z) := −w(Z)|P^Z|/N*_Z. Here G_b is the family of φ_b-closed sets
+(Lemma 10.1). ∎
+
+**Lemma 12.17 (twin lemma).** Let Z ∈ G_b and let y ∉ Z be such that S = Z ∪ {y} is closed and
+U_P(S) ≠ S. Put X(S) = U_P(S) ∖ S and ρ(c) = r − 1 − k + c (uniform closure). If S ∉ G_b, then some
+**witness** x ∈ X(S) satisfies, for every C″ ∈ F_Z:
+- (a) if y ∈ C″, then |S| > ρ(|C″|) and x ∈ C″;
+- (b) if y ∉ C″ and |Z| ≤ ρ(|C″|), then x ∉ C″.
+
+In particular, on every layer with ρ(c″) ≥ |Z|, x and y are **twins** in F_Z (y ∈ C″ ⇔ x ∈ C″). On the
+other layers, y ∈ C″ ⇒ x ∈ C″.
+
+*Proof.*
+- By Remark 12.12′, every sharer b′ of e_Z has φ_{b′} = φ_b on ↑Z.
+- Lemma 10.2 for the sharer owning C″ gives φ_b(S) ⊆ U_{C″}(S) = cl(S ∪ C″^c) ∩ (C″ if S ⊆ C″).
+- S ∪ C″^c is closed iff |S ∩ C″| ≤ ρ(|C″|).
+- If y ∈ C″, then S ⊆ C″, and U_{C″}(S) is either S (when |S| ≤ ρ) or C″. The latter excludes every
+  x ∉ C″.
+- If y ∉ C″, then S ∩ C″ = Z, and U_{C″}(S) is either S ∪ C″^c (when |Z| ≤ ρ) or [k]. The former
+  excludes every x ∈ C″ ∖ S.
+- If every x ∈ X(S) were excluded by some C″, then φ_b(S) ⊆ U_P(S) ∩ ⋂ U_{C″}(S) = S. Since φ_b is
+  extensive, S ∈ G_b. ∎
+
+**Twin bound.** Let E(S) = {Z ∈ G0 : S = Z ∪ {y}} and m(S) = |E(S)|. If F_Z admits no witness for S,
+then S is forced, and then it costs ≥ κ(S). Split κ(S) equally over E(S). This gives
+
+  value(P) ≤ Σ w − k − Σ_{Z ∈ G0} cost_Z,
+
+where
+
+  cost_Z = min over structures σ of  A_Z / min(N*_Z, Nmax(Z, σ)) + Σ_{S forced in σ} κ(S)/m(S),
+
+with A_Z = −w(Z)|P^Z|. Here:
+- σ chooses, for each one-point extension S of Z, either "forced" or a witness x ∈ X(S);
+- Nmax(Z, σ) is the maximum size of a pairwise compatible family of admissible C″ ⊋ Z, positive and
+  closed, satisfying (iii) and (a), (b).
+
+In the sunflower cases the conflict graph (C₁ ∪ C₂ = [k]) is a perfect matching between complementary
+sets in [k] ∖ Z. This is checked, not assumed. So Nmax is an exact count.
+
+**Theorem 12.18 (sunflowers are not obstructions).** With the twin bound, every sunflower of
+Prop. 12.14 has negative value:
+
+| closure | sunflower | value (Thm 12.13) | twin bound |
+|---|---|---|---|
+| U₉,₁₅ | t = 6 | +15/11 | **−1932/143** (≈ −13.51) |
+| U₁₀,₁₅ | t = 7 | +31831/3762 | **−6423699/122056** (≈ −52.63) |
+| U₁₀,₁₆ | t = 7 | +3648/143 | **−1784/143** (≈ −12.48) |
+| U₁₁,₁₇ | t = 9 | +3378/1573 | **−2261746/514371** (≈ −4.40) |
+
+(U₁₀,₁₇ and U₉,₁₄: see `results/twin_bound.txt`.)
+
+Two programs:
+- `twin_bound.py`: every Z ∈ G0 separately; the case formulas (a), (b); bitset counts; enumerates all
+  structures.
+- `twin_verify.py`: one Z per orbit of Sym(T) × Sym([k]∖T); exclusion computed from U_{C″}(S)
+  literally; compatibility from the definition for all pairs; per set of forced extensions, the
+  maximum family is found by CP-SAT (status OPTIMAL required).
+
+They agree exactly on all four rows of the table.
+
+*Hand check for U₁₁,₁₇.* The orbit (|Z ∩ T|, |Z ∖ T|) = (3, 0) alone suffices. Here:
+- A_Z = 11·8 = 88 and N*₃ = 1716 + 3003 = 4719;
+- the six extensions S = Z ∪ {y}, y ∈ T ∖ Z, have κ(S) = 9·8/3003 and m(S) = 4.
+- Forcing all six costs 88/4719 + 6·18/3003 = 164/3003, against a baseline of 56/3003.
+- One twin pair {y, x} already caps the family at 792 + 1419 = 2211, giving cost ≥ 88/2211 + 4·18/3003
+  > 164/3003.
+- The minimum over all 6⁶ structures is the all-forced one (both programs).
+
+So the 84 sets of this orbit add 84 · 108/3003 = 9072/3003 ≈ 3.02 > 3378/1573 to the cost.
+
+**What this does and does not prove.** It removes the obstruction of Prop. 12.14. The
+"multi-residual" ingredient that §12.11 asked for is Remark 12.12′ in the quantitative form of
+Lemma 12.17. It does **not** yet prove the criterion for all patterns of any closure with k ≥ 15. That
+needs the twin bound inside the trace/star relaxation (or an enumeration of patterns), which is open.
+
+### 12.15 U₉,₁₄: where the star bound loses  [computation, diagnosis]
+
+The type-profile star bound (`star_types.py`, Q = 6) leaves p ∈ [26, 47] open. The binding term is the
+catch-all α·h₆ with h₆ = 687/385. The minimising 6-trace family of C = {0, …, 7} is
+
+  {3,5,6}, {3,5,7}, {3,6,7}, {5,6,7}, {3,5,6,7}, {0,1,2,3,4,6,7}   (capacities 6, 6, 6, 6, 15, 6).
+
+**It is not realisable.**
+- The trace {0,1,2,3,4,6,7} and the 3-traces containing 5 together cover C, so their partners can
+  cover [14].
+- The 45 candidate partners are **not** pairwise compatible.
+- Compatible patterns built from these traces (`scratchpad witness_914.py`, 3 sizes × 6 realisations)
+  have exact values −198596/1155, −451097/2310, −8227/35 (p = 26, 30, 36). This is far below 0.
+
+So the positive star bound is a relaxation artefact: the trace model treats the partners of different
+traces as independent. The missing constraint is proved trivially: the members of a pattern are
+pairwise compatible. For two traces with T₁ ∪ T₂ = C, the sets [14] ∖ (C ∪ partner) must be
+cross-intersecting. For example, n(T₁) + n(T₂) ≤ 6 for |T₁| = 3, |T₂| = 7. Adding this to the star
+model is the next step for U₉,₁₄. Raising Q does not address it.

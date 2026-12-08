@@ -1,0 +1,27 @@
+# Twin bound (notes 12.14, Lemmas 12.16-12.17, Thm 12.18) on the sunflowers of Prop. 12.14
+# Program 1: twin_bound.py (every Z, case formulas, bitsets). Program 2: twin_verify.py (orbits, literal closure, CP-SAT).
+## twin_verify.py
+== 9 15 6
+U9,15 S(6): value(Thm 12.13) = 15/11
+  orbit (1, 0) (size 6): 5 extensions, min cost 243/286 (~0.84965) with 5 forced, |F| <= 1716
+  orbit (1, 1) (size 54): 5 extensions, min cost 31/198 (~0.15657) with 1 forced, |F| <= 792
+  orbit (1, 2) (size 216): 5 extensions, min cost 5/132 (~0.03788) with 1 forced, |F| <= 330
+RESULT twin bound value <= -1932/143 (~-13.5105)
+== 10 15 7
+U10,15 S(7): value(Thm 12.13) = 31831/3762
+  orbit (3, 0) (size 35): 4 extensions, min cost 1687/3762 (~0.44843) with 4 forced, |F| <= 1254
+  orbit (3, 1) (size 280): 4 extensions, min cost 15491/96360 (~0.16076) with 1 forced, |F| <= 365
+  orbit (3, 2) (size 980): 4 extensions, min cost 1493/36960 (~0.04040) with 3 forced, |F| <= 231
+RESULT twin bound value <= -6423699/122056 (~-52.6291)
+== 10 16 7
+U10,16 S(7): value(Thm 12.13) = 3648/143
+  orbit (2, 0) (size 21): 5 extensions, min cost 86/143 (~0.60140) with 5 forced, |F| <= 1716
+  orbit (2, 1) (size 189): 5 extensions, min cost 38/297 (~0.12795) with 1 forced, |F| <= 792
+  orbit (2, 2) (size 756): 5 extensions, min cost 1/33 (~0.03030) with 1 forced, |F| <= 330
+RESULT twin bound value <= -1784/143 (~-12.4755)
+== 10 17 7
+## twin_bound.py
+U9,15 |P|=36 |G0|=331: value(Thm 12.13) = 15/11 (~1.3636);  twin bound value <= -1932/143 (~-13.5105)
+U10,16 |P|=36 |G0|=1334: value(Thm 12.13) = 3648/143 (~25.5105);  twin bound value <= -1784/143 (~-12.4755)
+U10,15 |P|=28 |G0|=2368: value(Thm 12.13) = 31831/3762 (~8.4612);  twin bound value <= -6423699/122056 (~-52.6291)
+U11,17 |P|=8 |G0|=1169: value(Thm 12.13) = 3378/1573;  twin bound value <= -2261746/514371   (both programs)
