@@ -124,3 +124,21 @@ window_tf 7 4 600 2 2 2: 45,246,491 designs, best -6.73, violations 0
 window_tf 7 6 600 3 2 1: 21,922,747 designs, best -8.79, violations 0
 window_tf 9 3 600 4 2 2: 26,219,382 designs, best -6.00, violations 0
 (objective flat after the first seconds: weak evidence)
+
+== Quantitative lemma in the translation-invariant private-atom class (notes 13.17) ==
+pexact k (|T| >= k/2, all single-target systems closing T; brute force): N(T) < N(empty) throughout
+  k = 5..14: max N(T)/N(empty) <= 1/4, min slack of (P) = k, (Q) N(T) <= i(G[W]) holds (k = 14: 14,915,612 designs)
+  k = 15: 183 classes, 9,175,928 designs, max ratio 1/8, (P) min slack 0 at T = c6f (N(T) 2, N(empty) 16), (Q) holds
+  k = 17: 260 classes, 5,735,286 designs, max ratio 1/9, (P) min slack 0 at T = 127f (N(T) 2, N(empty) 18), (Q) holds
+  k = 19: 804 classes, 56,751,273 designs, max ratio 1/10, (P) min slack 0 at T = 24ff (N(T) 2, N(empty) 20), (Q) holds
+pexact LO=1, k = 5..11 (all T): (Q) holds; max N(T)/N(empty) = 1/2 (singletons)
+pcheck k (independent; rotations only, odd k):
+  k = 7, 9, 11, 13: agree with pexact (min slack 7, 9, 11, 13)
+  k = 15: 1,095 classes, 16,098,237 pairs, 0 failures, min slack 0 at c6f
+  k = 17: 3,855 classes, 66,025,611 pairs, 0 failures, min slack 0 at 127f
+  k = 19: 13,797 classes, 737,220,933 pairs, 0 failures, min slack 0 at 24ff
+tsweep, OBJQ1=1, all T, k = 13, 15, 17, 19: max N(T) - i(G[W]) = 0 (no violation of (Q))
+tsweep, COMPLETE=1, k = 15..19 all |T| > k/2; k = 21, 23 with |T| <= k/2 + 3: max N(T) = 2 (at most one free point)
+Singer (Thm 13.21): (Q) fails for T = {0}: k = 31: N = 32 > i(G[W]) = 31; k = 57: 128 > 57
+tight design k = 15, T = {0,1,2,3,5,6,10,11}, phi(1..7) = (0,0,3,4,5,5,0): direct enumeration N(T) = 2, N(empty) = 16, free point 12
+q1_multi (random Z_k-invariant multi-orbit designs, k in {3,5,7}, q <= 20, <= 3 targets): 2,040 designs, 0 failures of the (Q) analogue, 0 cases N(Z) > N(empty)

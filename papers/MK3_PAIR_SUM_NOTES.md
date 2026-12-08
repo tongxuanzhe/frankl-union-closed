@@ -17,7 +17,8 @@ sets conjecture. That conjecture remains open. The note contains:
   (refuted in §13.11 by a projective-plane lattice with n = 7,721; the tropical problem (TF) stays open;
   §13.12 proves that a (TF) violation needs a closure without extreme points and, in the hub model, small
   blocks, and reports searches that found none; §13.14 reduces (TF) for hub designs with a hub-transitive symmetry
-  group to one open inequality, and proves it for at most 16 atoms);
+  group to one open inequality, and proves it for at most 16 atoms; §13.17 settles the first in-window cases, 17 and 19
+  hubs with private atoms, and locates the equality cases of the remaining quantitative lemma);
 * exhaustive computer verification of MK3 (and of a stronger variant) for all
   small lattices (§4), with the programs in `computations/`;
 * conjectures suggested by the data (§5), and strengthenings that are false (§6).
@@ -3152,3 +3153,143 @@ have k = 7 hubs and q ≥ 17 atoms; no earlier search reached that regime. `comp
 The objective was flat: almost no random design has a closed set larger than k/2 with a sizeable fibre, and the best
 value never improved after the first seconds. So these runs are weak evidence. They show that big sets are far
 from the top in random dense designs. They do not show that no engineered design reaches it.
+
+### 13.17 The quantitative lemma for translation-invariant designs  [proof + computation; the lemma stays open]
+
+This section builds the quantitative half of the dichotomy of §13.16 in the class where it can be stated sharply.
+It does not prove C. It reformulates the lemma, proves three structural facts, settles the first two in-window
+cases (17 and 19 hubs with private atoms) by two independent exhaustive programs, and locates the lemma's equality
+cases, which are also the shape a counterexample would have to take.
+
+**The class 𝒯_k.** Hubs ℤ_k, one private atom below each hub (q = k), pair rules invariant under translation (the
+setting of §13.13). The pair {a, a+d} fires the hub set a + R(d), with R(−d) = R(d) − d, or carries no rule. Write:
+- D ⊆ ℤ_k ∖ {0} for the set of differences that carry a rule;
+- G = Cay(ℤ_k, D) for the *rule graph*, and i(·) for the number of independent sets of a graph;
+- W = ℤ_k ∖ T;
+- φ(d) for a single target offset, when R(d) = {φ(d)}.
+
+Then N(∅) = i(G), and N(T) = #{S ⊇ T : every rule pair inside S fires inside T}.
+
+**Reduction 13.32** [proof]. Suppose every closed T ∈ 𝒯_k with |T| ≥ k/2 satisfies N(T) < N(∅). Then (TF) holds
+for every design in 𝒯_k.
+- Single targets suffice. Pick φ(d) ∈ R(d) and set φ(−d) = φ(d) − d. This keeps the rule pairs, so N(∅) is
+  unchanged. It keeps T closed, and N(T) can only grow.
+- The exception is d = k/2 for even k. There the smallest invariant target set is {e, e + k/2}.
+- Under the hypothesis no top member has |T| ≥ k/2. So Λ(N_max) < 0, and Lemma 13.26 applies. ∎
+
+So the quantitative lemma needed in 𝒯_k is **N(T) < N(∅) for closed T with |T| ≥ k/2.** Two sharper forms were
+tested:
+- **(P)** k·N(T) ≤ 2(N(∅) − 1).
+- **(Q)** N(T) ≤ i(G[W]), the number of rule-free subsets of the complement. (Q) implies the lemma, because
+  N(∅) ≥ i(G[W]) + |T|: the singletons of T are rule-free.
+
+**The size condition is essential** [proof]. The Singer lattices of Thm 13.21 lie in 𝒯_p and have a complete rule
+graph. So i(G[W]) = |W| + 1 = p, while N({0}) = 2^q. Hence (Q) fails for T = {0} at q = 5 (32 > 31) and q = 7
+(128 > 57). Neither (P) nor (Q) can hold for small T, and the lemma above asks for neither there.
+
+**Lemma 13.33 (φ-closure)** [proof]. Call A ⊆ ℤ_k *φ-closed* if φ(d) ∈ A for every d ∈ A ∩ D. Then:
+- (a) T is closed ⟺ T − t is φ-closed for every t ∈ T;
+- (b) y ∉ T is free (T ∪ {y} fires only inside T) ⟺ T − y is φ-closed;
+- (c) S = T ∪ X (X ⊆ W) is counted by N(T) ⟺ for every y ∈ X, φ(d) ∈ T − y for every d ∈ D ∩ (S − y).
+
+*Proof.* The pair {y, y+d} fires y + φ(d), so it fires inside a set U iff φ(d) ∈ U − y. Apply this to every pair
+with one end at t ∈ T or y ∈ X. ∎
+
+So the free points are the positions y ∉ T at which the translate T − y lies in the closure system of φ-closed
+sets. That system is closed under intersection and depends on φ alone.
+
+**Corollary 13.34 (basin)** [proof]. Let Z₀ ⊆ D be the *basin of 0*: the set of d whose φ-orbit d, φ(d), φ²(d), …
+(continued while it stays in D) reaches 0. If S = T ∪ X is counted by N(T) and y ∈ X, then S ∩ (y + Z₀) = ∅.
+Consequences:
+- X is independent in Cay(ℤ_k, Z₀ ∪ −Z₀);
+- every free point y has y + Z₀ ⊆ W ∖ {y}, so free points exist only if |Z₀| ≤ |W| − 1;
+- an endpoint rule puts one of ±d into Z₀, since φ(d) = d forces φ(−d) = 0;
+- so free points need third-party rules whose orbits avoid 0. This is the quantitative form of the
+  "betweenness ⇒ endpoints ⇒ no free points" conflict of §13.13.
+
+*Proof.* y is free, since T ∪ {y} ⊆ S. By Lemma 13.33(b),(c), every d ∈ D ∩ (S − y) has φ(d) ∈ T − y. T − y is
+φ-closed, so the whole orbit stays in T − y. And 0 ∉ T − y. ∎
+
+**Lemma 13.35 (half cover)** [proof]. If D ≠ ∅, every S = T ∪ X counted by N(T) has |X| ≤ |W|/2.
+
+*Proof.* Fix a rule class d and put Y = W ∖ X.
+- If 2d ≠ 0, the k pairs {a, a+d} have targets a + φ(d), and these are all distinct. For each w ∈ W, the pair
+  firing w is not inside S, so it meets Y. Each point lies in exactly two pairs of the class, so |W| ≤ 2|Y|.
+- If 2d = 0, each coset {c, c + d} is the target set of exactly one pair. Every coset that meets W gives a pair
+  meeting Y, and each point of Y lies in one pair. ∎
+
+*Sparse end.* With one rule class, G is a union of cycles (or a perfect matching), so i(G) ≥ 4^{k/3}. Lucas numbers
+satisfy L_n ≥ 4^{n/3} for n ≥ 3. Lemma 13.35 gives N(T) ≤ 2^{|W|} ≤ 2^{k/2} < 4^{k/3}. So the lemma is about dense
+rule graphs, and that is where the data put its equality cases.
+
+**Theorem 13.36 (first in-window cases)** [proof, computer-assisted by two independent programs]. (TF) holds for
+every hub design with k = 17 or k = 19 hubs, one private atom below each hub, pair rules, and a hub-transitive
+automorphism group.
+
+*Proof.*
+- k is prime, so a transitive group contains an element of order k. That element is a k-cycle on the hubs, and
+  it moves the private atoms with their hubs. After relabelling, the design lies in 𝒯_k.
+- For every closed T with |T| ≥ k/2, and every single-target rule system that closes T, both `pexact.cpp` and
+  `pcheck.cpp` find N(T) < N(∅). The two programs differ in:
+  - symmetry reduction (rotations and units, against rotations only);
+  - the closure test (K_T, against all pairs of T);
+  - the counting (brute force over subsets, against free points with an independent-set recursion).
+- Reduction 13.32 finishes. ∎
+
+These are the first cases of C *inside* the window: q = k ≥ 17, beyond Thm 13.29. They are small cases. Their value
+is that the same exhaustive data locate the equality cases of the lemma.
+
+*Computation* (exact integers). The k ≤ 16 rows are checks only; Thm 13.29 already covers them.
+
+| k | T classes (\|T\| ≥ k/2) | (T, design) pairs | N(T) ≥ N(∅) | max N(T)/N(∅) | min slack of (P) | (Q) |
+|---|---|---|---|---|---|---|
+| 5–14 | — | ≤ 1.5 × 10⁷ per k | 0 | ≤ 1/4 | k (never tight) | holds |
+| 15 | 183 (pcheck: 1,095) | 9,175,928 (pcheck: 16,098,237) | 0 | 1/8 | **0** | holds |
+| 17 | 260 (pcheck: 3,855) | 5,735,286 (pcheck: 66,025,611) | 0 | 1/9 | **0** | holds |
+| 19 | 804 (pcheck: 13,797) | 56,751,273 (pcheck: 737,220,933) | 0 | 1/10 | **0** | holds |
+
+(Q) was also checked for *all* T (not only |T| ≥ k/2) up to k = 11, exhaustively. It never failed below the
+Singer range; the first failure is the Singer one at k = 31. Hill-climbing over all T, maximising
+log₂N(T) − log₂ i(G[W]) (`tsweep`, k = 13–19), found no violation.
+
+**The equality cases of (P), and the blueprint they give.** (P) is tight exactly at:
+- k = 15: T = {0,1,2,3,5,6,10,11} and T = {0,1,2,4,5,7,10,12};
+- k = 17: T = {0,1,2,3,4,5,6,8,12} (mask 127f);
+- k = 19: T = {0,1,…,7,10,13} (mask 24ff).
+
+In each case:
+- the rule graph is **complete** (D = ℤ_k ∖ {0}), so N(∅) = k + 1;
+- T has exactly **one** free point, so N(T) = 2.
+
+Example (checked a third time by direct enumeration): k = 15, T = {0,1,2,3,5,6,10,11},
+φ(1, …, 7) = (0, 0, 3, 4, 5, 5, 0), free point 12. Only the class d = 6 fires a third point.
+
+A complete system has i(G) = k + 1, so (P) there says *at most one free point*. That holds exhaustively for k ≤ 19.
+`tsweep` with COMPLETE=1 (all T with k/2 < |T| ≤ k/2 + 3, k = 21, 23) never found two.
+
+This is the sharp form of the blueprint:
+
+> **(Ext)** Find a complete translation-invariant rule system on ℤ_k (k odd), a closed T with |T| > k/2, and
+> m ≥ log₂(k + 2) points outside T such that T together with any subset of them fires only inside T.
+
+Such a T would have N(T) ≥ 2^m > k + 1 = N(∅). If the translates of T are then the whole top family, the first
+level sum is positive. That is a (TF) violation, and by Theorem 13.7 a Frankl counterexample, still to be confirmed
+by the exact level-sum test.
+- The Singer planes realise exactly this star (m = q mutually compatible free points) on the base T = {0}.
+- The question is whether a base larger than half can carry one.
+- Lemma 13.33 says what that needs: T − y must be φ-closed for m + |T| positions y. Cor. 13.34 says that the
+  φ-orbits of T − y must avoid 0, i.e. third-party rules whose iteration never collapses to an endpoint.
+- So far, every complete system with |T| > k/2 admits at most one free point.
+
+**What a proof has to show.** In the dense regime, free points of a large T are scarce. The data say the trade is
+exact at the extreme: one free point against a complete rule graph. A proof of C in 𝒯_k would follow from either of
+these, both open:
+- **(Q) for |T| ≥ k/2.** It would also give (Q) a clean meaning: the rule-free subsets of W already outnumber
+  everything T can absorb.
+- **The complete-system bound** "at most one free point when |T| > k/2", combined with an interpolation in D.
+  Lemma 13.35 handles the sparse end; the complete bound would handle the dense end.
+
+Neither is proved here. The multi-orbit and shared-atom designs of §13.16 are outside 𝒯_k. Random tests there
+(`q1_multi.cpp`: k ∈ {3, 5, 7}, up to six atom orbits, q ≤ 20, up to three targets per pair, 2,040 designs) found no failure of
+the analogue N(Z) ≤ #{rule-free subsets of the atoms outside B(Z)}. That is weak evidence, since random designs
+rarely have large closed sets.
