@@ -105,3 +105,9 @@ targeted_T (30 s each): Paley p = 31, 43 and random |T| = 17 in Z_31: K_T(d) = {
   arc Z_31 |T|=17: best deficit 5.00 bits, N(T) = 1;  arc Z_41 |T|=23: 5.39, N(T) = 1
   box 5x4 in Z_6^2: 7.09; 6x5 in Z_7^2: 5.64; 6x6, 7x5, 8x5 in Z_8^2: 7.91; 4x7 in Z_5 x Z_10: 6.25; all with N(T) = 1
   free-points objective: arc Z_41: 6 free points, N(T) = 2^4.32 vs N(empty) = 2^15.36; boxes: 0 free points
+
+== AD inequality and hub-transitive ceiling (notes 13.14) ==
+ad_check.py 400 4: fibres by hub_search.fibres = blow-up formula (r = 1) on every design;
+  Lemma 13.27 N(Z1)N(Z2) <= N(Z1&Z2) 2^(q-|B(Z1|Z2)|): 196,835 random designs, 20,184,978 pairs, no failure
+  Cor 13.28(a) N(Z)^(2k^2) <= Nmax^(k^2) 2^(q(k-|Z|)^2): 196,835 translation-invariant designs (k <= 6) + Singer q = 2, 3, no failure
+  (no small translation-invariant design had a non-empty top member, so the top-member case is vacuous there)

@@ -16,7 +16,8 @@ sets conjecture. That conjecture remains open. The note contains:
   theorem turning one bad lattice into infinitely many counterexamples, and the top-fibre conjecture H1
   (refuted in §13.11 by a projective-plane lattice with n = 7,721; the tropical problem (TF) stays open;
   §13.12 proves that a (TF) violation needs a closure without extreme points and, in the hub model, small
-  blocks, and reports searches that found none);
+  blocks, and reports searches that found none; §13.14 reduces (TF) for hub designs with a hub-transitive symmetry
+  group to one open inequality, and proves it for at most 16 atoms);
 * exhaustive computer verification of MK3 (and of a stronger variant) for all
   small lattices (§4), with the programs in `computations/`;
 * conjectures suggested by the data (§5), and strengthenings that are false (§6).
@@ -2898,3 +2899,128 @@ below are the evidence). Here T is an arc in ℤ_k, or a box in ℤ_m × ℤ_n (
   endpoint rules give the Boolean closure.
 - No violation candidate arose. Taken with §13.12, the evidence points toward (TF) holding at least for vertex-transitive
   hub designs. Lemma 13.25 is a first exact "one half" statement of the kind such a proof would need.
+
+### 13.14 Transitive hubs: a proof skeleton for (TF)  [proof of the reductions; the core step is open]
+
+**Target.**
+- *Setting.* A hub design D (§13.10: k hubs, q atoms, below sets, pair or Horn rules), and a group G of automorphisms
+  of D that is transitive on the hubs.
+- *Statement (TF_tr).* F_t ≤ ½ for all large t, where F_t = Σ_{Z∋h} N(Z)^t / Σ_Z N(Z)^t is the Frankl ratio of the
+  fibre power L^{×t}. By transitivity it is the same for every hub h.
+- *Why it matters.* By Theorem 13.7, a transitive design violating (TF_tr) yields Frankl counterexamples.
+- *What is done.* (TF_tr) is **not proved** here. This section reduces it to one inequality (the core C below). It
+  proves C outside a window of small top fibres, and so proves (TF_tr) for q ≤ 16 atoms.
+- *Escape hatch (registered, not pursued).* Multi-orbit designs, where Aut(D) has several hub orbits, are not
+  treated. There Lemma 13.26 fails: different orbits have different frequencies.
+
+Notation: N_max = max_Z N(Z), ν = log₂ N_max, A = top family, B(Z) = below(Z) = ⋃_{h∈Z} below(h),
+Λ(v) = Σ_{N(Z)=v} (2|Z| − k).
+
+**Skeleton.**
+
+| step | statement | status |
+|---|---|---|
+| 1 | (TF_tr) ⟺ the first non-zero level sum Λ(v), in decreasing v, is negative (or all vanish) | [proof] Lemma 13.26 |
+| 2 | if some hub is extreme, then (TF_tr) holds; under transitivity, one extreme hub makes every hub extreme | [proof] Prop. 13.22 |
+| 3 | large blocks (D a blow-up D_r with 2^r − 1 > 2^q): the top level has Λ(v₁) ≤ 0 | [proof] Prop. 13.23 |
+| 4 | AD inequality: N(Z₁)N(Z₂) ≤ N(Z₁∩Z₂)·2^{q−\|B(Z₁∪Z₂)\|} | [proof] Lemma 13.27 |
+| 5 | transitive ceiling: every top member has \|Z\|/k ≤ 1 − √(ν/q); so Λ(v₁) < 0 whenever N_max > 2^{q/4} | [proof] Cor. 13.28 |
+| 6 | window: N(∅) ≥ q + 1, so the remaining case is q + 1 ≤ N_max ≤ 2^{q/4}; it is empty for q ≤ 16 | [proof] Cor. 13.28(c) |
+| 7 | **core C**: in the window, with no extreme hub, the first non-zero Λ(v) is negative | **[open]** |
+| 8 | assembly: steps 1, 2, 5, 6, 7 give (TF_tr) | [proof, conditional on C] Thm 13.29 |
+
+**Lemma 13.26 (transitive reduction).** Let G act on L by automorphisms, transitively on M = {m_1, …, m_k}. Then
+s_i(v) = Λ(v)/k for every i and every v. Hence (TF) holds at L, and at every fibre power of L, iff the first
+non-zero Λ(v) is negative, or all Λ(v) vanish. Also F_t − ½ = Σ_v Λ(v) v^t / (2k Σ_Z N(Z)^t), so the condition is
+the same as F_t ≤ ½ for all large t.
+
+*Proof.*
+- Automorphisms preserve fibres, so N(gZ) = N(Z). Hence s_{g(i)}(v) = Σ_{N(Z)=v} σ_i(g⁻¹Z) = s_i(v), and s_i(v)
+  does not depend on i.
+- Summing over i, using Σ_i σ_i(Z) = 2|Z| − k, gives k·s_i(v) = Λ(v).
+- By definition (§13.4), (TF) fails at L iff every first non-zero s_i(v) is positive. With s_i = Λ/k this is the
+  stated condition. A fibre power has fibres N^t, with the same order of levels, so the condition is the same for it.
+- The formula for F_t is the same sum written out. For large t its sign is that of the first non-zero Λ(v). ∎
+
+**Lemma 13.27 (AD inequality for hub fibres).** In every hub design (shared atoms and Horn rules allowed), for all
+hub sets Z₁, Z₂:
+  N(Z₁) N(Z₂) ≤ N(Z₁ ∩ Z₂) · 2^{q − |B(Z₁ ∪ Z₂)|}.
+
+*Proof.*
+- Write 𝒲(Z) = {S : B(Z) ⊆ S, tgt(S) ⊆ Z}, so N(Z) = |𝒲(Z)|.
+- If S₁ ∈ 𝒲(Z₁) and S₂ ∈ 𝒲(Z₂), then S₁ ∩ S₂ ∈ 𝒲(Z₁ ∩ Z₂). This is step 3 of Prop. 13.23: tgt is monotone.
+- Also S₁ ∪ S₂ lies in 𝒰 = {T : T ⊇ B(Z₁) ∪ B(Z₂) = B(Z₁ ∪ Z₂)}.
+- The four functions theorem of Ahlswede–Daykin, on 2^{[q]} with α = 1_{𝒲(Z₁)}, β = 1_{𝒲(Z₂)}, γ = 1_𝒰 and
+  δ = 1_{𝒲(Z₁∩Z₂)}, gives |𝒲(Z₁)||𝒲(Z₂)| ≤ |𝒰||𝒲(Z₁∩Z₂)|.
+- Finally |𝒰| = 2^{q−|B(Z₁∪Z₂)|}. ∎
+
+This is the exact form of the exchange step (step 4) of Prop. 13.23. There, the same two maps gave the tropical
+inequality for witness dimensions.
+
+**Corollary 13.28 (transitive ceiling).** Let G act on D transitively on the hubs.
+- (a) Every hub set Z satisfies N(Z)² ≤ N_max · 2^{q(1−|Z|/k)²}. For a top member this reads |Z|/k ≤ 1 − √(ν/q).
+- (b) If N_max > 2^{q/4}, every top member has |Z| < k/2. Hence Λ(v₁) < 0, and (TF_tr) holds.
+- (c) N(∅) ≥ q + 1. So a design not covered by (b) has q + 1 ≤ N_max ≤ 2^{q/4}. This forces q ≥ 17, and the
+  top members then have |Z| ≤ k(1 − √(log₂(q+1)/q)).
+
+*Proof.*
+- (a), step 1. For g ∈ G, gZ has N(gZ) = N(Z). Lemma 13.27, with N(Z ∩ gZ) ≤ N_max, gives
+  N(Z)² ≤ N_max · 2^{q − |B(Z) ∪ B(gZ)|} for every g. So it suffices to show that some g has
+  |B(Z) ∪ B(gZ)| ≥ q(1 − (1−σ)²), where σ = |Z|/k.
+- (a), step 2. Take g uniform in G, and an atom x with orbit O_x.
+  - Then Pr_g(x ∈ B(gZ)) = |B(Z) ∩ O_x| / |O_x|.
+  - Every atom lies below some hub h, and h ∈ gZ implies x ∈ B(gZ). Since g⁻¹h is uniform on the hubs, this
+    probability is ≥ σ.
+  - Summing over orbits gives |B(Z)| ≥ σq.
+- (a), step 3.
+  E_g |B(Z) ∪ B(gZ)| = |B(Z)| + Σ_{x∉B(Z)} Pr_g(x ∈ B(gZ)) ≥ |B(Z)| + σ(q − |B(Z)|) ≥ σq + σ(1−σ)q = q(1 − (1−σ)²).
+  Some g attains at least the mean.
+- (a), top members. For a top member Z, N(Z) = N_max, so the inequality reads N_max ≤ 2^{q(1−σ)²}.
+- (b) ν > q/4 gives (1−σ)² > 1/4, so σ < 1/2 for every member of A. Then Lemma 13.26 applies.
+- (c) S = ∅ and the q singletons {x} lie in 𝒲(∅), since a single atom fires nothing. Then log₂(q+1) ≤ q/4 needs
+  q ≥ 17. ∎
+
+**Theorem 13.29.**
+- (i) (TF_tr) holds for every hub design with q ≤ 16 atoms that has a group of automorphisms transitive on the hubs.
+- (ii) For larger q, (TF_tr) holds whenever N_max > 2^{q/4}, or some hub is extreme.
+- (iii) Conditional on the core C below, (TF_tr) holds for every transitive hub design.
+
+*Proof.* Lemma 13.26 with Cor. 13.28(b, c), and Prop. 13.22. ∎
+
+**The core C [open].** Let D be a hub design with a group transitive on the hubs, no extreme hub, and
+q + 1 ≤ N_max ≤ 2^{q/4}. Then the first non-zero Λ(v) is negative.
+- *What the window means.* N(∅) ≤ 2^{q/4}, so the rule hypergraph on the atoms has fewer than 2^{q/4} independent
+  sets: the rules are dense. The projective-plane designs of Theorem 13.21 are inside the window: for q = 5,
+  ν = 5 ≤ 31/4; for q = 7, ν = 7 ≤ 57/4. They satisfy C, with singleton top members.
+- *The route proposed [conjecture]: exact exchange.* Draw (Z, S) uniformly among the witness pairs with Z ∈ A. Every
+  top member has exactly N_max witnesses, so Z is uniform on A. Write Y = S ∖ B(Z), and draw two independent copies.
+  The candidate inequality is
+    (E)  E|Y₁ ∩ B₂| + E|Y₂ ∩ B₁| ≤ E|Y|.
+  - It holds pointwise in the large-block limit (step 4 of Prop. 13.23).
+  - If G is also transitive on the atoms, then μ(x ∈ B) = b ≥ σ̄ (the mean top frequency) and μ(x ∈ Y) = y > 0
+    (because N_max > 1). So (E) gives 2yb ≤ y, hence σ̄ ≤ b ≤ ½. This is the top level of C. Ties σ̄ = ½ still need
+    the next level.
+  - Lemma 13.27 gives (E) only with the extra term Σ_x μ(x ∈ Y)² on the right: it bounds E φ(Z₁∩Z₂, S₁∩S₂) by the
+    trivial ceiling instead of by E|Y|. Proving (E) needs an exact replacement for "φ* is a maximum": the
+    intersection witness S₁ ∩ S₂ must not have more free atoms, on average, than a top witness.
+- *What Lemmas 13.24–13.25 give inside C* (translation-invariant, private atoms). A top member T with |T| > k/2
+  needs betweenness (Lemma 13.24). It needs at least log₂(k+1) free points, since N(T) ≥ N(∅) ≥ k + 1, and at most
+  k/4 of them, by Cor. 13.28. Those free points carry at most half of the rule weight (Lemma 13.25). These are
+  restrictions, not yet a contradiction. Closing C this way needs a lower bound on the number of free points of a
+  top member that exceeds the ceiling of Cor. 13.28.
+- *Relation to the literature.* For union-closed families with a transitive symmetry group, Frankl's conjecture is
+  the statement that the average set size is ≥ half. Aaronson, Ellis and Leader prove it for families generated by
+  the translates of one set (arXiv:2010.08795; EJC 28(2), P2.3); the general transitive case is open.
+  - C is a different problem. In the hub model N(∅) ≥ q + 1, and N(Z) ≤ 2^{q−|B(Z)|}, so fibres favour small sets.
+  - Atomistic lattices, where the transitive union-closed problem lives, are not hub designs.
+  - I found no reduction between C and the transitive union-closed problem, in either direction.
+
+*Check* (`computations/ad_check.py`; fibres computed twice, by `hub_search.fibres` and by the blow-up formula of
+`block_tf_check.py` with r = 1, which must agree):
+- `python3 ad_check.py 400 4`: Lemma 13.27 held for all pairs (Z₁, Z₂) in 196,835 random general designs (p ≤ 5,
+  q ≤ 7): 20,184,978 pairs, no failure.
+- In the same run, Cor. 13.28(a) held for every hub set in 196,835 random translation-invariant designs (k ≤ 6, one or
+  two atom orbits), each checked for invariance, and in the Singer designs q = 2, 3. The exact integer test was
+  N(Z)^{2k²} ≤ N_max^{k²}·2^{q(k−|Z|)²}.
+- The top-member case of that check is vacuous at these sizes: no small translation-invariant design had a non-empty
+  top member, as in §13.12.
