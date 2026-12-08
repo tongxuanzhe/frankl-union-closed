@@ -86,7 +86,7 @@ cand = [S for S, v in kp.items() if v and len(S) > rho(c)]
 full = frozenset(pts)
 
 
-def hmin_milp(count_rows):
+def hmin_milp(count_rows, tlim=900):
     """count_rows: list of (list of trace indices, required count)."""
     vid = {}
     for j in range(len(traces)): vid[('t', j)] = len(vid)
@@ -112,7 +112,7 @@ def hmin_milp(count_rows):
     cost = np.zeros(n)
     for S in cand: cost[vid[('f', S)]] = float(kp[S])
     res = milp(cost, constraints=LinearConstraint(np.array(A), lo, hi), integrality=np.ones(n),
-               bounds=Bounds(0, 1), options={"mip_rel_gap": 0, "time_limit": 900})
+               bounds=Bounds(0, 1), options={"mip_rel_gap": 0, "time_limit": tlim})
     if res.status == 2 or res.x is None and res.status != 1: return None
     # proven lower bound, rounded down to the lattice of kappa values is NOT assumed: use a safe rational
     lb = res.mip_dual_bound
@@ -129,15 +129,20 @@ def minplus(a, b, m):
     return out
 
 
+ALPHA = {26: (7, 8), 27: (7, 8), 28: (7, 8), 29: (6, 7), 30: (6, 7), 31: (6, 7), 32: (6, 7), 33: (7, 8), 34: (7, 8),
+         35: (8, 9), 36: (8, 9), 37: (9, 10), 38: (10, 11), 39: (10, 11), 40: (11, 12), 41: (11, 12), 42: (11, 12),
+         43: (11, 12), 44: (11, 12), 45: (11, 12), 46: (11, 12), 47: (11, 12)}     # parameters only (from star_final)
+
 if __name__ == "__main__":
+    import os, pickle
     types = [(t, 8) for t in range(3, 8)]
-    Gt = {}
-    for (t, c2) in types:
-        Gt[t] = G_direct(t)
-        print(f"G_direct(t={t}) = {[str(x) for x in Gt[t]]}", flush=True)
+    gc = os.environ.get('SB_CACHE', '.') + '/G_direct_9_14.pkl'
+    if os.path.exists(gc): Gt = pickle.load(open(gc, 'rb'))
+    else:
+        Gt = {t: G_direct(t) for (t, _) in types}; pickle.dump(Gt, open(gc, 'wb'))
+    for t in sorted(Gt): print(f"G_direct(t={t}) = {[str(x) for x in Gt[t]]}", flush=True)
     byt = {t: [j for j, (T, c2, M) in enumerate(traces) if len(T) == t] for (t, _) in types}
     cnt = {t: len(byt[t]) for t in byt}
-    # exact h_min for every profile with q <= 6, h_7, h_8
     def profs(ts, q):
         if not ts:
             if q == 0: yield {}
@@ -147,41 +152,44 @@ if __name__ == "__main__":
                 d = dict(rest)
                 if a: d[ts[0]] = a
                 yield d
-    P = []
-    for q in range(1, 7):
-        for pr in profs([t for t, _ in types], q):
-            res = hmin_milp([(byt[t], pr.get(t, 0)) for t in byt])
-            if res is None: continue
-            P.append((pr, res[0], res[1]))
-        print(f"q={q}: {len(P)} profiles so far (all optimal: {all(o for _, _, o in P)})", flush=True)
-    h7 = hmin_milp([(list(range(len(traces))), 7)]); h8 = hmin_milp([(list(range(len(traces))), 8)])
-    print(f"h_7 >= {float(h7[0]):.6f} (opt {h7[1]}), h_8 >= {float(h8[0]):.6f} (opt {h8[1]})", flush=True)
-    h7, h8 = h7[0], h8[0]
+    def gopt(pr, m):
+        acc = [Fr(0)] + [None] * m
+        for t, a in pr.items():
+            for _ in range(a):
+                acc = minplus(acc, [None] + Gt[t][1:], m)
+        return acc[m]
     GMIN = min(Gt[t][n] / n for t in Gt for n in range(1, len(Gt[t])))
-    worst = None
-    alphas = sorted(set(Fr(a, b) for b in range(2, 13) for a in range(1, b)))
-    for p in range(26, 48):
-        m = p - 1
-        def gopt(pr):
-            acc = [Fr(0)] + [None] * m
-            for t, a in pr.items():
-                for _ in range(a):
-                    tab = [None] + Gt[t][1:]
-                    acc = minplus(acc, tab, m)
-            return acc[m]
-        # Gmin_7: exactly 7 traces, counts <= cnt[t]
-        best7 = None
-        for pr in profs([t for t, _ in types], 7):
-            g = gopt(pr)
-            if g is not None and (best7 is None or g < best7): best7 = g
-        gt = [(h, gopt(pr)) for (pr, h, o) in P]
-        gt = [(h, g) for (h, g) in gt if g is not None]
-        bestI = None
-        for al in alphas:
-            be = (1 - al) / (p - 1)
-            I = min(min(al * h + be * g for (h, g) in gt), al * h7 + be * best7, al * h8 + (1 - al) * GMIN)
-            if bestI is None or I > bestI[0]: bestI = (I, al)
-        val = p * (2 - bestI[0]) - k
-        worst = val if worst is None else max(worst, val)
-        print(f"p={p}: alpha={bestI[1]} I >= {float(bestI[0]):.6f}  value <= {float(val):.6f} {'OK' if val <= 0 else 'FAIL'}", flush=True)
-    print(f"RESULT (independent) U9,14 p in [26,47]: max value(P) <= {float(worst):.6f} -> {'HOLDS' if worst <= 0 else 'NOT settled'}")
+    # required lower bounds
+    need = {}            # profile key -> max_p required h  (None: profile infeasible for every p)
+    need7 = Fr(-10 ** 9); need8 = Fr(-10 ** 9)
+    for p, (a, b) in ALPHA.items():
+        al = Fr(a, b); be = (1 - al) / (p - 1); target = 2 - Fr(k, p); m = p - 1
+        for q in range(1, 7):
+            for pr in profs([t for t, _ in types], q):
+                key = tuple(sorted(pr.items())); g = gopt(pr, m)
+                if g is None: continue
+                v = (target - be * g) / al
+                if key not in need or v > need[key]: need[key] = v
+        best7 = min(g for g in (gopt(pr, m) for pr in profs([t for t, _ in types], 7)) if g is not None)
+        need7 = max(need7, (target - be * best7) / al)
+        need8 = max(need8, (target - (1 - al) * GMIN) / al)
+    todo = {key: v for key, v in need.items() if v > base}
+    print(f"{len(need)} feasible profiles (q <= 6); {len(todo)} need a MILP (required h > trivial bound {float(base):.4f}); "
+          f"need h_7 >= {float(need7):.4f}, h_8 >= {float(need8):.4f}", flush=True)
+    fails = []
+    for key, v in sorted(todo.items(), key=lambda kv: -kv[1]):
+        pr = dict(key); ok = False
+        for tl in (20, 120, 900):
+            res = hmin_milp([(byt[t], pr.get(t, 0)) for t in byt], tlim=tl)
+            if res is None: ok = True; break                    # infeasible profile: nothing to check
+            if res[0] >= v: ok = True; break
+        print(f"  profile {key}: need {float(v):.4f}, proven h >= {float(res[0]) if res else 'infeasible'} -> {'ok' if ok else 'FAIL'}", flush=True)
+        if not ok: fails.append(key)
+    for qq, nd in ((7, need7), (8, need8)):
+        ok = False
+        for tl in (60, 600, 3600):
+            res = hmin_milp([(list(range(len(traces))), qq)], tlim=tl)
+            if res[0] >= nd: ok = True; break
+        print(f"  h_{qq}: need {float(nd):.4f}, proven >= {float(res[0]):.4f} -> {'ok' if ok else 'FAIL'}", flush=True)
+        if not ok: fails.append(qq)
+    print(f"RESULT (independent) U9,14 p in [26,47]: {'HOLDS (every required bound proven)' if not fails else 'NOT confirmed: ' + str(fails)}")
