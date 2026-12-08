@@ -89,3 +89,12 @@
 #   q=4: n=1836   N(empty)=22  N({0})=16   Nmax=22   top {0}                  H1 holds
 #   q=5: n=7721   N(empty)=32  N({0})=32   Nmax=32   top {0} + 31 singletons  H1, H1'', V3m FAIL; (TF) holds; |up m_g|/n = 667/7721
 #   q=7: n=125003 N(empty)=58  N({0})=128  Nmax=128  top = 57 singletons      H1, H1'', V3m FAIL; (TF) holds; |up m_g|/n = 7309/125003  (C++ only)
+
+== (TF) violation searches (notes 13.12) ==
+Success criterion (predefined): exact Theorem 13.7 violation or F_t > 1/2. Stop: 15 min per run. Extreme-hub designs skipped.
+tf_hub 7 11 (big):      30,993,791 designs; best: unique top member of size 5/7; violations 0
+tf_hub 8 10 (big):      41,576,941 designs; best: unique top member of size 6/8; violations 0
+circ_tf 16 (<=2 targets, big): 1,774,661 designs; top family always {empty}; best off-top ratio 0.64; violations 0
+circ2_tf 7 2 / 9 2:     4,754,714 / 224,159 designs; top family always {empty}; violations 0
+tropical_hub 13 circ / 15 circ / 14 gen: 12,669,611 / 3,074,328 / 6,805,123 designs; best min-frequency 0.154 / 0.200 / 0.001 (Prop 13.23: <= 1/2)
+block_tf_check.py 120 1 + 60 2: formula = explicit blow-up in 542,848 cases; r = 40 conclusion holds on 271,424 random designs

@@ -14,7 +14,9 @@ sets conjecture. That conjecture remains open. The note contains:
   a larger classification plus exact LP certificates;
 * a global theory of fibre vectors (§13): fibre products, the tensor-power trick, an amplification
   theorem turning one bad lattice into infinitely many counterexamples, and the top-fibre conjecture H1
-  (refuted in §13.11 by a projective-plane lattice with n = 7,721; the tropical problem (TF) stays open);
+  (refuted in §13.11 by a projective-plane lattice with n = 7,721; the tropical problem (TF) stays open;
+  §13.12 proves that a (TF) violation needs a closure without extreme points and, in the hub model, small
+  blocks, and reports searches that found none);
 * exhaustive computer verification of MK3 (and of a stronger variant) for all
   small lattices (§4), with the programs in `computations/`;
 * conjectures suggested by the data (§5), and strengthenings that are false (§6).
@@ -2721,3 +2723,109 @@ exactly the 57 singletons.
     counterexample, by Theorem 13.7;
   - the projective-plane lattices show that top families can be made to cover everything, but so far only
     with small members.
+
+### 13.12 Searching for a (TF) violation  [proof + computation]
+
+**The target.** A failure of H1″ does not refute Frankl: Theorem 13.21 gives one, and its lattices satisfy Frankl
+and (TF). What refutes Frankl is a **(TF) violation**: a closure 𝒞 and P = Π N_j^{p_j}, N_j ∈ R(𝒞), such that for every
+point i the first non-zero level sum s_i(v) is positive (Theorem 13.7). In particular it suffices that every point
+lies in more than half of the top members of one lattice. By Cor. 13.6 some point always lies in at most 0.618 of
+them, so the window is (1/2, 0.618]. Since Frankl holds for k ≤ 6 (Theorem 2.14), and fibre powers keep the
+closure, a violation needs k ≥ 7.
+
+This section proves two restrictions on where a violation can live, and reports searches in what remains.
+
+**Proposition 13.22 (extreme points).** Let i ∈ [k] with i ∉ cl([k] ∖ {i}). Then Σ_Z σ_i(Z) P(Z) ≤ 0 for every
+P ∈ R(𝒞), and for every P the first non-zero s_i(v) is negative, or all are zero. So no lattice over 𝒞, and no
+product of such, violates (TF) through the point i. In particular (TF) holds over every closure with an extreme
+point: the Boolean closure, every convex geometry, and every hub design in which some hub is fired by no pair of atoms
+that both lie below other hubs.
+
+*Proof.*
+- P is the fibre vector of a lattice L over 𝒞 (a fibre product, Theorem 13.2). Apply Lemma 2.13 to L with
+  C = {i} (closed, Prop. 13.1(2)). Then R = [k] ∖ {i}, and Z = cl(R) = R because i ∉ cl(R). Take Y = R.
+- The lemma gives #{a : i ∈ B(a)} ≤ #{b : B(b) ⊆ R}, i.e. Σ_{Z∋i} P(Z) ≤ Σ_{Z∌i} P(Z).
+- Apply this to P^t (the t-th fibre power) for every t ≥ 1: Σ_v s_i(v) v^t ≤ 0. For large t the sign of the left
+  side is the sign of the first non-zero s_i(v). ∎
+
+In the hub model of §13.10, cl(hubs ∖ {h}) contains h iff some pair of atoms, both below hubs other than h, fires h.
+So every hub of a violating design must be fired by such a pair. "Tournament" designs, where every pair fires one of
+its own endpoints, have the Boolean closure; they reach Frankl ratios near 1/2 but are excluded by the proposition.
+
+**Proposition 13.23 (large blocks).** Let D = (p, q, below, tgt) be any hub design (atoms may be shared, a pair may
+fire several hubs). Let D_r replace every atom by r copies with the same rules (copies of one atom fire nothing). Then
+for every r with 2^r − 1 > 2^q, the top family of D_r has a hub that lies in at most half of its members.
+
+*Proof.*
+1. **The fibres.** Write w = 2^r − 1. A closed atom set of D_r is determined by its support S ⊆ [q] together with
+   the copies chosen. Copies of atoms in below(Z) must all be present, and every other atom of S contributes
+   w non-empty choices. The rules see only S. Hence
+     N_r(Z) = Σ_{S ∈ 𝒲(Z)} w^{φ(Z,S)},   𝒲(Z) = {S : below(Z) ⊆ S, tgt(S) ⊆ Z},   φ(Z, S) = |S ∖ below(Z)|.
+2. **The top family has top degree.** Let φ* = max φ over all witnesses (Z, S); φ* ≥ 1 (Z = ∅, S one atom). If Z has
+   a witness with φ = φ*, then N_r(Z) ≥ w^{φ*}. Otherwise N_r(Z) ≤ 2^q w^{φ*−1} < w^{φ*}. So every top member Z has
+   a witness S_Z with φ(Z, S_Z) = φ*.
+3. **Intersections are witnesses.** If S_i ∈ 𝒲(Z_i), then S₁ ∩ S₂ ∈ 𝒲(Z₁ ∩ Z₂):
+   below(Z₁∩Z₂) ⊆ below(Z₁) ∩ below(Z₂) ⊆ S₁ ∩ S₂, and tgt(S₁∩S₂) ⊆ tgt(S₁) ∩ tgt(S₂) ⊆ Z₁ ∩ Z₂.
+4. **The exchange inequality.** Write B_i = below(Z_i) and Y_i = S_i ∖ B_i, with |Y_i| = φ*. Then
+   φ(Z₁∩Z₂, S₁∩S₂) ≥ |S₁∩S₂| − |B₁∩B₂|. Since |S₁|+|S₂| = |S₁∩S₂| + |S₁∪S₂|, and likewise for B,
+     2φ* = (|S₁∩S₂| − |B₁∩B₂|) + |(S₁∪S₂) ∖ (B₁∪B₂)| ≤ φ* + |(Y₁ ∖ B₂) ∪ (Y₂ ∖ B₁)|.
+   Hence |Y₁ ∩ B₂| + |Y₂ ∩ B₁| ≤ φ*.
+5. **Averaging.** Draw Z₁, Z₂ independently and uniformly from the top family A, with Y_i, B_i from S_{Z_i}. Let μ
+   be the law of one draw. Taking expectations in step 4:
+     2 Σ_x μ(x ∈ Y) μ(x ∈ B) ≤ φ* = Σ_x μ(x ∈ Y),   i.e.   Σ_x μ(x ∈ Y)(2μ(x ∈ B) − 1) ≤ 0.
+   The weights μ(x ∈ Y) sum to φ* > 0. So some atom x with μ(x ∈ Y) > 0 has μ(x ∈ B) ≤ 1/2.
+6. Let h be a hub with x ∈ below(h). Then h ∈ Z implies x ∈ below(Z) = B. So h lies in at most half of the
+   members of A. ∎
+
+*Remarks.*
+- Step 4 is the whole mechanism: two optimal witnesses can "use" each other's free atoms only φ* times in total.
+  The same algebra works with weights (atom x blown up to r_x = c_x·r copies), and in any finite lattice for the
+  free count φ(x) = |J₀ ∩ ↓x| − |D_{B(x)}| on maximisers of φ.
+- So, in the hub model, a violation must come from **small blocks**: a top member must win through the *number*
+  of its witnesses, not through the dimension φ of its best witness. With r = 1 one has
+  2^{α(Z)} ≤ N(Z) ≤ Σ_{j ≤ α(Z)} C(q, j), with α(Z) = max φ, so the ordering of fibres follows α only up to a factor
+  polynomial in q per unit of α. That gap is where a violation would have to live.
+- *Check.* `computations/block_tf_check.py` (i) compares the fibre formula of step 1 with `hub_search.fibres` run on
+  the explicit blow-up, for r = 1, 2; (ii) asserts the conclusion for r = 40 on random designs.
+  `computations/tropical_hub.cpp` searches the r → ∞ limit directly; the proposition says its score never exceeds
+  1/2.
+
+**A further necessary condition.** Let A be the top family of P and C ∈ A non-empty. The count form of Cor. 13.4,
+with Y = C ∩ cl(C^c) (closed), has left side ≥ 1 (C itself), so A has a member inside C ∩ cl(C^c). So if A is an
+antichain other than {∅}, then cl(C^c) = [k] for every C ∈ A: the complement of each top member generates
+everything.
+
+**Searches** [computation; evidence only]. Predefined success criterion for every run: an exact Theorem 13.7
+violation (all first non-zero level sums positive), or F_t > 1/2, where F_t = min_h Σ_{Z∋h} N^t / Σ N^t is the Frankl
+ratio of the fibre power L^{×t}. A hit would then be rechecked by `gadget_lattices.py` (a different program). Stop
+criterion: a time budget of 15 minutes per run. Designs with an extreme hub are skipped (Prop. 13.22).
+
+| program | model | designs evaluated | best found | violations |
+|---|---|---|---|---|
+| `tf_hub.cpp 7 11 … big` | general hub model, 7 hubs, 11 atoms (shared atoms, set-valued rules) | 30,993,791 | a single top member with 5 of 7 hubs | 0 |
+| `tf_hub.cpp 8 10 … big` | general hub model, 8 hubs, 10 atoms | 41,576,941 | a single top member with 6 of 8 hubs | 0 |
+| `circ_tf.cpp 16 … 2 big` | translation-invariant, private atoms, k = 16, ≤ 2 targets per pair | 1,774,661 | top family always {∅}; best N(Z)/N_max off the top 0.64 | 0 |
+| `circ2_tf.cpp 7 2` / `9 2` | translation-invariant, two atom orbits (shared atoms allowed), k = 7, 9 | 4,754,714 / 224,159 | top family always {∅} | 0 |
+| `tropical_hub.cpp 13 circ` / `15 circ` / `14 gen` | r → ∞ limit (Prop. 13.23 says score ≤ 1/2) | 12,669,611 / 3,074,328 / 6,805,123 | min frequency 0.154 / 0.200 / 0.001 | 0 |
+
+- Shorter runs with earlier objectives (F_t only, or a flat ratio), on k = 13–16 and on 7–8 hubs, were stopped when
+  the objective was improved. None reported a hit.
+- **What the searches show.** In translation-invariant designs with fewer than ~20 hubs, the top family is {∅}:
+  no non-empty set even ties N(∅). In the private model a counting heuristic (not a proof) explains this.
+  - N({h}) counts the sets S ∋ h all of whose pairs fire exactly h, while N(∅) ≥ k + 1. A graph with e edges has
+    at most about 2^{√(2e)} cliques, so N({h}) ≥ k + 1 needs about (log₂ k)²/2 pairs firing h.
+  - By symmetry every hub needs that many, about k(log₂ k)²/2 pairs in all, against k(k−1)/2 available. That is
+    impossible until k is near 20 (compare p = 31 in Theorem 13.21).
+  - Without symmetry, the search easily makes one large set the unique top member: let all targets lie in one set T,
+    so that N(T) = 2^{q−|B(T)|}. A unique top member other than [k] never violates (TF).
+  - The difficulty is to make several large sets tie at the top while they cover every hub more than half the time.
+- **Guidance for a construction**, from Props. 13.22–13.23 and the necessary condition above. A violation needs:
+  - k ≥ 7;
+  - a closure without extreme points;
+  - top members whose complements generate everything (when the top family is an antichain);
+  - in the hub model, small blocks, where large top members win by the number of their witnesses rather than their
+    dimension.
+
+  None of the searched families meets all of these at once. That is consistent with (TF), but it is not evidence
+  of much weight, because the sizes reachable by enumeration (≤ 20 atoms) are small. In Theorem 13.21, H1 needed
+  p = 31.

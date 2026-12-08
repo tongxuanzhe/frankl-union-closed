@@ -58,7 +58,9 @@ R(𝒞) of realisable fibre vectors.
 | Lemma 13.20 | top members with the same family of J₀-parts form an ∩-closed class whose least member is their common core | [proof] |
 | S, pair bound, P1, Π, witness rules | quantitative strengthenings of V3m | **false** (S fails once at n = 14; the others at n ≤ 13) |
 | **Thm 13.21** | **H1, H1″, V3m are false**: cyclic projective plane of order q ≥ 5 as a hub lattice (pairs of atoms collapse onto the absorber of their line); translation symmetry + N({0}) = 2^q ≥ q²+q+2 = N(∅) | [proof + three independent computations] |
-| (TF) | tropical Frankl; implied by Frankl (no longer supported by H1, which is false) | [conjecture]; holds in all lattices with n ≤ 14 and in every gadget; unconditional bound 0.618 (Cor. 13.6) |
+| **Prop 13.22** | a point i ∉ cl([k]∖{i}) (extreme point) satisfies Σ σ_i P ≤ 0 for every P ∈ R(𝒞): (TF) cannot fail through it; so (TF) holds over the Boolean closure and every convex geometry, and in a violating hub design every hub is fired by a pair of atoms below other hubs | [proof] (Lemma 2.13 with C = {i}) |
+| **Prop 13.23** | large blocks: blowing every atom of a hub design up to r copies, 2^r − 1 > 2^q, gives a top family with a hub in at most half its members (intersections of optimal witnesses + averaging) | [proof]; `block_tf_check.py` (formula vs explicit blow-up, 542,848 cases; conclusion on 271,424 random designs); `tropical_hub.cpp` never above 0.20 |
+| (TF) | tropical Frankl; implied by Frankl (no longer supported by H1, which is false) | [conjecture]; holds in all lattices with n ≤ 14 and in every gadget; unconditional bound 0.618 (Cor. 13.6). A violation needs k ≥ 7, no extreme points (Prop 13.22) and small blocks (Prop 13.23). Searches of ~1.0 × 10⁸ hub designs (§13.12): no violation |
 | AF-max | fails along the explicit family L₁₃^{×t}, t ≥ 6 | [proof] (n = 13 lattice, `results/tropical_n_le_14.txt`) |
 
 Evidence: `results/tropical_n_le_14.txt`. No eventual (tropical) failure and no fibre-power failure for
