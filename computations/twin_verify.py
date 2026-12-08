@@ -93,8 +93,8 @@ for key, Z in sorted(G0.items()):
         so = cp_model.CpSolver(); so.parameters.num_workers = 4; so.parameters.max_time_in_seconds = 300
         st = so.Solve(md)
         if st == cp_model.INFEASIBLE: continue
-        assert st == cp_model.OPTIMAL, "not optimal"
-        nmax = int(round(so.ObjectiveValue()))
+        # a proven UPPER bound on the family size is enough (it can only lower the cost bound)
+        nmax = int(so.ObjectiveValue()) if st == cp_model.OPTIMAL else int(so.BestObjectiveBound() + 1e-9)
         if nmax == 0: continue
         cst = A / min(NZ, nmax) + pen
         if best is None or cst < best[0]: best = (cst, nmax, len(forced))
