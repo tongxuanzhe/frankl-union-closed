@@ -3245,6 +3245,7 @@ is that the same exhaustive data locate the equality cases of the lemma.
 |---|---|---|---|---|---|---|
 | 5–14 | — | ≤ 1.5 × 10⁷ per k | 0 | ≤ 1/4 | k (never tight) | holds |
 | 15 | 183 (pcheck: 1,095) | 9,175,928 (pcheck: 16,098,237) | 0 | 1/8 | **0** | holds |
+| 16 | 410 | 356,817,745 | 0 | 2/17 | **0** | not run |
 | 17 | 260 (pcheck: 3,855) | 5,735,286 (pcheck: 66,025,611) | 0 | 1/9 | **0** | holds |
 | 19 | 804 (pcheck: 13,797) | 56,751,273 (pcheck: 737,220,933) | 0 | 1/10 | **0** | holds |
 
@@ -3252,8 +3253,9 @@ is that the same exhaustive data locate the equality cases of the lemma.
 Singer range; the first failure is the Singer one at k = 31. Hill-climbing over all T, maximising
 log₂N(T) − log₂ i(G[W]) (`tsweep`, k = 13–19), found no violation.
 
-**The equality cases of (P), and the blueprint they give.** (P) is tight exactly at:
+**The equality cases of (P), and the blueprint they give.** In the range computed (k ≤ 19), (P) is tight exactly at:
 - k = 15: T = {0,1,2,3,5,6,10,11} and T = {0,1,2,4,5,7,10,12};
+- k = 16: T = {0,1,2,3,4,5,8,11} (mask 93f; the rule at d = 8 fires a pair {e, e+8});
 - k = 17: T = {0,1,2,3,4,5,6,8,12} (mask 127f);
 - k = 19: T = {0,1,…,7,10,13} (mask 24ff).
 
