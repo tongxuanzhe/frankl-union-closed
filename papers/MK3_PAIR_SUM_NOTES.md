@@ -3024,3 +3024,80 @@ q + 1 ≤ N_max ≤ 2^{q/4}. Then the first non-zero Λ(v) is negative.
   N(Z)^{2k²} ≤ N_max^{k²}·2^{q(k−|Z|)²}.
 - The top-member case of that check is vacuous at these sizes: no small translation-invariant design had a non-empty
   top member, as in §13.12.
+
+### 13.15 Attack on the core C  [proof + computation; C stays open]
+
+This section records one round of attack on the core C of §13.14:
+- one new lemma, which constrains every top member;
+- one natural route, examined and closed, with the reason;
+- the first transitive search inside the window of Cor. 13.28(c).
+
+**Lemma 13.30 (forcing).** In every hub design, let Z be a set of hubs and R ⊆ Z. Put E_R = B(Z) ∖ B(Z ∖ R), the atoms
+of Z that lie only below hubs of R. Then
+  N(Z ∖ R) ≥ 2^{|E_R|} · #{S ∈ 𝒲(Z) : tgt(S) ∩ R = ∅}.
+
+*Proof.*
+- Let S ∈ 𝒲(Z) with tgt(S) ∩ R = ∅, and R′ ⊆ E_R. Then S ∖ R′ ∈ 𝒲(Z ∖ R):
+  - B(Z ∖ R) ⊆ S ∖ R′, because R′ is disjoint from B(Z ∖ R);
+  - tgt(S ∖ R′) ⊆ tgt(S) ⊆ Z ∖ R.
+- The map (S, R′) ↦ S ∖ R′ is injective: S = (S ∖ R′) ∪ E_R, since E_R ⊆ B(Z) ⊆ S, and R′ = E_R ∖ (S ∖ R′). ∎
+
+**Corollary 13.31 (top members are forced).** Let Z be a top member, and let (Z, S) be uniform over its N_max witnesses.
+Then Pr(tgt(S) ∩ R = ∅) ≤ 2^{−|E_R|} for every R ⊆ Z. In particular:
+- (a) a hub h ∈ Z with an atom of its own inside Z, i.e. E_{{h}} ≠ ∅, is fired by a pair of S in at least half of the
+  witnesses;
+- (b) with private atoms, E|tgt(S)| ≥ |Z|/2, and N_max ≥ 2^{|Z ∖ t(Z)|}, where t(Z) is the set of hubs fired inside Z.
+
+*Proof.* N(Z ∖ R) ≤ N_max = N(Z). For (b), sum (a) over h ∈ Z, and take R = Z ∖ t(Z) with the witness S = Z. ∎
+
+*Role in C.*
+- With private atoms and a transitive group, every hub lies in the fraction σ̄ (the mean top frequency) of A. So
+  (b) gives σ̄ ≤ 2 E|tgt(S)| / k, over uniform top witness pairs. The top level of C would therefore follow from
+    (C′)  E|tgt(S)| < k/4.
+- C′ is a statement about the *forced* part of a top witness, not about the top member itself. It is untested in the
+  window: every top witness found there so far has |tgt(S)| ≤ 1.
+- Lemma 13.30 also rules out a configuration: a top member cannot contain hubs that no witness pair fires. This is
+  the exact counterpart of the "half-satisfaction" of free points (Lemma 13.25). Hubs inside a top member are
+  fired at least half the time, and points outside it are chosen at most half the time (S ↦ S ∖ y).
+
+**A closed route: the m-fold AD inequality.** A natural attempt replaces Lemma 13.27 by the m-function inequality of
+Rinott–Saks and Aharoni–Keich: if Π f_i(x_i) ≤ Π g_j(x_(j)), then Π Σ f_i ≤ Π Σ g_j. Here x_(j) is the set of
+points lying in at least j of the x_i.
+- Apply it to the witnesses S_i of m top members Z_i. Then S_(j) contains every atom lying in at least j of the
+  B(Z_i), and a pair inside S_(j) lies in at least 2j − m common S_i. So tgt(S_(j)) ⊆ Z_(2j−m).
+- But Z_(2j−m) ⊇ Z_(j): the order statistics *decrease* in j. So S_(j) is a witness of no single hub set. It is only
+  counted by the relaxed fibre #{S ⊇ B(Z_(j)) : tgt(S) ⊆ Z_(2j−m)}, whose only general bound is 2^{q−|B(Z_(j))|}.
+- With that bound the m-fold inequality is weaker than the case m = 2, for every m ≥ 3. (At first I mistook the
+  relaxed fibre for N(Z_(2j−m)). That would have proved far too much, which exposed the error.)
+
+**Counting alone cannot close C.** Take the subclass inside the window with the fewest independent sets: private
+atoms, every pair of atoms fires exactly one hub, so N(∅) = q + 1 = k + 1. Let Z be a top member, D = Z^c, F ⊆ D its
+free points, N = D ∖ F, and Γ the compatibility graph on F (free pairs firing inside Z), so that N(Z) = #cliques(Γ).
+- Transitivity makes each hub the target of exactly (k−1)/2 pairs.
+- Count the pairs that may fire into D: those touching N, plus the pairs inside F that are not edges of Γ.
+  Exactly |D|(k−1)/2 pairs fire into D, and pairs inside Z or joining F to Z cannot. So
+  |N|(k−1) − C(|N|,2) + C(|F|,2) − e(Γ) ≥ |D|(k−1)/2, which simplifies to e(Γ) ≤ (|N| − |F|)(k − |D|)/2.
+  Hence |F| ≤ |D|/2, as in Lemma 13.25.
+- This leaves room of order k² for edges of Γ, so incidence counting cannot exclude #cliques(Γ) ≥ k + 1. Closing C in
+  this subclass needs the betweenness structure of Lemma 13.24, not counting.
+
+**Computation inside the window** [evidence only; the predefined success criterion is an exact Theorem 13.7
+violation].
+- All the translation-invariant searches of §13.12 (k ≤ 16, private atoms) lie in the region already proved by
+  Thm 13.29(i). They carry no information about C.
+- `circ_tf 17 600 11 2 big` and `circ_tf 18 600 12 2 big` evaluated 605,575 and 284,547 designs. Up to two targets
+  per pair are allowed, and about 5/6 of the pairs fire, so the rules are dense.
+- The best designs reported have N_max = k + 1 = 18 and 19. Both are inside the window: 18 ≤ 2^{17/4} and
+  19 ≤ 2^{18/4}. The program does not count how many of its designs lie inside the window.
+- The top family was always {∅}, and no violation occurred.
+
+**State of C.**
+- Open.
+- Proved constraints on a violating transitive design:
+  - q ≥ 17, and q + 1 ≤ N_max ≤ 2^{q/4} (§13.14);
+  - every top member has size at most k(1 − √(ν/q)) (Cor. 13.28);
+  - every top member is half-forced (Cor. 13.31);
+  - in the translation-invariant private case, betweenness (Lemma 13.24) and free points carrying at most half the
+    rule weight (Lemma 13.25).
+- The most promising remaining route is (C′), via an exact form of the exchange inequality (E). It needs an upper
+  bound on forced sets that uses the closure of the translates, because counting provably does not suffice.

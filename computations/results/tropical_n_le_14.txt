@@ -111,3 +111,8 @@ ad_check.py 400 4: fibres by hub_search.fibres = blow-up formula (r = 1) on ever
   Lemma 13.27 N(Z1)N(Z2) <= N(Z1&Z2) 2^(q-|B(Z1|Z2)|): 196,835 random designs, 20,184,978 pairs, no failure
   Cor 13.28(a) N(Z)^(2k^2) <= Nmax^(k^2) 2^(q(k-|Z|)^2): 196,835 translation-invariant designs (k <= 6) + Singer q = 2, 3, no failure
   (no small translation-invariant design had a non-empty top member, so the top-member case is vacuous there)
+
+== Forcing lemma and the window of core C (notes 13.15) ==
+forcing_check.py 300 1: N(Z-R) >= 2^|E_R| #{S in W(Z): tgt(S) & R = 0}: 1,338,138 random designs, 120,298,644 pairs (Z, R), no failure
+circ_tf 17 600 11 2 big: 605,575 designs; best R 0.5556 with Nmax 18 = k+1 (inside the window q+1 <= Nmax <= 2^(q/4)); top family {empty}; no violation
+circ_tf 18 600 12 2 big: 284,547 designs; best R 0.6786 (Nmax 28); earlier best Nmax 19 (inside the window); top family {empty}; no violation
