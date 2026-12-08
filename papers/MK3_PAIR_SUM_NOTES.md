@@ -1832,22 +1832,76 @@ So the 84 sets of this orbit add 84 · 108/3003 = 9072/3003 ≈ 3.02 > 3378/1573
 Lemma 12.17. It does **not** yet prove the criterion for all patterns of any closure with k ≥ 15. That
 needs the twin bound inside the trace/star relaxation (or an enumeration of patterns), which is open.
 
-### 12.15 U₉,₁₄: where the star bound loses  [computation, diagnosis]
+### 12.15 U₉,₁₄ settled: the star bound by exact profiles  [proof + computation, two programs]
 
-The type-profile star bound (`star_types.py`, Q = 6) leaves p ∈ [26, 47] open. The binding term is the
-catch-all α·h₆ with h₆ = 687/385. The minimising 6-trace family of C = {0, …, 7} is
+**Setting.** U₉,₁₄ has one positive size, c = 8 (w = 2). Let P be a pattern with p members.
+- Two members C, C′ have C ∪ C′ ≠ [14], so |C ∩ C′| ≥ 3.
+- Every other member is a **partner** of C in the labelled trace (T, 8) with T = C ∩ C′, |T| ∈ {3, …, 7}.
+- A trace of size t carries at most M_t = C(6, 8 − t) partners.
 
-  {3,5,6}, {3,5,7}, {3,6,7}, {5,6,7}, {3,5,6,7}, {0,1,2,3,4,6,7}   (capacities 6, 6, 6, 6, 15, 6).
+Write h_C for the κ-cost of the proper subsets of C forced by P (via the trace rule, §12.12). Then
 
-**It is not realisable.**
-- The trace {0,1,2,3,4,6,7} and the 3-traces containing 5 together cover C, so their partners can
-  cover [14].
-- The 45 candidate partners are **not** pairwise compatible.
-- Compatible patterns built from these traces (`scratchpad witness_914.py`, 3 sizes × 6 realisations)
-  have exact values −198596/1155, −451097/2310, −8227/35 (p = 26, 30, 36). This is far below 0.
+  value(P) ≤ Σ_C (2 − h_C) − 14 = 2p − 14 − Σ_C h_C.
 
-So the positive star bound is a relaxation artefact: the trace model treats the partners of different
-traces as independent. The missing constraint is proved trivially: the members of a pattern are
-pairwise compatible. For two traces with T₁ ∪ T₂ = C, the sets [14] ∖ (C ∪ partner) must be
-cross-intersecting. For example, n(T₁) + n(T₂) ≤ 6 for |T₁| = 3, |T₂| = 7. Adding this to the star
-model is the next step for U₉,₁₄. Raising Q does not address it.
+**Star identity.** For any α ∈ [0, 1] and β = (1 − α)/(p − 1),
+
+  Σ_C h_C = Σ_C [ α h_C + β Σ_{C′ ≠ C} h_{C′} ],
+
+because every member C′ occurs as a partner of exactly p − 1 members.
+
+**Partner costs.** Fix C with trace family Φ and n_j partners in trace j (Σ n_j = p − 1). The partners
+in one trace class (T, 8) meet each other in T ∪ (A′ ∩ A″). h is monotone under adding members, so the
+partners of class j together cost at least
+
+  G_{y(j)}(n_j) = min over n_j distinct partners of the class of Σ h(partner in the family {C} ∪ class).
+
+The classes are disjoint, so Σ_{C′≠C} h_{C′} ≥ Σ_j G_{y(j)}(n_j).
+
+Hence Σ_C h_C ≥ p·I(p), with
+
+  I(p) = min_{Φ, n} [ α h(Φ) + β Σ_j G_{y(j)}(n_j) ],
+
+and value(P) ≤ p(2 − I(p)) − 14. So value(P) ≤ 0 as soon as I(p) ≥ 2 − 14/p.
+
+**Splitting by q = |Φ|** (all lower bounds, Fractions):
+- **q ≤ 6:** every type profile τ (a_t traces of size t) gives α h_min(τ) + β G_opt(τ, p). Here h_min is
+  the exact minimum of h over families with profile τ, and G_opt is the exact minimum of Σ G over n_j ∈ [1, M_t]
+  with Σ n_j = p − 1.
+- **q = 7:** α h₇ + β Gmin₇(p), where h₇ = 2341/1155 is the minimum of h over 7 traces and Gmin₇ is the exact
+  minimum of Σ G over 7 traces.
+- **q ≥ 8:** α h₈ + (1 − α) g_min. This uses h monotone (h₈ = 11/5) and G_t(n) ≥ n·g_min, with
+  g_min = 155/154.
+
+**Theorem 12.19.** Let L be a finite lattice whose Max-J closure is U₉,₁₄. Then
+Σ_i (2|↑m_i| − n) ≤ W₀ < 0. In particular Frankl's conjecture and AF-max hold for L.
+
+*Proof.* (★) holds, and W₀ < 0. Every pattern has value(P) ≤ 0:
+- p ≤ 25 and p ≥ 48: by the plain trace bound (Thm 12.15 method; `results/trace_bound_ekr.txt`,
+  CP-SAT and HiGHS). The worst case is −8/77.
+- 26 ≤ p ≤ 47: by the split above, with α ∈ {a/b : b ≤ 12} chosen per p (`results/star_u9_14.txt`). The
+  worst case is **value ≤ −95/11**, at p = 28. The bound is not binding anywhere: I(p) ≥ 1.805 against targets ≤ 1.703.
+
+Theorem 12.13 applies. ∎
+
+*Verification.*
+- `star_final.py`: G tables by `star_bound.G_table` (trace rule); h_min by CP-SAT in integers. 459 of 461
+  profiles are OPTIMAL; the other 2 use the proven bound. h₇ and h₈ are OPTIMAL.
+- `star_verify.py`, independent:
+  - G tables recomputed from the definition by direct closure computations U_{P′}. **Identical** for
+    t = 3, …, 7.
+  - h_min, h₇ and h₈ recomputed by HiGHS MILP (the proven dual bound).
+  - G_opt and Gmin₇ recomputed by separate min-plus convolutions.
+
+**The earlier diagnosis, corrected.** With the catch-all α·h₆ (no partner cost for |Φ| ≥ 6), the star
+bound stayed positive on p ∈ [26, 47]. Its minimising 6-trace family
+
+  {3,5,6}, {3,5,7}, {3,6,7}, {5,6,7}, {3,5,6,7}, {0,1,2,3,4,6,7}
+
+has mutually incompatible partners at full capacity. Its compatible realisations have exact values
+−198596/1155, −451097/2310 and −8227/35 (p = 26, 30, 36).
+
+Partner cross-compatibility is a valid extra constraint. For traces with T₁ ∪ T₂ = C, the missing sets in
+C^c are cross-intersecting, so n₂ ≤ f_{a,b}(n₁) (`star_q6.py`, exact tables). It turned out **not to be
+needed**: once each profile with ≤ 6 traces is solved exactly and h₇, h₈ are used for the tail, no 6-trace
+profile comes near the target (0 of 210 below it for p = 26, 36, 47 and every α tried). The gap was in
+the catch-all, not in the model.
