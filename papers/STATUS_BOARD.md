@@ -54,8 +54,8 @@ R(𝒞) of realisable fibre vectors.
 | Cor. 13.16 | a top member with J₀ below m_Z needs a collapsing J₀-join inside its fibre; with no J₀-collapse, H1′ holds | [proof] |
 | Lemma 13.17 | two top members with a common pull-back base have the same D = J₀ ∩ ↓m_Z | [proof] |
 | **Thm 13.18 / Cor. 13.19** | **no cycle for \|J₀\| ≤ 3**: K2, V3m and H1″ hold for every lattice with \|J₀\| ≤ 3, and whenever dominant deletions reach \|J₀\| ≤ 3 | [proof] |
-| K2 / W2 | at most one u ∈ Max(J₀) is hit by the top family (W2: has a fibre Z ≠ [k] above it with N(Z) ≥ N(∅)); either one closes the cycle and proves H1″ | [conjecture]; 0 failures on all lattices with n ≤ 14 |
-| Int / Ustab / Single | top families are ∩-closed (least member exists); at most one top member Y with core(Y) = Y has J₀ below m_Y; such a Y has at most one element of Max(J₀) below m_Y. Ustab + Single ⇒ K2 | [conjecture]; 0 failures for n ≤ 14; log-supermodularity, which would explain Int, is false |
+| K2 / W2 / Int / Ustab / Single | uniqueness regularities of top families (at most one hit u; ∩-closed top families; one core-stable top with J₀ below) | **false** (notes §13.10): explicit gadget lattices with n = 37 (K2, W2, Single), n = 311 (Int, Ustab), n = 1681 (unboundedly many classes); all hold for n ≤ 14, an artefact of small \|J₀\| |
+| Lemma 13.20 | top members with the same family of J₀-parts form an ∩-closed class whose least member is their common core | [proof] |
 | S, pair bound, P1, Π, witness rules | quantitative strengthenings of V3m | **false** (S fails once at n = 14; the others at n ≤ 13) |
 | (TF) | tropical Frankl; implied by Frankl and by H1 | [conjecture] |
 | AF-max | fails along the explicit family L₁₃^{×t}, t ≥ 6 | [proof] (n = 13 lattice, `results/tropical_n_le_14.txt`) |
@@ -66,7 +66,8 @@ evidence: they only reached |J₀| = 1.
 
 Open:
 - (Q1) prove H1: reduced to V3m (§13.8); the open case is a cycle of maximal elements of J₀ with no dominant
-  one. It is closed for |J₀| ≤ 3 (§13.9) and reduced to the two-element conjecture K2;
+  one. It is closed for |J₀| ≤ 3 (§13.9). The reduction to K2 is void, because K2 is false (§13.10); the
+  hub model of §13.10 is the targeted test of V3m / H1;
 - (Q2) does (TF) imply Frankl, i.e. can a counterexample always be amplified to a tropical one?
 - (Q3) the cone K(𝒞) of log-fibre vectors and its normal fan.
 

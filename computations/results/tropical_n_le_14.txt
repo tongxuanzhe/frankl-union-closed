@@ -66,3 +66,17 @@
 #   Log-supermodularity N(Z n Z') N(cl(Z u Z')) >= N(Z) N(Z'): fails from n = 8 (1, 13, 86, 643 at n = 8..11; 373,045 at n = 14).
 #   Tropical max(N(meet), N(join)) >= min(N(Z), N(Z')): 0 failures n <= 11, 54 at n = 14.
 # h1_search.py antichain mode: (k,q) = (4,6),(5,6),(5,7),(6,6), seeds 1-4, 1200 s each: 769,350 designs; nothing found; best scores 1/2.
+#
+# Collapse gadgets (notes 13.10), gadget_lattices.py NAME --check (program 1: next-closure + closure operator;
+#   program 2: h1_search.analyse on the bare family; they agree on every gadget):
+#   k2 3   : n=37   Nmax=8  N(empty)=7  top {{z0}}                 K2 false (a, b both hit), V3m true, H1'' true, Int true
+#   k2 4   : n=93   Nmax=16 N(empty)=8  top {{z0}}                 K2 false, V3m true, H1'' true
+#   tied   : n=41   Nmax=8  N(empty)=8  top {0, {z0}}  2 classes   K2 false, V3m true
+#   tied2  : n=1681 Nmax=64 N(empty)=64 top {0,{z0},{z0'},{z0,z0'}} 4 classes, 3 core-stable with J0 below: Ustab false; Int true
+#   paley  : n=311  Nmax=35 N(empty)=21 top {{z},{w}}              Int false ({z} n {w} = 0 not top), Ustab false; V3m, H1'' true
+#   next-closure enumeration = brute-force subset enumeration on k2 3, tied, k2 4 (37, 41, 93 closed sets).
+#   hub_search.fibres (hub model, notes 13.10) reproduces the fibres of k2 3, tied and paley.
+# hub_search.py (hub model): (p,q) = (4,8),(5,10),(6,10),(6,12), seeds 1-4, 1200 s each, 12,835,443 designs: no H1 / TF failure;
+#   best covers 2/4, 3/5, 4/6, 3/6.
+# circulant_hub.cpp p 3 300 seed (translation-invariant, private atoms), p = 13, 15, 17: best R = max N(Z)/N(empty) over
+#   0 in Z, |Z| <= 3 is 1/2, attained only by the design with no firing. H1 fails iff R >= 1. None found.

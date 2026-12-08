@@ -2216,8 +2216,8 @@ counterexample.
 - (Q1) Prove H1. §13.8 reduces it, by deleting maximal elements of J₀, to the stronger V3m. It proves
   V3m whenever a dominant element exists at each stage (Corollary 13.13: the sets T_v form a chain).
   The open case is a cycle of maximal elements of J₀ with no dominant one. §13.9 proves that no cycle
-  occurs while |J₀| ≤ 3 (Theorem 13.18). It reduces the general cycle to the two-element Conjecture K2,
-  which holds for all n ≤ 14.
+  occurs while |J₀| ≤ 3 (Theorem 13.18). The tempting two-element reduction K2 holds for n ≤ 14 but is
+  false (§13.10), so the general cycle is open.
 - (Q2) Does (TF) imply Frankl? Equivalently, can every counterexample be amplified to a tropical one?
   A positive answer would make Frankl a statement about maxima of fibre vectors.
 - (Q3) Describe K(𝒞), the cone of log-fibre vectors. Its normal fan decides which families can be top
@@ -2364,10 +2364,10 @@ p_V(F_Z) ⊆ F_V and p_V(F_{Z'}) ⊆ F_V. Then γ(F_Z) = γ(F_{Z'}), and so D_Z 
   F_Z. Also D_Z = J₀ ∩ ↓γ(m_Z).
 - So D_Z = D_{Z'}. ∎
 
-**Conjecture K2 (at most one hit).** In every non-atomistic lattice, at most one u ∈ Max(J₀) has T_u
+**Conjecture K2 (at most one hit) — FALSE, §13.10 (n = 37).** In every non-atomistic lattice, at most one u ∈ Max(J₀) has T_u
 meeting ⋃A.
 
-**Conjecture W2 (stronger).** At most one u ∈ Max(J₀) admits a closed Z ≠ [k] with u ≤ m_Z and
+**Conjecture W2 (stronger) — FALSE, §13.10.** At most one u ∈ Max(J₀) admits a closed Z ≠ [k] with u ≤ m_Z and
 N(Z) ≥ N(∅).
 
 W2 implies K2, because N_max ≥ N(∅), Z ∩ T_u ≠ ∅ implies u ≤ m_Z, and N([k]) = 1 < N(∅).
@@ -2474,7 +2474,7 @@ check on random lattices).
 
 **Two more regularities of top families**, both found by probing all lattices with n ≤ 14.
 
-**Conjecture Int.** The top family A is closed under intersection. In particular, it has a least member.
+**Conjecture Int — FALSE, §13.10 (n = 311).** The top family A is closed under intersection. In particular, it has a least member.
 - Int holds for every non-atomistic lattice with n ≤ 14: no failure among 16.9 million lattices at
   n = 14. `core_check.py` confirms it on its random lattices.
 - Int is not explained by an FKG-type inequality. Log-supermodularity N(Z ∩ Z′) N(cl(Z ∪ Z′)) ≥ N(Z) N(Z′)
@@ -2482,14 +2482,14 @@ check on random lattices).
 - Even the tropical form max(N(Z ∩ Z′), N(cl(Z ∪ Z′))) ≥ min(N(Z), N(Z′)) fails, 54 times at n = 14. So Int
   is a statement about maxima only.
 
-**Conjecture Ustab.** At most one top member Y has core(Y) = Y and D_Y ≠ ∅.
+**Conjecture Ustab — FALSE, §13.10.** At most one top member Y has core(Y) = Y and D_Y ≠ ∅.
 - No failure for n ≤ 14.
 - With Int, the least top member Z₀ always has core(Z₀) = Z₀, since its core is a top member inside it.
 
 **Reduction.** K2′ says that at most one u ∈ Max(J₀) lies below m_Z for some top member Z. K2′ implies K2,
 and it follows from Ustab together with the following conjecture.
 
-**Conjecture Single.** A top member Y with core(Y) = Y has at most one element of Max(J₀) below m_Y.
+**Conjecture Single — FALSE, §13.10.** A top member Y with core(Y) = Y has at most one element of Max(J₀) below m_Y.
 
 *Proof of the reduction.* Let u ≤ m_Z with Z a top member. Iterating cores (Theorem 13.15) gives a top
 member Y ⊆ Z with core(Y) = Y and u ≤ m_Y. By Ustab this Y is the same for every such u. By Single there
@@ -2509,9 +2509,126 @@ is at most one such u. ∎
   |J₀| ≤ 3.
 - [proof] Top members carry their D's down to their cores.
 - [proof] Top members with different D's have no common base.
-- [conjecture] K2, and the stronger W2. Both hold on all 19.2 million lattices with n ≤ 14, and either
-  closes the cycle.
-- [conjecture] Int (top families are ∩-closed) and Ustab + Single, which together imply K2. All hold for
-  n ≤ 14.
+- [false, §13.10] K2 and the stronger W2. Both hold on all 19.2 million lattices with n ≤ 14, but an
+  explicit lattice with n = 37 refutes them.
+- [false, §13.10] Int (top families are ∩-closed), Ustab and Single. These also hold for n ≤ 14 and fail
+  for explicit gadget lattices with n = 311 and n = 1681.
+- The cycle therefore stays open in the form V3m / H1″ itself. See §13.10 for what survives.
 - [false] Quantitative strengthenings: S, the pair bound, P1, Π, and the canonical witness rules. These
   are recorded as false, not patched.
+
+### 13.10 Collapse gadgets: the n ≤ 14 regularities are small-n artefacts  [computation + proof]
+
+The conjectures K2, W2, Int, Ustab and Single of §13.9 hold for all 19.2 million lattices with n ≤ 14.
+They are all false. The counterexamples are explicit "collapse gadgets" with |J₀| ≥ 5, which is out of
+reach of the enumeration: at n ≤ 14 we saw |J₀| ≤ 4 in the relevant cases. This is a warning about the
+exhaustive evidence for every statement in §13 that involves large J₀, including V3m and H1″ themselves.
+
+Each gadget is a closure system on hubs (future elements of M) and atoms (future elements of J₀):
+- each hub lies above a set of atoms;
+- Horn rules {x, y} → h say that the join of the atoms x, y lies above m_h.
+
+`computations/gadget_lattices.py` enumerates the closed sets with Ganter's next-closure algorithm. It
+computes everything from the closure operator (program 1). It then recomputes J, Max J, J₀ and all fibres
+from the bare family of closed sets with `h1_search.analyse` (program 2, `--check`). The two agree on
+every gadget below. The next-closure enumeration also agrees with brute-force enumeration of all subsets
+on the gadgets small enough for it.
+
+**Gadget K2(r) (refutes K2, W2 and Single).**
+- *Structure.*
+  - One hub z₀ above two atoms a, b.
+  - Atoms c₁, …, c_r, each below a private hub z_i.
+  - Rules: c_i c_j → z₀, a c_i → z₀ and b c_i → z₀.
+- *Fibres.* Then N({z₀}) = 2^r: the elements m₀ ∨ ⋁S, S ⊆ {c_i}, where every collapse is absorbed by z₀.
+  But F_∅ = {⊥, a, b, a ∨ b, c₁, …, c_r}, so N(∅) = r + 3.
+- *r = 3:* n = 37, N_max = 8 > N(∅) = 7, top family {{z₀}}. Both a and b are maximal in J₀, and
+  T_a = T_b = {z₀} is hit. So K2 (and W2, Single) fail. V3m and H1″ hold via the c_i.
+- *r = 4:* n = 93, fibres 16 against 8.
+
+**Gadget tied² (refutes Ustab and the "two classes" pattern).**
+- *Structure.* Take K2(3) without the rule c₁ c₂ → z₀. Then N({z₀}) = N(∅) = 8, the top family is
+  {∅, {z₀}}, and there are two classes (n = 41).
+- *Product.* Its direct square (n = 1681) has top family {∅, {z₀}, {z₀′}, {z₀, z₀′}}. That is four classes,
+  three of them with J₀ below m. Top families of direct products are products of top families, so the
+  number of classes is unbounded.
+
+**Gadget Paley (refutes Int).**
+- *Structure.*
+  - Hubs z (above a, b) and w (above c, d).
+  - Nine atoms e_{ij} on a 3 × 3 grid, each below a private hub.
+- *Rules.*
+  - Grid pairs in a common row or column → w, all other grid pairs → z.
+  - a e, b e → z and c e, d e → w.
+  - a c → every private hub. This rule stops m_z ∨ m_w from carrying a large fibre.
+- *Why the tie.* The row/column graph (Paley 9, i.e. K₃ □ K₃) is self-complementary and has 34
+  independent sets. So N({z}) = N({w}) = 35, while N(∅) = 12 + 9 = 21.
+- *Result.* The lattice has n = 311, k = 11 and |J₀| = 13. Its top family is {{z}, {w}}, but {z} ∩ {w} = ∅
+  is not top. So Int fails, and two core-stable top members have J₀ below them, so Ustab fails too. V3m,
+  H1″ and H1 hold: the private hubs are missed.
+
+**What survives from §13.9.**
+- [proof] The core lemma (13.15), the collapse corollary (13.16), the common-base lemma (13.17) and
+  Theorem 13.18 with Corollary 13.19 (no cycle for |J₀| ≤ 3).
+- [proof] Int *within a class* (Lemma 13.20 below).
+- [conjecture] V3m, H1″ and H1. Their n ≤ 14 evidence has the same weakness as K2's. The hub model below
+  is the targeted test.
+
+**Lemma 13.20 (one class is ∩-closed).** Write 𝒮_Z = {J₀ ∩ ↓x : x ∈ F_Z} for the family of J₀-parts of
+a fibre.
+1. For any closed Z, Z′: 𝒮_Z ∩ 𝒮_{Z′} ⊆ 𝒮_{Z∩Z′}, so N(Z ∩ Z′) ≥ |𝒮_Z ∩ 𝒮_{Z′}|.
+2. If Z, Z′ are top members with 𝒮_Z = 𝒮_{Z′}, then Z ∩ Z′ is a top member with the same family.
+3. Each class of top members (equal 𝒮) has a least member, which is core(Z) for every member Z of the
+   class.
+
+*Proof.*
+1. In the closure system on J, the element of L with M-part V and J₀-part S is V ∪ S. If V ∪ S and
+   V′ ∪ S are closed, so is their intersection (V ∩ V′) ∪ S.
+2. Part (1) and maximality.
+3. The least member exists by (2). Call it Z₀. By the core lemma, core(Z) lies in the class and below Z,
+   so core(Z) ⊇ Z₀. Conversely Z₀ is a fixed point of Φ_Z, because Z₀ ∪ S is closed for every
+   S ∈ 𝒮_Z. So the least fixed point core(Z) ⊆ Z₀. ∎
+
+**The hub model.** This model is the common form of all the gadgets.
+- *Data.* Hubs P and atoms Q. Each hub h lies above a non-empty below(h) ⊆ Q, and every atom lies below
+  some hub. Each pair of atoms has a target set tgt(x, y) ⊆ P, which is empty for pairs inside one
+  below(h).
+- *Elements.* The closed sets are the pairs (Z, S) with below(Z) ⊆ S and tgt(S) ⊆ Z, and
+
+    N(Z) = #{S ⊆ Q : below(Z) ⊆ S, tgt(S) ⊆ Z}.
+
+  So N is a sum of indicators of intervals [tgt(S), {h : below(h) ⊆ S}].
+- *What H1 means here.* M = P and J₀ = Q, so H1 fails iff the top family covers all hubs. Then H1″ and
+  V3m fail as well.
+- *Symmetric designs.* If the design is invariant under a group transitive on P, H1 fails iff some
+  non-empty Z attains N_max.
+- *Collapse onto an endpoint never breaks H1.* Suppose every target lies in its own pair, i.e.
+  tgt(x, y) ⊆ {h(x), h(y)}, with private atoms. Then N(Z) ≤ i(F − Z) < i(F) = N(∅) for Z ≠ ∅, where F is
+  the graph of firing pairs and i counts independent sets. Third-party targets are what the gadgets
+  exploit.
+- `computations/hub_search.py` computes N in this model in O(3^q). It agrees with `gadget_lattices.py` on
+  K2(3), tied and Paley. It hill-climbs on designs towards a cover of all hubs.
+
+**Searches in the hub model.** The predefined success criterion was a cover of all hubs by the top family
+(H1 fails), or a (TF) violation. The stop criterion was the time budget.
+- `hub_search.py`, general designs:
+  - four runs of 20 minutes, (p, q) = (4,8), (5,10), (6,10), (6,12), seeds 1–4;
+  - 12,835,443 designs evaluated;
+  - **nothing found**; the best covers were 2/4, 3/5, 4/6 and 3/6 hubs.
+- `circulant_hub.cpp`, translation-invariant designs on ℤ_p with private atoms:
+  - here H1 fails iff some non-empty Z has N(Z) ≥ N(∅);
+  - five-minute runs for p = 13, 15, 17, comparing all Z ∋ 0 with |Z| ≤ 3 against N(∅);
+  - the climb always returns to the design with no firing at all, where N({0})/N(∅) = 1/2. No firing
+    pattern did better.
+- This is evidence, not proof.
+
+**Hub model with two hubs (proof).** With p = 2, the top family is {∅}, so H1 holds.
+
+*Proof.* Write B_i = below(h_i), so Q = B₁ ∪ B₂.
+- Pairs inside B₁ never fire, so every S ⊆ B₁ has tgt(S) = ∅. Hence N(∅) ≥ 2^{|B₁|}, plus one more
+  (S = B₂) if B₂ ⊄ B₁.
+- An element counted by N({h₂}) has S = B₂ ∪ R with R ⊆ B₁ ∖ B₂. So N({h₂}) ≤ 2^{|B₁ ∖ B₂|}.
+  - If B₂ ⊆ B₁, this is < 2^{|B₁|}, because B₂ ≠ ∅.
+  - Otherwise it is ≤ 2^{|B₁|} < N(∅).
+- Symmetrically N({h₁}) < N(∅), and N({h₁, h₂}) = 1 < N(∅). ∎
+
+- The general hub model is now the natural testing ground for H1, since it contains every gadget.
