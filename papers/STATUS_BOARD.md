@@ -50,6 +50,13 @@ R(𝒞) of realisable fibre vectors.
 | Lemma 13.10 | **deletion** of u ∈ J₀: same Max-J closure; fibres with u ≤ m_Z unchanged, others at most halved; N(∅) drops | [proof] |
 | Prop. 13.12 / Cor. 13.13 | induction step for V3m when a dominant u exists; V3m (hence H1″) proved when the sets T_v form a chain | [proof] |
 | V3m | some u maximal in J₀ has all of T_u = {l : u ≤ m_l} outside the top family (⇒ H1″) | [conjecture]; 0 failures for n ≤ 14 and in 712,350 structured lattices with 3 ≤ |J₀| ≤ 7; the "for all u" and "atom" variants are false |
+| **Thm 13.15** | **core lemma**: a top member Z pulls back bijectively (x ↦ m_Y ∨ γ(x)) onto a top member Y = core(Z) ⊆ Z, and J₀ ∩ ↓m_Z ⊆ ↓m_Y | [proof]; rechecked on all 17.1 M top members with n ≤ 14 and in Python on 39,666 random lattices |
+| Cor. 13.16 | a top member with J₀ below m_Z needs a collapsing J₀-join inside its fibre; with no J₀-collapse, H1′ holds | [proof] |
+| Lemma 13.17 | two top members with a common pull-back base have the same D = J₀ ∩ ↓m_Z | [proof] |
+| **Thm 13.18 / Cor. 13.19** | **no cycle for \|J₀\| ≤ 3**: K2, V3m and H1″ hold for every lattice with \|J₀\| ≤ 3, and whenever dominant deletions reach \|J₀\| ≤ 3 | [proof] |
+| K2 / W2 | at most one u ∈ Max(J₀) is hit by the top family (W2: has a fibre Z ≠ [k] above it with N(Z) ≥ N(∅)); either one closes the cycle and proves H1″ | [conjecture]; 0 failures on all lattices with n ≤ 14 |
+| Int / Ustab / Single | top families are ∩-closed (least member exists); at most one top member Y with core(Y) = Y has J₀ below m_Y; such a Y has at most one element of Max(J₀) below m_Y. Ustab + Single ⇒ K2 | [conjecture]; 0 failures for n ≤ 14; log-supermodularity, which would explain Int, is false |
+| S, pair bound, P1, Π, witness rules | quantitative strengthenings of V3m | **false** (S fails once at n = 14; the others at n ≤ 13) |
 | (TF) | tropical Frankl; implied by Frankl and by H1 | [conjecture] |
 | AF-max | fails along the explicit family L₁₃^{×t}, t ≥ 6 | [proof] (n = 13 lattice, `results/tropical_n_le_14.txt`) |
 
@@ -58,7 +65,8 @@ t ≤ 8 among the n ≤ 14 lattices. Four 20-minute hill climbs beyond n = 14 fo
 evidence: they only reached |J₀| = 1.
 
 Open:
-- (Q1) prove H1: reduced to V3m (§13.8); open case = a cycle of maximal elements of J₀ with no dominant one;
+- (Q1) prove H1: reduced to V3m (§13.8); the open case is a cycle of maximal elements of J₀ with no dominant
+  one. It is closed for |J₀| ≤ 3 (§13.9) and reduced to the two-element conjecture K2;
 - (Q2) does (TF) imply Frankl, i.e. can a counterexample always be amplified to a tropical one?
 - (Q3) the cone K(𝒞) of log-fibre vectors and its normal fan.
 

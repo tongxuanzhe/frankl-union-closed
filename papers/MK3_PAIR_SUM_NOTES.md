@@ -2215,7 +2215,9 @@ counterexample.
 **Open questions.**
 - (Q1) Prove H1. §13.8 reduces it, by deleting maximal elements of J₀, to the stronger V3m. It proves
   V3m whenever a dominant element exists at each stage (Corollary 13.13: the sets T_v form a chain).
-  The open case is a cycle of maximal elements of J₀ with no dominant one.
+  The open case is a cycle of maximal elements of J₀ with no dominant one. §13.9 proves that no cycle
+  occurs while |J₀| ≤ 3 (Theorem 13.18). It reduces the general cycle to the two-element Conjecture K2,
+  which holds for all n ≤ 14.
 - (Q2) Does (TF) imply Frankl? Equivalently, can every counterexample be amplified to a tropical one?
   A positive answer would make Frankl a statement about maxima of fibre vectors.
 - (Q3) Describe K(𝒞), the cone of log-fibre vectors. Its normal fan decides which families can be top
@@ -2301,3 +2303,215 @@ Without a dominant element, the same argument gives a map f: U → U with f(u) �
 member meeting T_{f(u)} has π_u > 0, and so misses T_u. Following f leads to a cycle u₁ → u₂ → ⋯ → u₁ of
 maximal elements of J₀. In it, the top members through T_{u_{i+1}} all avoid T_{u_i} and all lose
 elements when u_i is deleted. Closing this cycle is the remaining gap in the proof of H1.
+
+### 13.9 Cores of top members, and the cycle for |J₀| ≤ 3  [proof + computation + conjecture]
+
+This section attacks the cycle of §13.8 head-on. It gives a structural lemma about top members (the core
+lemma), a "common base" criterion for two top members, and a proof that the cycle cannot occur when
+|J₀| ≤ 3. The proofs are short. The general cycle is reduced to a two-element conjecture (K2) that holds
+for all lattices with n ≤ 14.
+
+**Notation.** D_Z = J₀ ∩ ↓m_Z for a closed set Z. γ(x) = ⋁(J₀ ∩ ↓x) as in Prop. 13.1, so
+x = m_{B(x)} ∨ γ(x). For closed sets V ⊆ Z, the *pull-back* p_V : F_Z → L is x ↦ m_V ∨ γ(x).
+
+**Lemma 13.14 (pull-back).** Let V ⊆ Z be closed and x ∈ F_Z. Then:
+1. m_Z ∨ p_V(x) = x, so p_V is injective on F_Z;
+2. V ⊆ B(p_V(x)) ⊆ Z;
+3. γ(p_V(x)) = γ(x).
+
+*Proof.*
+1. m_V ≤ m_Z, so m_Z ∨ p_V(x) = m_Z ∨ γ(x) = x.
+2. p_V(x) ≥ m_V and B(m_V) = V because V is closed. Also p_V(x) ≤ x, since m_V ≤ m_Z ≤ x and γ(x) ≤ x.
+   So B(p_V(x)) ⊆ B(x) = Z.
+3. γ(x) ≤ p_V(x) ≤ x, and γ is monotone and idempotent on these elements. So
+   γ(x) ≤ γ(p_V(x)) ≤ γ(x). ∎
+
+**The core.** For a closed Z, put Φ_Z(V) = cl(⋃_{x ∈ F_Z} B(p_V(x))) for closed V ⊆ Z. By Lemma 13.14(2),
+Φ_Z(V) is a closed set with V ⊆ Φ_Z(V) ⊆ Z, and Φ_Z is monotone. So the sequence ∅, Φ_Z(∅), Φ_Z(Φ_Z(∅)), …
+increases and stops at a closed set core(Z) ⊆ Z. At the fixed point, V ⊆ B(p_V(x)) ⊆ Φ_Z(V) = V. So
+p_{core(Z)} maps F_Z injectively into F_{core(Z)}.
+
+**Theorem 13.15 (core lemma).** Let Z be a top member (N(Z) = N_max) and Y = core(Z). Then:
+1. p_Y is a bijection F_Z → F_Y. So Y is a top member, Y ⊆ Z, and γ(F_Y) = γ(F_Z);
+2. D_Z ⊆ D_Y: every element of J₀ below m_Z is already below m_Y.
+
+*Proof.*
+1. p_Y is injective into F_Y, and N(Y) ≤ N_max = N(Z). Lemma 13.14(3) gives the γ-values.
+2. Let u ∈ D_Z. Every x ∈ F_Z lies above m_Z ≥ u, so u ≤ γ(x) ≤ p_Y(x). Now m_Y ∈ F_Y, because Y is
+   closed. By (1), m_Y = p_Y(x) for some x, so u ≤ m_Y. ∎
+
+**Corollary 13.16 (top members need collapse).**
+1. If Z is a top member and D_Z ≠ ∅, then some x ∈ F_Z has B(γ(x)) ≠ ∅. In words, a join of elements of
+   J₀ inside the fibre already lies above some m_l.
+2. If no join of elements of J₀ lies above any m_l, then every top member avoids every l with
+   J₀ ∩ ↓m_l ≠ ∅. So H1′, and hence H1″, holds. Distributive lattices are the basic example: a down-set
+   of non-maximal points contains no maximal point. This recovers the tropical content of
+   Prop. 13.8(2).
+
+*Proof.*
+1. If every B(γ(x)) is empty, then Φ_Z(∅) = ∅, so core(Z) = ∅ and m_Y = ⊥. Theorem 13.15(2) then forces
+   D_Z = ∅.
+2. Apply part (1) to a top member Z that meets some such l. Then D_Z ⊇ J₀ ∩ ↓m_l ≠ ∅, so a collapse
+   would be needed. ∎
+
+**Lemma 13.17 (common base).** Let Z, Z' be top members, and let V ⊆ Z ∩ Z' be closed with
+p_V(F_Z) ⊆ F_V and p_V(F_{Z'}) ⊆ F_V. Then γ(F_Z) = γ(F_{Z'}), and so D_Z = D_{Z'}.
+
+*Proof.*
+- Both pull-backs are injective (Lemma 13.14(1)). Each has N_max elements and lands in F_V, which has at
+  most N_max elements. So both are onto F_V, and by Lemma 13.14(3), γ(F_Z) = γ(F_V) = γ(F_{Z'}).
+- The least element of γ(F_Z) is γ(m_Z) = ⋁D_Z, because γ is monotone and m_Z is the least element of
+  F_Z. Also D_Z = J₀ ∩ ↓γ(m_Z).
+- So D_Z = D_{Z'}. ∎
+
+**Conjecture K2 (at most one hit).** In every non-atomistic lattice, at most one u ∈ Max(J₀) has T_u
+meeting ⋃A.
+
+**Conjecture W2 (stronger).** At most one u ∈ Max(J₀) admits a closed Z ≠ [k] with u ≤ m_Z and
+N(Z) ≥ N(∅).
+
+W2 implies K2, because N_max ≥ N(∅), Z ∩ T_u ≠ ∅ implies u ≤ m_Z, and N([k]) = 1 < N(∅).
+
+K2 implies V3m, and so H1″. The proof is by induction on |J₀|:
+- If |Max(J₀)| ≥ 2, K2 leaves some u with T_u missed.
+- If Max(J₀) = {u}, then u is dominant, and Prop. 13.12 applies.
+- The base |J₀| = 1 is Prop. 13.8(1).
+
+In particular, in the cycle of §13.8, K2 says that the top family can reach only one T_{u_i}.
+
+**Theorem 13.18 (K2 and V3m for |J₀| ≤ 3).** K2 holds for every non-atomistic lattice with |J₀| ≤ 3. So
+V3m and H1″ hold for all of them.
+
+*Proof.* Write U = Max(J₀) and q = |J₀|. By Cor. 13.11, a closed Z with u ≤ m_Z has
+N(Z) ≤ 2^{|J₀ ∖ ↓m_Z|}. Also N_max ≥ N(∅) ≥ 1 + q.
+
+*Small cases.*
+- If q ≤ 2, every u ∈ U and every Z with u ≤ m_Z give N(Z) ≤ 2^{q−1} < 1 + q. So no T_u is hit.
+- If q = 3 and u ∈ U is not an atom, some v < u lies in J₀. Then u ≤ m_Z gives N(Z) ≤ 2 < 4, so T_u is
+  missed.
+
+*The remaining case.* Two distinct a, b ∈ U are both hit and both are atoms. The third element c of J₀
+is an atom as well: a join-irreducible strictly below c would lie in J₀ ∖ {c} = {a, b}, and a, b are
+maximal in J₀. So J₀ = {a, b, c} is an antichain of atoms, the cycle configuration of §13.8.
+
+*Setting up.*
+- Let Z_a ∈ A meet T_a, so a ≤ m_{Z_a}. Every x ∈ F_{Z_a} equals m_{Z_a} ∨ γ(x), and γ(x) is a join of
+  atoms containing a. So F_{Z_a} ⊆ {m_{Z_a} ∨ ⋁S : S ⊆ {b, c}}, and 4 ≥ N(Z_a) = N_max ≥ N(∅) ≥ 4.
+- Hence N_max = N(∅) = 4, and the four elements m_{Z_a} ∨ ⋁S are distinct members of F_{Z_a}. In
+  particular b, c ≰ m_{Z_a}, so Z_a does not also meet T_b.
+- The same holds for some Z_b ∈ A meeting T_b, with a, c ≰ m_{Z_b}.
+
+*The common base.*
+- F_∅ = {⊥, a, b, c}. So s = a ∨ b ∨ c ∉ F_∅, and V = B(s) is a non-empty closed set.
+- s ≤ m_{Z_a} ∨ b ∨ c ∈ F_{Z_a}, so V ⊆ Z_a. Likewise V ⊆ Z_b.
+- For x ∈ F_{Z_a} ∪ F_{Z_b}, both m_V and γ(x) lie below s. So V ⊆ B(p_V(x)) ⊆ B(s) = V, and V is a
+  common base.
+
+*Conclusion.* Lemma 13.17 gives D_{Z_a} = D_{Z_b}. So a ≤ m_{Z_b}, a contradiction. ∎
+
+**Corollary 13.19.** V3m and H1″ hold for every non-atomistic lattice in which the following process
+reaches |J₀| ≤ 3: delete a dominant maximal element of J₀ (Prop. 13.12), as long as one exists. This
+contains Cor. 13.13 and every lattice with |J₀| ≤ 3.
+
+*Proof.* Theorem 13.18 at the end of the process, then Prop. 13.12 back up the chain. ∎
+
+**How the proof of Theorem 13.18 generalises, and where it stops.**
+- The argument has two steps:
+  1. two hit atoms force a *common base* for their top members;
+  2. a common base forces equal D's (Lemma 13.17).
+- Step 2 is general.
+- Step 1 used the full cube F_{Z_a} = {m_{Z_a} ∨ ⋁S}, available only because N_max ≤ 2^{q−1} = 1 + q at
+  q = 3.
+- In general, the natural candidate is the joint iteration V ← cl(⋃_{x ∈ F_Z ∪ F_{Z'}} B(p_V(x))) from
+  V = ∅. If it stays inside Z ∩ Z', its limit is a common base.
+- So, by Lemma 13.17, for two top members with different D's the joint iteration always leaves
+  Z ∩ Z'. This part is proved.
+- What is missing in general is the converse pressure: an argument that two hit elements a ≠ b of
+  Max(J₀) keep the joint iteration inside Z_a ∩ Z_b.
+- There is also the case of one top member Z with two elements of Max(J₀) below m_Z. At q = 3 it was
+  excluded by counting alone. W2 excludes it in general.
+
+**Strengthenings tested and refuted.** Each of these would have made the induction of §13.8 go through.
+- **P1:** N(Z) ≤ |F_∅ ∩ ↑u| for every Z with u ≤ m_Z. It would imply V3m.
+  - For all u ∈ Max(J₀), it is false from n = 7.
+  - For some u ∈ Max(J₀), it fails 2, 13 and 119 times at n = 11, 12, 13.
+- **Π:** 2π_v(Z) ≤ π_v(∅) for the deletion counts of Lemma 13.10. It would make S inherit through deletions.
+  It is false. Even the weakest form, asking it for some maximal v, fails in 86,589 lattices at n = 13,
+  with ratio up to 3.
+- **Canonical witness rules for S:**
+  - every u with the smallest T_u, or some such u;
+  - every u of largest height;
+  - every u.
+
+  All are false at n = 13. The failure counts are 14,554, 4,482, 19,413 and 24,015, among 1,364,514
+  lattices with |Max(J₀)| ≥ 2.
+- These are measured with `enum_tropical.cpp` compiled with `-DEXTRA`.
+
+**Computation** (`enum_tropical.cpp`, all lattices with n ≤ 14; `core_check.py`, an independent Python
+check on random lattices).
+
+| statement | n ≤ 13 | n = 14 |
+|---|---|---|
+| core lemma: p_Y(F_Z) ⊆ F_Y and D_Z ⊆ D_Y, for every top member (checked / with core ≠ Z) | 2,053,925 / 36,147, no violation | 15,027,998 / 166,018, no violation |
+| K2: lattices with ≥ 2 hit u ∈ Max(J₀) | 0 | 0 |
+| W2: lattices with ≥ 2 such u | 0 | 0 |
+| S of the previous round: some u ∈ Max(J₀) has 2N(Z) ≤ N(∅) for all Z ≠ [k] with u ≤ m_Z | holds, worst ratio 1/2 | **fails once** (N(∅) = 3, N(Z) = 2) |
+| lattices where ≥ 2 elements u ∈ Max(J₀) fail the S condition | 20 (n = 12, 13) | 218 (up to 3 failing u) |
+| pair bound M_a + M_b ≤ N(∅), with M_u = max{N(Z) : Z ≠ [k], u ≤ m_Z} | fails from n = 11 (ratio up to 3/2) | fails 1,436 times (ratio up to 8/5) |
+
+- `core_check.py` checked the core lemma, K2 and Int (below) on 39,666 random lattices with |J₀| ≥ 3. It
+  found no violation. These are closure families from `h1_search.py` with k = 4 and q = 5, seeds 11 and 12
+  (the second in antichain mode), 30 s each.
+- **Search in the cycle regime.** `h1_search.py` has a new antichain mode: low points are atoms, and
+  collapse rules send pairs or triples of atoms, or (top, atom) pairs, onto top points. Four 20-minute runs
+  were made, with (k, q) = (4,6), (5,6), (5,7), (6,6), seeds 1–4, and 769,350 designs evaluated.
+  - Predefined success criterion: V3m score 1, an H1″ failure, or a (TF) violation. **None occurred.**
+  - The best H1″ and V3m scores were again 1/2.
+- The n = 14 lattice that refutes S is the following. M = {m₀, m₁, m₂}, where m₀ is an atom; J₀ = {a, b},
+  two atoms with T_a = {1} and T_b = {2}; a ∨ b collapses onto m₀. Its fibres are 4 over {0}, 3 over ∅,
+  2 over {0,1} and {0,2}, and 1 elsewhere. Both T's are missed, as V3m and K2 require. Only the factor 2 in
+  S fails.
+
+**Two more regularities of top families**, both found by probing all lattices with n ≤ 14.
+
+**Conjecture Int.** The top family A is closed under intersection. In particular, it has a least member.
+- Int holds for every non-atomistic lattice with n ≤ 14: no failure among 16.9 million lattices at
+  n = 14. `core_check.py` confirms it on its random lattices.
+- Int is not explained by an FKG-type inequality. Log-supermodularity N(Z ∩ Z′) N(cl(Z ∪ Z′)) ≥ N(Z) N(Z′)
+  fails from n = 8 (643 lattices at n = 11, 373,045 at n = 14).
+- Even the tropical form max(N(Z ∩ Z′), N(cl(Z ∪ Z′))) ≥ min(N(Z), N(Z′)) fails, 54 times at n = 14. So Int
+  is a statement about maxima only.
+
+**Conjecture Ustab.** At most one top member Y has core(Y) = Y and D_Y ≠ ∅.
+- No failure for n ≤ 14.
+- With Int, the least top member Z₀ always has core(Z₀) = Z₀, since its core is a top member inside it.
+
+**Reduction.** K2′ says that at most one u ∈ Max(J₀) lies below m_Z for some top member Z. K2′ implies K2,
+and it follows from Ustab together with the following conjecture.
+
+**Conjecture Single.** A top member Y with core(Y) = Y has at most one element of Max(J₀) below m_Y.
+
+*Proof of the reduction.* Let u ≤ m_Z with Z a top member. Iterating cores (Theorem 13.15) gives a top
+member Y ⊆ Z with core(Y) = Y and u ≤ m_Y. By Ustab this Y is the same for every such u. By Single there
+is at most one such u. ∎
+
+- Single is implied by W2, so it holds for n ≤ 14.
+- Deletion gives part of K2′. Suppose a, b ∈ Max(J₀) both lie below m_Y for one top member Y. Delete a.
+  - Y stays a top member of L₋ₐ, because π_a(Y) = 0 and N₋ₐ ≤ N.
+  - Every element of J₀ below a that becomes maximal in J₀ ∖ {a} lies below m_Y, next to b. That
+    contradicts K2′ for L₋ₐ.
+- So in a counterexample to K2′ with the fewest elements of J₀ (a minimal one), the following holds when
+  a, b lie below one m_Y: every element of J₀ below a is also below some other element of Max(J₀), and
+  the same for b.
+
+**Status of the cycle.**
+- [proof] There is no cycle while |J₀| ≤ 3, or more generally whenever the dominant deletions reach
+  |J₀| ≤ 3.
+- [proof] Top members carry their D's down to their cores.
+- [proof] Top members with different D's have no common base.
+- [conjecture] K2, and the stronger W2. Both hold on all 19.2 million lattices with n ≤ 14, and either
+  closes the cycle.
+- [conjecture] Int (top families are ∩-closed) and Ustab + Single, which together imply K2. All hold for
+  n ≤ 14.
+- [false] Quantitative strengthenings: S, the pair bound, P1, Π, and the canonical witness rules. These
+  are recorded as false, not patched.

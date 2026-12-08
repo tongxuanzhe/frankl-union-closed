@@ -18,7 +18,9 @@ Measured:
 Also reported: TF (a top family with every point in more than half of its members), which would
 give a Frankl counterexample by Theorem 13.7.
 Success criterion (predefined): score = 1 (V3m fails; recheck H1''), or TF violated. Stop: time budget.
-Usage: python3 h1_search.py k q seconds seed"""
+Mode 'antichain': the low points form an antichain (all atoms, the simplest "cycle" regime of 13.8), and rules
+are collapses of two or three low points, or of a top point and a low point, onto a top point.
+Usage: python3 h1_search.py k q seconds seed [antichain]"""
 import sys, random, time
 
 
@@ -69,7 +71,9 @@ def analyse(fam, g):
         for i, m in enumerate(MJ):
             if u & m == u and not hit >> i & 1: h1pp = True
     tf = all(2 * sum(1 for Z in A if Z >> i & 1) > len(A) for i in range(k))
-    return score, h1pp, tf, k, len(J0), len(fam), N, Nmax
+    T = [i for i, m in enumerate(MJ) if any(u & m == u for u in J0)]
+    h1score = min(best_l[i] for i in T); h1mean = sum(best_l[i] for i in T) / len(T)
+    return score, h1pp, tf, k, len(J0), len(fam), N, Nmax, h1score, h1mean
 
 
 def sum_inner(X, cands):
@@ -77,6 +81,9 @@ def sum_inner(X, cands):
     for Y in cands:
         if Y != X and Y & X == Y: inner |= Y
     return inner
+
+
+ANTICHAIN = False
 
 
 def random_design(k, q, rng):
@@ -87,7 +94,7 @@ def random_design(k, q, rng):
         for t in tops: below[t] |= 1 << p
     for p in range(k, g):                      # order among low points
         for r in range(k, g):
-            if p != r and rng.random() < 0.12 and not (below[p] >> r & 1): below[r] |= 1 << p
+            if not ANTICHAIN and p != r and rng.random() < 0.12 and not (below[p] >> r & 1): below[r] |= 1 << p
     # transitive closure
     for _ in range(g):
         for p in range(g):
@@ -98,9 +105,16 @@ def random_design(k, q, rng):
         if below[p] >> p & 1: below[p] &= ~(1 << p)          # break accidental cycles
     rules = []
     for _ in range(rng.randrange(1, 2 * q + 2)):
-        prem = sum(1 << p for p in rng.sample(range(k, g), min(q, rng.choice([2, 2, 3]))))
-        rules.append((prem, rng.randrange(g)))
+        rules.append(random_rule(k, q, rng))
     return below, rules
+
+
+def random_rule(k, q, rng):
+    g = k + q
+    if ANTICHAIN and rng.random() < 0.5:            # (top point, low point) -> top point: collapse of m_l v u
+        return ((1 << rng.randrange(k)) | (1 << rng.randrange(k, g)), rng.randrange(k))
+    prem = sum(1 << p for p in rng.sample(range(k, g), min(q, rng.choice([2, 2, 3]))))
+    return (prem, rng.randrange(k) if ANTICHAIN else rng.randrange(g))
 
 
 def mutate(design, k, q, rng):
@@ -110,13 +124,15 @@ def mutate(design, k, q, rng):
     if r < 0.5 and rules:
         rules.pop(rng.randrange(len(rules)))
     if r >= 0.3:
-        prem = sum(1 << p for p in rng.sample(range(k, g), min(q, rng.choice([2, 2, 3]))))
-        rules.append((prem, rng.randrange(g)))
+        rules.append(random_rule(k, q, rng))
     return below, rules
 
 
 def main():
+    global ANTICHAIN
     k, q, secs, seed = int(sys.argv[1]), int(sys.argv[2]), float(sys.argv[3]), int(sys.argv[4])
+    ANTICHAIN = len(sys.argv) > 5 and sys.argv[5] == 'antichain'
+
     rng = random.Random(seed); g = k + q
     t0 = time.time(); best = None; evals = 0; restarts = 0
     while time.time() - t0 < secs:
@@ -127,7 +143,7 @@ def main():
             res = analyse(closed_family(g, *nd), g); evals += 1
             if res is None: continue
             if res[4] < 3: continue                 # only lattices with |J0| >= 3 (|J0| = 1 is proved)
-            sc = (res[0], res[4])
+            sc = (res[8], res[9], res[0])
             if cur is None or sc >= cur:
                 cur = sc; d = nd
                 if res[0] >= 1.0 or res[2] or not res[1]:
@@ -135,7 +151,7 @@ def main():
                           "design", nd, flush=True)
                 if best is None or sc > best[0]:
                     best = (sc, res)
-                    print(f"[{time.time()-t0:.0f}s, {evals} evals] best score {res[0]:.4f} k={res[3]} |J0|={res[4]} n={res[5]} "
+                    print(f"[{time.time()-t0:.0f}s, {evals} evals] best H1'' score {res[8]:.4f} (mean {res[9]:.3f}), V3m score {res[0]:.4f} k={res[3]} |J0|={res[4]} n={res[5]} "
                           f"top fibres {sorted(res[6].values(), reverse=True)[:5]}", flush=True)
     print(f"done: {evals} evaluations, {restarts} restarts; best {best[0] if best else None}")
 

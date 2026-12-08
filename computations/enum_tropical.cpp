@@ -1,3 +1,4 @@
+#include <map>
 // enum_tropical.cpp -- the tropical (fibre-power) form of Frankl, notes section 13, on every lattice with |L| <= NMAX.
 // For each non-atomistic L: top family A (closed sets with largest fibre), whether L^{x t} fails Frankl for all
 // large t (lexicographic level test) or for some t <= 8 (direct), and diagnostics. Enumerator = enum_lattices.cpp.
@@ -118,6 +119,14 @@ static void printLat(FILE *f, const Lat &L, const char *tag) {
 // ---- tropical scan (notes 13.4) ----
 static long long tested[MAXN+1];
 static long long nonatom[MAXN+1], evfail[MAXN+1], tfail[MAXN+1][9], emptyNotTop[MAXN+1], unifTrop[MAXN+1];
+static long long rMinT[MAXN+1], rSomeMinT[MAXN+1], rMaxH[MAXN+1], rAll[MAXN+1], multiU[MAXN+1];
+static long long piU[MAXN+1], piJ[MAXN+1], piS[MAXN+1]; static double worstPi[MAXN+1];
+static long long p1U[MAXN+1], p1J[MAXN+1], p1e[MAXN+1];
+static long long sEa[MAXN+1], sEb[MAXN+1], sMa[MAXN+1], sMb[MAXN+1]; static double worstS[MAXN+1];
+static int joinOf(const Lat &L, mask S, int bot) { if (!S) return bot; mask M = (L.n == 32) ? ~0u : ((1u << L.n) - 1); for (mask t = S; t; t &= t - 1) M &= L.up[__builtin_ctz(t)]; for (mask t = M; t; t &= t - 1) { int z = __builtin_ctz(t); if (L.up[z] == M) return z; } return -1; }
+static int joinOfMask(const Lat &L, unsigned Z, const std::vector<int> &MJ) { mask M = (L.n == 32) ? ~0u : ((1u << L.n) - 1); for (size_t i = 0; i < MJ.size(); i++) if (Z >> i & 1) M &= L.up[MJ[i]]; for (mask t = M; t; t &= t - 1) { int z = __builtin_ctz(t); if (L.up[z] == M) return z; } return -1; }
+static long long nhit2[MAXN+1], nhitAll[MAXN+1], k1a[MAXN+1], k1b[MAXN+1], coresChecked[MAXN+1], coreProper[MAXN+1]; static long long notLSM[MAXN+1], notTSM[MAXN+1], notIC[MAXN+1], noLeast[MAXN+1], multiStable[MAXN+1];
+static int nhitMax[MAXN+1], sFailMax[MAXN+1], wHitMax[MAXN+1]; static long long sFail2[MAXN+1], wHit2[MAXN+1], pairGt1[MAXN+1]; static double pairMax[MAXN+1];
 static long long v1f[MAXN+1], v2f[MAXN+1], v3f[MAXN+1], v3af[MAXN+1], v3mf[MAXN+1];
 static long long tropTie[MAXN+1], h1p[MAXN+1], h1pp[MAXN+1], entSingle[MAXN+1]; static int maxJ0ent[MAXN+1];
 static double bestMinFrac[MAXN+1], bestRatio[MAXN+1];
@@ -178,6 +187,106 @@ static void evaluate(const Lat &L) {
         if (maxJ0) v3m = true; } }
     if (!v3a) { v3af[n]++; if (failf && v3af[n] <= 3) printLat(failf, L, "V3A_FAIL"); }
     if (!v3m) { v3mf[n]++; if (failf && v3mf[n] <= 3) printLat(failf, L, "V3M_FAIL"); }
+    // half-statements: exists u in Max(J0) with 2 N(Z) <= N(empty) [S_empty] or 2 N(Z) <= Nmax [S_max]
+    //   for every Z with u <= m_Z (version a) / with Z meeting T_u (version b)
+    { bool sea = false, seb = false, sma = false, smb = false; double worst = 1e9;
+      for (mask t = Jm; t; t &= t - 1) { int u = __builtin_ctz(t); bool isM = false; for (int i = 0; i < k; i++) if (MJ[i] == u) isM = true; if (isM) continue;
+        bool mx = true; for (mask t2 = Jm; t2; t2 &= t2 - 1) { int w = __builtin_ctz(t2); if (w == u) continue; bool wM = false; for (int i = 0; i < k; i++) if (MJ[i] == w) wM = true; if (!wM && (L.up[u] >> w & 1)) mx = false; }
+        if (!mx) continue;
+        unsigned Tu = 0; for (int i = 0; i < k; i++) if (L.down[MJ[i]] >> u & 1) Tu |= 1u << i;
+        int ma = 0, mb = 0;
+        for (auto &f : fib) { if (f.first == (unsigned)((1u << k) - 1)) continue;
+          int mz = joinOfMask(L, f.first, MJ); bool ule = L.up[u] >> mz & 1;
+          if (ule) ma = std::max(ma, f.second); if (f.first & Tu) mb = std::max(mb, f.second); }
+        if (2 * ma <= Nempty) sea = true; if (2 * mb <= Nempty) seb = true; if (2 * ma <= Nmax) sma = true; if (2 * mb <= Nmax) smb = true;
+        worst = std::min(worst, (double)ma / Nempty); }
+      if (!sea) { sEa[n]++; if (failf && sEa[n] <= 3) printLat(failf, L, "SEMPTY_A_FAIL"); }
+      if (!seb) sEb[n]++; if (!sma) sMa[n]++; if (!smb) sMb[n]++;
+      worstS[n] = std::max(worstS[n], worst); }
+#ifdef EXTRA
+    // P1: N(Z) <= |F_empty n up u| for all Z with u <= m_Z.  p1U: for all u in Max(J0); p1J: for all u in J0; p1e: exists u in Max(J0)
+    { bool allU = true, allJ = true, ex = false; unsigned Fe = 0; for (int a = 0; a < n; a++) if (Bs[a] == 0) Fe |= 1u << a;
+      for (mask t = Jm; t; t &= t - 1) { int u = __builtin_ctz(t); bool isM = false; for (int i = 0; i < k; i++) if (MJ[i] == u) isM = true; if (isM) continue;
+        bool mx = true; for (mask t2 = Jm; t2; t2 &= t2 - 1) { int w = __builtin_ctz(t2); if (w == u) continue; bool wM = false; for (int i = 0; i < k; i++) if (MJ[i] == w) wM = true; if (!wM && (L.up[u] >> w & 1)) mx = false; }
+        int cap = pc(Fe & L.up[u]); bool ok = true;
+        for (auto &f : fib) { int mz = joinOfMask(L, f.first, MJ); if ((L.up[u] >> mz & 1) && f.second > cap) ok = false; }
+        if (!ok) { allJ = false; if (mx) allU = false; } else if (mx) ex = true; }
+      if (!allU) { p1U[n]++; if (failf && p1U[n] <= 3) printLat(failf, L, "P1ALLU_FAIL"); }
+      if (!allJ) p1J[n]++; if (!ex) { p1e[n]++; if (failf && p1e[n] <= 3) printLat(failf, L, "P1EX_FAIL"); } }
+    // Pi: for v in J0, pi_v(Z) = #{x in F_Z : x != x^-}, x^- = join of (J \ v) below x.  Test 2 pi_v(Z) <= pi_v(empty) for Z != empty, [k]
+    { bool allU = true, allJ = true, someU = false; double worst = 0;
+      for (mask t = Jm; t; t &= t - 1) { int v = __builtin_ctz(t); bool isM = false; for (int i = 0; i < k; i++) if (MJ[i] == v) isM = true; if (isM) continue;
+        bool mx = true; for (mask t2 = Jm; t2; t2 &= t2 - 1) { int w = __builtin_ctz(t2); if (w == v) continue; bool wM = false; for (int i = 0; i < k; i++) if (MJ[i] == w) wM = true; if (!wM && (L.up[v] >> w & 1)) mx = false; }
+        std::vector<int> piZ(1u << k, 0);
+        for (int a = 0; a < n; a++) { mask S = L.down[a] & Jm & ~(1u << v); int bot = -1; for (int z = 0; z < n; z++) if (pc(L.down[z]) == 1) bot = z;
+          int am = S ? joinOf(L, S, bot) : bot; if (am != a) piZ[Bs[a]]++; }
+        bool ok = true; for (unsigned Z = 1; Z + 1 < (1u << k); Z++) { if (2 * piZ[Z] > piZ[0]) ok = false; if (piZ[0]) worst = std::max(worst, (double)piZ[Z] / piZ[0]); }
+        if (!ok) { allJ = false; if (mx) allU = false; } else if (mx) someU = true; }
+      if (!allU) { piU[n]++; if (failf && piU[n] <= 3) printLat(failf, L, "PIALLU_FAIL"); }
+      if (!allJ) piJ[n]++; if (!someU) piS[n]++; worstPi[n] = std::max(worstPi[n], worst); }
+    // which u satisfy S (2 N(Z) <= N(empty) for all Z != [k] with u <= m_Z)?  selection rules among u in Max(J0)
+    { std::vector<int> Uv, Tsz, ht; std::vector<bool> ok;
+      for (mask t = Jm; t; t &= t - 1) { int u = __builtin_ctz(t); bool isM = false; for (int i = 0; i < k; i++) if (MJ[i] == u) isM = true; if (isM) continue;
+        bool mx = true; for (mask t2 = Jm; t2; t2 &= t2 - 1) { int w = __builtin_ctz(t2); if (w == u) continue; bool wM = false; for (int i = 0; i < k; i++) if (MJ[i] == w) wM = true; if (!wM && (L.up[u] >> w & 1)) mx = false; }
+        if (!mx) continue;
+        unsigned Tu = 0; for (int i = 0; i < k; i++) if (L.down[MJ[i]] >> u & 1) Tu |= 1u << i;
+        bool g = true; for (auto &f : fib) { if (f.first == (unsigned)((1u << k) - 1)) continue; int mz = joinOfMask(L, f.first, MJ); if ((L.up[u] >> mz & 1) && 2 * f.second > Nempty) g = false; }
+        Uv.push_back(u); Tsz.push_back(pc(Tu)); ht.push_back(pc(L.down[u] & Jm)); ok.push_back(g); }
+      int mT = 99, mH = -1; for (size_t a = 0; a < Uv.size(); a++) { mT = std::min(mT, Tsz[a]); mH = std::max(mH, ht[a]); }
+      bool allMinT = true, someMinT = false, allMaxH = true, all = true;
+      for (size_t a = 0; a < Uv.size(); a++) { if (Tsz[a] == mT) { if (ok[a]) someMinT = true; else allMinT = false; } if (ht[a] == mH && !ok[a]) allMaxH = false; if (!ok[a]) all = false; }
+      if (!allMinT) rMinT[n]++; if (!someMinT) rSomeMinT[n]++; if (!allMaxH) rMaxH[n]++; if (!all) rAll[n]++;
+      if (Uv.size() >= 2) multiU[n]++; }
+#endif
+
+    // cores (notes 13.9): for a top member Z, iterate Y <- cl( U_{x in F_Z} B(m_Y v gamma(x)) ) from Y = empty,
+    // gamma(x) = join of J0 below x. Check (K1a) every m_Y v gamma(x) lies in F_Y, (K1b) J0 below m_Z lies below m_Y.
+    // nhit = #{u in Max(J0) : T_u meets the top family}; record its maximum and lattices with nhit >= 2.
+    { unsigned hit = 0; for (auto &f : fib) if (f.second == Nmax) hit |= f.first;
+      mask J0m = Jm; for (int i = 0; i < k; i++) J0m &= ~(1u << MJ[i]);
+      int bot = -1; for (int z = 0; z < n; z++) if (pc(L.down[z]) == 1) bot = z;
+      int nh = 0, nu = 0; std::vector<unsigned> stableD;
+      for (mask t = J0m; t; t &= t - 1) { int u = __builtin_ctz(t); if (L.up[u] & J0m & ~(1u << u)) continue; nu++;
+        unsigned Tu = 0; for (int i = 0; i < k; i++) if (L.down[MJ[i]] >> u & 1) Tu |= 1u << i;
+        if (Tu & hit) nh++; }
+
+      // sFailCnt: #{u in Max(J0) failing S (some Z != [k], u <= m_Z, 2 N(Z) > N(empty))}; wHitCnt: #{u : some Z != [k], u <= m_Z, N(Z) >= N(empty)}
+      { int sf = 0, wh = 0; std::vector<int> muv;
+        for (mask t = J0m; t; t &= t - 1) { int u = __builtin_ctz(t); if (L.up[u] & J0m & ~(1u << u)) continue;
+          bool bs = false, bw = false;
+          for (auto &f : fib) { if (f.first == (unsigned)((1u << k) - 1)) continue; int mz = joinOfMask(L, f.first, MJ);
+            if (L.up[u] >> mz & 1) { if (2 * f.second > Nempty) bs = true; if (f.second >= Nempty) bw = true; } }
+          sf += bs; wh += bw;
+          int mu = 0; for (auto &f : fib) { if (f.first == (unsigned)((1u << k) - 1)) continue; int mz = joinOfMask(L, f.first, MJ); if (L.up[u] >> mz & 1) mu = std::max(mu, f.second); }
+          muv.push_back(mu); }
+        std::sort(muv.rbegin(), muv.rend());
+        if (muv.size() >= 2) { double r = (double)(muv[0] + muv[1]) / Nempty; if (r > pairMax[n]) { pairMax[n] = r; if (failf && r > 1) printLat(failf, L, "PAIR_GT1"); } if (muv[0] + muv[1] > Nempty) pairGt1[n]++; }
+        sFailMax[n] = std::max(sFailMax[n], sf); if (sf >= 2) { sFail2[n]++; if (failf && sFail2[n] <= 3) printLat(failf, L, "SFAIL2"); }
+        wHitMax[n] = std::max(wHitMax[n], wh); if (wh >= 2) { wHit2[n]++; if (failf && wHit2[n] <= 3) printLat(failf, L, "WHIT2"); } }
+      nhitMax[n] = std::max(nhitMax[n], nh); if (nh >= 2) { nhit2[n]++; if (failf && nhit2[n] <= 5) printLat(failf, L, "NHIT2"); }
+      if (nh == nu) nhitAll[n]++;
+      for (auto &f : fib) { if (f.second != Nmax) continue; unsigned Z = f.first; unsigned Y = 0;
+        for (int it = 0; it < 40; it++) { int mY = joinOfMask(L, Y, MJ); unsigned Sx = 0;
+          for (int a = 0; a < n; a++) if (Bs[a] == Z) { int g = joinOf(L, L.down[a] & J0m, bot); Sx |= Bs[joinOf(L, (1u << mY) | (1u << g), bot)]; }
+          unsigned Y2 = Sx ? Bs[joinOfMask(L, Sx, MJ)] : 0; if (Y2 == Y) break; Y = Y2; }
+        int mY = joinOfMask(L, Y, MJ), mZ = joinOfMask(L, Z, MJ);
+        for (int a = 0; a < n; a++) if (Bs[a] == Z) { int g = joinOf(L, L.down[a] & J0m, bot); if (Bs[joinOf(L, (1u << mY) | (1u << g), bot)] != Y) k1a[n]++; }
+        if (L.down[mZ] & J0m & ~L.down[mY]) { k1b[n]++; if (failf && k1b[n] <= 3) printLat(failf, L, "K1B_FAIL"); }
+        coresChecked[n]++; if (Y != Z) coreProper[n]++;
+        if (Y == Z && (L.down[mZ] & J0m)) { stableD.push_back(Z); } }
+      // A intersection-closed? least element?
+      { std::vector<unsigned> Av; for (auto &f : fib) if (f.second == Nmax) Av.push_back(f.first);
+        bool ic = true; unsigned all = ~0u; for (unsigned X : Av) { all &= X; for (unsigned Y2 : Av) { bool in = false; for (unsigned W : Av) if (W == (X & Y2)) in = true; if (!in) ic = false; } }
+        // log-supermodularity N(Z n Z') N(cl(Z u Z')) >= N(Z) N(Z') on the closure lattice
+        { std::map<unsigned,int> Nf; for (auto &f : fib) Nf[f.first] = f.second; bool lsm = true, tsm = true;
+          for (auto &f : fib) for (auto &g : fib) { unsigned I = f.first & g.first; unsigned Uc = Bs[joinOfMask(L, f.first | g.first, MJ)];
+            if ((long long)Nf[I] * Nf[Uc] < (long long)f.second * g.second) lsm = false;
+            if (std::max(Nf[I], Nf[Uc]) < std::min(f.second, g.second)) tsm = false; }
+          if (!lsm) notLSM[n]++; if (!tsm) notTSM[n]++; }
+        bool least = false; for (unsigned W : Av) if (W == all) least = true;
+        if (!ic) notIC[n]++; if (!least) noLeast[n]++;
+        if (stableD.size() >= 2) { multiStable[n]++; if (failf && multiStable[n] <= 3) printLat(failf, L, "MULTI_STABLE_D"); } }
+      }
     if (!v1) { v1f[n]++; if (failf && v1f[n] <= 3) printLat(failf, L, "V1_FAIL"); }
     if (!v2) { v2f[n]++; if (failf && v2f[n] <= 3) printLat(failf, L, "V2_FAIL"); }
     if (!v3) { v3f[n]++; if (failf && v3f[n] <= 3) printLat(failf, L, "V3_FAIL"); }
@@ -331,10 +440,12 @@ int main(int argc, char **argv) {
   Lat one;
   one.n = 1; one.up[0] = 1; one.down[0] = 1;
   dfs(one);
-  printf("# n lattices tested nonatomistic eventual_fail power_fail(t=1..8) | emptyNotTop maxRatio(Nmax/Nempty) | topFamilyNoStrictWitness bestMinFrac unifTropPositive | H1prime_fail H1pp_fail | emptyNotTop_with_single_point_top maxJ0_there | V1 V2 V3 fail | V3atom V3maxJ0 fail\n");
+  printf("# n lattices tested nonatomistic eventual_fail power_fail(t=1..8) | emptyNotTop maxRatio(Nmax/Nempty) | topFamilyNoStrictWitness bestMinFrac unifTropPositive | H1prime_fail H1pp_fail | emptyNotTop_with_single_point_top maxJ0_there | V1 V2 V3 fail | V3atom V3maxJ0 fail | S_empty(a,b) S_max(a,b) fail, worst min_u max N(Z)/N(empty) | P1 allMaxJ0 allJ0 exists fail | Pi allMaxJ0 allJ0 someMaxJ0 fail worstratio | S-rules: allMinT someMinT allMaxHeight allU fail, lattices with |MaxJ0|>=2 (P1, Pi, S-rules only with -DEXTRA) | max nhit, nhit>=2, nhit=|MaxJ0| | cores checked, proper, K1a K1b violations | max #u failing S, lattices with >=2; max #u weakly hit (N(Z) >= N(empty)), lattices with >=2 | max over a != b in Max(J0) of (M_a + M_b)/N(empty), M_u = max N(Z) over Z != [k] with u <= m_Z; lattices with ratio > 1\n");
   for (int n = 3; n <= NMAX; n++) { if (SPLIT && n < SPLIT) continue;
     long long pf = 0; for (int t = 1; t <= 8; t++) pf += tfail[n][t];
-    printf("%2d %10lld %10lld %10lld %lld %lld | %lld %.4f | %lld %.4f %lld | %lld %lld | %lld %d | %lld %lld %lld | %lld %lld\n", n, cnt[n], tested[n], nonatom[n], evfail[n], pf, emptyNotTop[n], bestRatio[n], tropTie[n], bestMinFrac[n], unifTrop[n], h1p[n], h1pp[n], entSingle[n], maxJ0ent[n], v1f[n], v2f[n], v3f[n], v3af[n], v3mf[n]); }
+    printf("%2d %10lld %10lld %10lld %lld %lld | %lld %.4f | %lld %.4f %lld | %lld %lld | %lld %d | %lld %lld %lld | %lld %lld | %lld %lld %lld %lld %.4f | %lld %lld %lld | %lld %lld %lld %.4f | %lld %lld %lld %lld %lld\n", n, cnt[n], tested[n], nonatom[n], evfail[n], pf, emptyNotTop[n], bestRatio[n], tropTie[n], bestMinFrac[n], unifTrop[n], h1p[n], h1pp[n], entSingle[n], maxJ0ent[n], v1f[n], v2f[n], v3f[n], v3af[n], v3mf[n], sEa[n], sEb[n], sMa[n], sMb[n], worstS[n], p1U[n], p1J[n], p1e[n], piU[n], piJ[n], piS[n], worstPi[n], rMinT[n], rSomeMinT[n], rMaxH[n], rAll[n], multiU[n]);
+    printf("   | %d %lld %lld | %lld %lld %lld %lld | %d %lld %d %lld", nhitMax[n], nhit2[n], nhitAll[n], coresChecked[n], coreProper[n], k1a[n], k1b[n], sFailMax[n], sFail2[n], wHitMax[n], wHit2[n]);
+    printf("   | %.4f %lld | A not int-closed %lld, no least %lld, >=2 core-stable tops with D != 0: %lld | not log-supermod %lld, max(N(meet),N(join)) < min %lld\n", pairMax[n], pairGt1[n], notIC[n], noLeast[n], multiStable[n], notLSM[n], notTSM[n]); }
   if (failf) fclose(failf);
   return 0;
 }

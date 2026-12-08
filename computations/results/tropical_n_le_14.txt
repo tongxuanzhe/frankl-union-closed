@@ -44,3 +44,25 @@
 #   108 dumped failure lattices rechecked by an independent Python recomputation: tags confirmed, V3m holds in each.
 # Structured search beyond enumeration: computations/h1_search.py k q 1200 seed, (k,q) = (4,6),(5,6),(6,6),(5,7), seeds 31-34.
 #   712,350 lattices with 3 <= |J0| <= 7.  Success criterion (V3m score 1, H1'' failure or TF violation): none.  Best score 0.5.
+#
+# Cores and the cycle (notes 13.9), enum_tropical.cpp (default build; P1 / Pi / S-rule columns need -DEXTRA):
+#   core lemma (Thm 13.15), every top member Z: p_Y(F_Z) in F_Y and J0 n down m_Z <= down m_Y, Y = core(Z)
+#     n <= 13: 2,053,925 top members (36,147 with core != Z), 0 violations;  n = 14: 15,027,998 (166,018), 0 violations
+#   K2: lattices with >= 2 elements u of Max(J0) whose T_u meets the top family:          n <= 14: 0
+#   W2: lattices with >= 2 u in Max(J0) having Z != [k], u <= m_Z, N(Z) >= N(empty):       n <= 14: 0
+#   S (exists u in Max(J0): 2 N(Z) <= N(empty) for all Z != [k] with u <= m_Z): holds n <= 13 (worst 1/2); n = 14: 1 failure (2/3)
+#       SEMPTY_A_FAIL n=14 covers: 0<1 0<3 0<6 1<4 1<9 2<7 2<11 3<5 3<13 4<2 4<8 5<2 5<12 6<4 6<5 7<10 8<7 9<8 11<10 12<11 13<12
+#       fibres: 4 over {0}, 3 over 0, 2 over {0,1} and {0,2}, 1 elsewhere; J0 = two atoms, T = {1}, {2}; both missed.
+#   lattices with >= 2 u in Max(J0) failing the S condition: n = 12: 1, 13: 19, 14: 218 (max 3 such u)
+#   pair bound M_a + M_b <= N(empty) (M_u = max N(Z), Z != [k], u <= m_Z), failures n = 11..14: 2, 16, 159, 1436; max ratio 5/4, 5/4, 3/2, 8/5
+#   with -DEXTRA at n <= 13: P1 for all u in Max(J0) false from n = 7; P1 for some u: 2, 13, 119 failures at n = 11, 12, 13;
+#     Pi (2 pi_v(Z) <= pi_v(empty)) for some maximal v: 86,589 failures at n = 13 (ratio up to 3);
+#     S-witness rules at n = 13 (all-min-T, some-min-T, all-max-height, all u): 14,554 / 4,482 / 19,413 / 24,015 failures
+#       among 1,364,514 lattices with |Max J0| >= 2.
+# core_check.py (independent Python): k=4 q=5, 30 s, seeds 11 and 12 (antichain): 38,986 lattices, 0 core-lemma violations,
+#   at most one hit u in Max(J0) throughout.
+# Int (top family closed under intersection; least member) and Ustab (at most one top member Y with core(Y) = Y and
+#   J0 below m_Y): 0 failures for n <= 14 (enum_tropical.cpp; Int rechecked by core_check.py).
+#   Log-supermodularity N(Z n Z') N(cl(Z u Z')) >= N(Z) N(Z'): fails from n = 8 (1, 13, 86, 643 at n = 8..11; 373,045 at n = 14).
+#   Tropical max(N(meet), N(join)) >= min(N(Z), N(Z')): 0 failures n <= 11, 54 at n = 14.
+# h1_search.py antichain mode: (k,q) = (4,6),(5,6),(5,7),(6,6), seeds 1-4, 1200 s each: 769,350 designs; nothing found; best scores 1/2.
