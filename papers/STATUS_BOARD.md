@@ -20,7 +20,8 @@ The blacklist is `computations/candidates/hard_resistant_closures.txt`. Every cl
 |---|---|
 | U₇,₁₁ | SETTLED, Thm 12.11 |
 | U₈,₁₁, U₈,₁₂, U₈,₁₃ | SETTLED, Thm 12.15 |
-| U₉,₁₃, U₉,₁₄, U₁₀,₁₄ | OPEN [evidence]: the plain trace bound is too weak; every sunflower is ≤ −7.6 and annealing finds nothing positive. For U₉,₁₄ the star-bound gap is diagnosed (§12.15): the witness family has mutually incompatible partners, and its compatible realisations have value −172 … −235 |
+| **U₉,₁₄** | **SETTLED, Thm 12.19**: the star bound by exact trace-family profiles gives max value ≤ −95/11 on p ∈ [26, 47]; the trace bound covers the other p. Two programs |
+| U₉,₁₃, U₁₀,₁₄ | OPEN [evidence]: the plain trace bound is too weak; every sunflower is ≤ −7.6 and annealing finds nothing positive. Next: the exact-profile star bound of §12.15 |
 | uniform, k ≥ 15 | Thm 12.13 OBSTRUCTED by sunflowers (Prop. 12.14). The **twin bound** (Lemma 12.17, Thm 12.18) removes the sunflower obstructions of U₉,₁₅, U₁₀,₁₅, U₁₀,₁₆, U₁₁,₁₇ [proof + two programs]; **U₁₀,₁₇ stays positive (+1253/286)**. The criterion itself is still unproved for k ≥ 15 |
 
 Non-uniform closures [evidence]:

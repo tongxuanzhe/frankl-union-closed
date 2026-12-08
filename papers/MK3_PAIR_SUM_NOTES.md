@@ -1681,7 +1681,7 @@ bounds:
 - U₇,₁₁ (Theorem 12.11);
 - U₈,₁₁, U₈,₁₂, U₈,₁₃ (Theorem 12.15).
 
-Open: **U₉,₁₃, U₉,₁₄, U₁₀,₁₄**. For U₉,₁₄ the plain trace bound gives only +593/55. Its cheapest trace
+Open: **U₉,₁₃, U₁₀,₁₄**. (U₉,₁₄ is settled in §12.15, Theorem 12.19.) For U₉,₁₄ the plain trace bound gives only +593/55. Its cheapest trace
 families put the partners of C in a few small traces (|T| = 3), and such partners meet *each other* in
 7-sets. The two-level "star bound" (`star_bound.py`) is designed to exploit this.
 
@@ -1886,11 +1886,18 @@ Theorem 12.13 applies. ∎
 *Verification.*
 - `star_final.py`: G tables by `star_bound.G_table` (trace rule); h_min by CP-SAT in integers. 459 of 461
   profiles are OPTIMAL; the other 2 use the proven bound. h₇ and h₈ are OPTIMAL.
-- `star_verify.py`, independent:
-  - G tables recomputed from the definition by direct closure computations U_{P′}. **Identical** for
-    t = 3, …, 7.
-  - h_min, h₇ and h₈ recomputed by HiGHS MILP (the proven dual bound).
-  - G_opt and Gmin₇ recomputed by separate min-plus convolutions.
+- Independent check (`results/star_u9_14_verify.txt`):
+  - `star_verify.py` recomputes the G tables from the definition, with direct closure computations
+    U_{P′} instead of the trace rule. They are **identical** for t = 3, …, 7.
+  - With these tables and separately written min-plus convolutions, it derives the lower bound each of
+    the 440 feasible profiles (q ≤ 6) needs (α per p taken from `star_final.py` as a parameter), and
+    the needs for the tail: h₇ ≥ 1.7427 and h₈ ≥ 1.7654.
+  - Each requirement is then proved on an independently written cut model of the labelled trace rule.
+    `star_verify_cp.py` (CP-SAT, integers) proves all 440, with 0 failures; the merge reports missing 0.
+    `star_verify.py` (HiGHS) confirmed part of them before it was stopped. h₇ = 2341/1155 and h₈ = 11/5
+    are OPTIMAL in the independent model, so they agree with program 1 exactly.
+  - Caveat: both programs use CP-SAT as solver for most profiles; the models and all other code are
+    separate. The G tables, which carry the partner costs, were checked by a method that uses no solver.
 
 **The earlier diagnosis, corrected.** With the catch-all α·h₆ (no partner cost for |Φ| ≥ 6), the star
 bound stayed positive on p ∈ [26, 47]. Its minimising 6-trace family
