@@ -13,12 +13,12 @@ U9,14       resistant                            OPEN     Thm 10.3 OBSTRUCTED (s
 #           star bound gap diagnosed (notes 12.15): witness 6-trace family has mutually INCOMPATIBLE partners; its compatible realisations have value -172..-235
 U10,14      resistant                            OPEN     trace bound insufficient (H_8 ~ 1.72 < 2 at p ~ 255); sunflowers (N*) all <= -12.0; annealing best -12.37 (N*)
 # k >= 15: Theorem 12.13 itself is OBSTRUCTED by sunflowers (Prop. 12.14, exact, two programs).
-# The twin bound (Lemmas 12.16, 12.17, Thm 12.18) REMOVES these sunflower obstructions (two programs agree):
+# The twin bound (Lemmas 12.16, 12.17, Thm 12.18) REMOVES these sunflower obstructions except U10,17 (two programs agree):
 # status OPEN-NOT-OBSTRUCTED means: no pattern with positive twin-bound value is known; the criterion is not yet proved.
 U9,15       not run                              OPEN-NOT-OBSTRUCTED  sunflower t=6, p=36: +15/11   -> twin bound -1932/143
 U10,15      not run                              OPEN-NOT-OBSTRUCTED  sunflower t=7, p=28: +31831/3762 -> twin bound -6423699/122056
 U10,16      not run                              OPEN-NOT-OBSTRUCTED  sunflower t=7, p=36: +3648/143 -> twin bound -1784/143
-U10,17      not run                              OBSTRUCTED  sunflower t=7, p=45: +150/13
+U10,17      not run                              OBSTRUCTED  sunflower t=7, p=45: +150/13 -> twin bound +1253/286 (STILL POSITIVE)
 U11,17      not run                              OPEN-NOT-OBSTRUCTED  sunflower t=9, p=8:  +3378/1573 -> twin bound -2261746/514371
 #
 # Non-uniform closures: none resistant found.

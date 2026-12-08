@@ -21,7 +21,7 @@ The blacklist is `computations/candidates/hard_resistant_closures.txt`. Every cl
 | U₇,₁₁ | SETTLED, Thm 12.11 |
 | U₈,₁₁, U₈,₁₂, U₈,₁₃ | SETTLED, Thm 12.15 |
 | U₉,₁₃, U₉,₁₄, U₁₀,₁₄ | OPEN [evidence]: the plain trace bound is too weak; every sunflower is ≤ −7.6 and annealing finds nothing positive. For U₉,₁₄ the star-bound gap is diagnosed (§12.15): the witness family has mutually incompatible partners, and its compatible realisations have value −172 … −235 |
-| uniform, k ≥ 15 | Thm 12.13 OBSTRUCTED by sunflowers (Prop. 12.14). The **twin bound** (Lemma 12.17, Thm 12.18) removes every sunflower obstruction [proof + two programs]. The criterion itself is still unproved for k ≥ 15 |
+| uniform, k ≥ 15 | Thm 12.13 OBSTRUCTED by sunflowers (Prop. 12.14). The **twin bound** (Lemma 12.17, Thm 12.18) removes the sunflower obstructions of U₉,₁₅, U₁₀,₁₅, U₁₀,₁₆, U₁₁,₁₇ [proof + two programs]; **U₁₀,₁₇ stays positive (+1253/286)**. The criterion itself is still unproved for k ≥ 15 |
 
 Non-uniform closures [evidence]:
 - No resistant closure has been found.
@@ -61,4 +61,4 @@ See notes §12.13. All counts below are exact rational checks [evidence].
 
 ## Assessment (plan, phase 6)
 
-For uniform closures with k ≥ 15, the charging of Thm 12.13 (denominators N*_Z) is provably insufficient (Prop. 12.14, exact). This is between case C and case D of the plan. The missing ingredient is a **multi-residual** argument: residuals that share a low element have the same closure φ above it (proved in §12.10), so heavy sharing forces large confined families. It is now a theorem in the form of Lemma 12.17 (twins). The sunflower obstructions are gone (Thm 12.18). What remains is to put the twin bound into the relaxations that cover all patterns.
+For uniform closures with k ≥ 15, the charging of Thm 12.13 (denominators N*_Z) is provably insufficient (Prop. 12.14, exact). This is between case C and case D of the plan. The missing ingredient is a **multi-residual** argument: residuals that share a low element have the same closure φ above it (proved in §12.10), so heavy sharing forces large confined families. It is now a theorem in the form of Lemma 12.17 (twins). Four of the five sunflower obstructions are gone (Thm 12.18); U₁₀,₁₇ is not. What remains is to put the twin bound into the relaxations that cover all patterns.

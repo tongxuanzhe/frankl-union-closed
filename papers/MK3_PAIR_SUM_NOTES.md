@@ -1630,8 +1630,8 @@ residuals can coexist needs a new ingredient: a global (multi-residual) argument
 one.
 
 *Update.* §12.14 supplies this ingredient: the twin lemma (Lemma 12.17) together with exact
-denominators (Lemma 12.16). With them every sunflower above has negative value (Theorem 12.18). So
-Prop. 12.14 is an obstruction for Theorem 12.13 only, not for collapse charging as such.
+denominators (Lemma 12.16). With them four of the five sunflowers above have negative value (Theorem 12.18); U₁₀,₁₇ stays positive. So
+Prop. 12.14 is mostly an obstruction for Theorem 12.13, not for collapse charging as such.
 
 ### 12.12 U₈,₁₁, U₈,₁₂, U₈,₁₃ settled  [proof + computation, two solvers]
 
@@ -1788,8 +1788,8 @@ with A_Z = −w(Z)|P^Z|. Here:
 In the sunflower cases the conflict graph (C₁ ∪ C₂ = [k]) is a perfect matching between complementary
 sets in [k] ∖ Z. This is checked, not assumed. So Nmax is an exact count.
 
-**Theorem 12.18 (sunflowers are not obstructions).** With the twin bound, every sunflower of
-Prop. 12.14 has negative value:
+**Theorem 12.18 (four sunflower obstructions removed).** With the twin bound, the following sunflowers of
+Prop. 12.14 have negative value:
 
 | closure | sunflower | value (Thm 12.13) | twin bound |
 |---|---|---|---|
@@ -1798,7 +1798,15 @@ Prop. 12.14 has negative value:
 | U₁₀,₁₆ | t = 7 | +3648/143 | **−1784/143** (≈ −12.48) |
 | U₁₁,₁₇ | t = 9 | +3378/1573 | **−2261746/514371** (≈ −4.40) |
 
-(U₁₀,₁₇ and U₉,₁₄: see `results/twin_bound.txt`.)
+Two further rows:
+- U₉,₁₄ (t = 6): −108/11 → −766/11.
+- **U₁₀,₁₇ (t = 7): +150/13 → +1253/286 ≈ +4.38. This is still POSITIVE** (`twin_bound.py`; the
+  `twin_verify.py` run is pending).
+
+So the twin bound does not remove every sunflower obstruction. U₁₀,₁₇ stays obstructed for the
+bound as stated. Two losses are known:
+- κ(S) is split equally over E(S), although an unforced S needs **one common** witness for all Z ∈ E(S);
+- only one-point extensions are used.
 
 Two programs:
 - `twin_bound.py`: every Z ∈ G0 separately; the case formulas (a), (b); bitset counts; enumerates all
@@ -1819,7 +1827,7 @@ They agree exactly on all four rows of the table.
 
 So the 84 sets of this orbit add 84 · 108/3003 = 9072/3003 ≈ 3.02 > 3378/1573 to the cost.
 
-**What this does and does not prove.** It removes the obstruction of Prop. 12.14. The
+**What this does and does not prove.** It removes four of the five obstructions of Prop. 12.14; U₁₀,₁₇ remains. The
 "multi-residual" ingredient that §12.11 asked for is Remark 12.12′ in the quantitative form of
 Lemma 12.17. It does **not** yet prove the criterion for all patterns of any closure with k ≥ 15. That
 needs the twin bound inside the trace/star relaxation (or an enumeration of patterns), which is open.
