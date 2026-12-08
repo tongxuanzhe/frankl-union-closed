@@ -52,15 +52,20 @@ def main():
     Kz, Ds, Gt = tables(r, k)
     D = Ds[c]; H = HModel(D, c); traces = D['traces']
     GMIN = min(G[n] / n for G in Gt.values() for n in range(1, len(G)))
-    h7, ok7 = H.hmin(q=7)
-    print(f"h_7 >= {h7} ({'OPT' if ok7 else 'bound'}), g_min = {GMIN}", flush=True)
-    # profiles with <= 5 traces
-    prof5 = []
-    for q in range(1, 6):
-        for prof in profiles(H.types, q):
-            if any(a > H.cnt[y] for y, a in prof.items()): continue
-            h, ok = H.hmin(prof=prof)
-            if h is not None: prof5.append((prof, h, ok))
+    import pickle
+    cache = f"{os.environ.get('SB_CACHE', '.')}/q6cache_{r}_{k}.pkl"
+    if os.path.exists(cache):
+        h7, ok7, h8, ok8, prof5 = pickle.load(open(cache, 'rb'))
+    else:
+        h7, ok7 = H.hmin(q=7); h8, ok8 = H.hmin(q=8)
+        prof5 = []
+        for q in range(1, 6):
+            for prof in profiles(H.types, q):
+                if any(a > H.cnt[y] for y, a in prof.items()): continue
+                h, ok = H.hmin(prof=prof)
+                if h is not None: prof5.append((prof, h, ok))
+        pickle.dump((h7, ok7, h8, ok8, prof5), open(cache, 'wb'))
+    print(f"h_7 >= {h7} ({'OPT' if ok7 else 'bound'}), h_8 >= {h8} ({'OPT' if ok8 else 'bound'}), g_min = {GMIN}", flush=True)
     print(f"{len(prof5)} profiles with <= 5 traces (all OPT: {all(o for _, _, o in prof5)})", flush=True)
     # cross-intersection tables
     ftab = {}
@@ -81,8 +86,10 @@ def main():
         for al in alphas:
             be = (1 - al) / (p - 1)
             parts = {}
-            # q >= 7
-            parts['q>=7'] = al * h7 + (1 - al) * GMIN
+            # q = 7: alpha h_7 + beta Gmin_7(p) (exact DP, no compatibility); q >= 8: alpha h_8 + (1-alpha) g_min
+            g7 = gmin_q(Gt, c, H.types, H.cnt, 7, p - 1)
+            parts['q=7'] = al * h7 + be * g7 if g7 is not None else None
+            parts['q>=8'] = al * h8 + (1 - al) * GMIN
             # q <= 5
             v5 = None
             for (prof, h, ok) in prof5:
