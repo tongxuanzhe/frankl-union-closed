@@ -34,3 +34,13 @@
 # Fibre products (Theorem 13.2): fibre_product_check.py 7 1500 out.json -> 222 products (59 closures, k <= 5, n <= 47) all OK;
 #   fibre_product_check2.py out.json (independent: amalgamated closure systems) -> all agree.
 #   Mutation test (cyclic relabelling of L2): detected in 199/215 (the rest are closure automorphisms).
+#
+# Induction variants (notes 13.8), T_u = {l : u <= m_l} for u in J0; failures at n = 11, 12, 13, 14:
+#   for all u in J0, some l in T_u missed          : 1, 4, 34, 235
+#   for all atoms u in J0, ...                     : 1, 4, 34, 235
+#   some atom u in J0 with T_u missed              : 1, 5, 47, 372
+#   V3  : some u in J0 with T_u missed             : 0, 0, 0, 0
+#   V3m : some u maximal in J0 with T_u missed     : 0, 0, 0, 0        (none at n <= 10 for any variant)
+#   108 dumped failure lattices rechecked by an independent Python recomputation: tags confirmed, V3m holds in each.
+# Structured search beyond enumeration: computations/h1_search.py k q 1200 seed, (k,q) = (4,6),(5,6),(6,6),(5,7), seeds 31-34.
+#   712,350 lattices with 3 <= |J0| <= 7.  Success criterion (V3m score 1, H1'' failure or TF violation): none.  Best score 0.5.

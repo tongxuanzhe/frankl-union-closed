@@ -80,6 +80,7 @@ number with MK3 slack −1. When the tree is split, each part only counts sizes
 | MK3, MaxJ-MK3 | 31 structured lattices, each with its dual, up to 720 elements | 0 failures; all far from tight except B₄ (`structured_lattices.txt`) |
 | complement criterion | Π₄, Π₅, PG(2,2) and its dual | **fails** (no admissible pair). The criterion is not a general route. |
 | tropical scan (notes §13.6): fibre powers, top families, H1 | all 19,199,439 lattices with \|L\| ≤ 14 (`enum_tropical.cpp`) | no tropical counterexample; H1″ holds; H1′ false from n = 11; AF-max fails along L₁₃^{×t}, t ≥ 6 (`tropical_n_le_14.txt`) |
+| H1 induction variants, V3m (notes §13.8) | all lattices with \|L\| ≤ 14; `h1_search.py` structured search (712,350 lattices, 3 ≤ \|J₀\| ≤ 7) | V3 and V3m: 0 failures; the for-all and atom variants fail from n = 11 (`tropical_n_le_14.txt`) |
 | fibre products (Theorem 13.2) | 222 products of random lattices with equal Max-J closure | `fibre_product_check.py` (pairs) and `fibre_product_check2.py` (amalgamated closure systems) agree |
 | independent brute force | all lattices with \|L\| ≤ 9 | identical counts and MK3 statistics (`crosscheck_bruteforce_n_le_9.txt`) |
 

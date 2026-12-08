@@ -118,6 +118,7 @@ static void printLat(FILE *f, const Lat &L, const char *tag) {
 // ---- tropical scan (notes 13.4) ----
 static long long tested[MAXN+1];
 static long long nonatom[MAXN+1], evfail[MAXN+1], tfail[MAXN+1][9], emptyNotTop[MAXN+1], unifTrop[MAXN+1];
+static long long v1f[MAXN+1], v2f[MAXN+1], v3f[MAXN+1], v3af[MAXN+1], v3mf[MAXN+1];
 static long long tropTie[MAXN+1], h1p[MAXN+1], h1pp[MAXN+1], entSingle[MAXN+1]; static int maxJ0ent[MAXN+1];
 static double bestMinFrac[MAXN+1], bestRatio[MAXN+1];
 static int dumped = 0;
@@ -164,6 +165,22 @@ static void evaluate(const Lat &L) {
     unsigned hit = 0; for (auto &f : fib) if (f.second == Nmax) hit |= f.first;
     if (cov & hit) { h1p[n]++; if (failf && h1p[n] <= 5) printLat(failf, L, "H1PRIME_FAIL"); }
     if ((cov & ~hit) == 0) { h1pp[n]++; if (failf && h1pp[n] <= 5) printLat(failf, L, "H1PP_FAIL"); }
+  }
+  // induction variants: T_u = {i : u <= m_i} for u in J0
+  { unsigned hit = 0; for (auto &f : fib) if (f.second == Nmax) hit |= f.first;
+    bool v1 = true, v2 = true, v3 = false, v3a = false, v3m = false;
+    for (mask t = Jm; t; t &= t - 1) { int u = __builtin_ctz(t); bool isM = false; for (int i = 0; i < k; i++) if (MJ[i] == u) isM = true; if (isM) continue;
+      unsigned Tu = 0; for (int i = 0; i < k; i++) if (L.down[MJ[i]] >> u & 1) Tu |= 1u << i;
+      bool atom = pc(L.down[u]) == 2;
+      if ((Tu & ~hit) == 0) { v1 = false; if (atom) v2 = false; }
+      if ((Tu & hit) == 0) { v3 = true; if (atom) v3a = true;
+        bool maxJ0 = true; for (mask t2 = Jm; t2; t2 &= t2 - 1) { int w = __builtin_ctz(t2); if (w == u) continue; bool wM = false; for (int i = 0; i < k; i++) if (MJ[i] == w) wM = true; if (!wM && (L.up[u] >> w & 1)) maxJ0 = false; }
+        if (maxJ0) v3m = true; } }
+    if (!v3a) { v3af[n]++; if (failf && v3af[n] <= 3) printLat(failf, L, "V3A_FAIL"); }
+    if (!v3m) { v3mf[n]++; if (failf && v3mf[n] <= 3) printLat(failf, L, "V3M_FAIL"); }
+    if (!v1) { v1f[n]++; if (failf && v1f[n] <= 3) printLat(failf, L, "V1_FAIL"); }
+    if (!v2) { v2f[n]++; if (failf && v2f[n] <= 3) printLat(failf, L, "V2_FAIL"); }
+    if (!v3) { v3f[n]++; if (failf && v3f[n] <= 3) printLat(failf, L, "V3_FAIL"); }
   }
   if (allpos) { evfail[n]++; if (failf) printLat(failf, L, "EVENTUAL_FAIL"); }
   // direct: ex_i(N^t) > 0 for all i, t = 1..8
@@ -314,10 +331,10 @@ int main(int argc, char **argv) {
   Lat one;
   one.n = 1; one.up[0] = 1; one.down[0] = 1;
   dfs(one);
-  printf("# n lattices tested nonatomistic eventual_fail power_fail(t=1..8) | emptyNotTop maxRatio(Nmax/Nempty) | topFamilyNoStrictWitness bestMinFrac unifTropPositive | H1prime_fail H1pp_fail | emptyNotTop_with_single_point_top maxJ0_there\n");
+  printf("# n lattices tested nonatomistic eventual_fail power_fail(t=1..8) | emptyNotTop maxRatio(Nmax/Nempty) | topFamilyNoStrictWitness bestMinFrac unifTropPositive | H1prime_fail H1pp_fail | emptyNotTop_with_single_point_top maxJ0_there | V1 V2 V3 fail | V3atom V3maxJ0 fail\n");
   for (int n = 3; n <= NMAX; n++) { if (SPLIT && n < SPLIT) continue;
     long long pf = 0; for (int t = 1; t <= 8; t++) pf += tfail[n][t];
-    printf("%2d %10lld %10lld %10lld %lld %lld | %lld %.4f | %lld %.4f %lld | %lld %lld | %lld %d\n", n, cnt[n], tested[n], nonatom[n], evfail[n], pf, emptyNotTop[n], bestRatio[n], tropTie[n], bestMinFrac[n], unifTrop[n], h1p[n], h1pp[n], entSingle[n], maxJ0ent[n]); }
+    printf("%2d %10lld %10lld %10lld %lld %lld | %lld %.4f | %lld %.4f %lld | %lld %lld | %lld %d | %lld %lld %lld | %lld %lld\n", n, cnt[n], tested[n], nonatom[n], evfail[n], pf, emptyNotTop[n], bestRatio[n], tropTie[n], bestMinFrac[n], unifTrop[n], h1p[n], h1pp[n], entSingle[n], maxJ0ent[n], v1f[n], v2f[n], v3f[n], v3af[n], v3mf[n]); }
   if (failf) fclose(failf);
   return 0;
 }

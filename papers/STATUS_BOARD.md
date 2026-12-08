@@ -47,6 +47,9 @@ R(𝒞) of realisable fibre vectors.
 | Prop. 13.9 | under (★), positive top members are served by all of F_∅ ∖ {⊥}; a tropical counterexample needs more non-positive than positive top members | [proof] |
 | H1 / H1″ | in every non-atomistic lattice, some m_l (with J₀ below it) lies in no largest-fibre set | [conjecture]; 0 failures on all 16,873,364 lattices with n = 14, and on every smaller n |
 | H1′ | (every such l is missed) | **false** from n = 11 |
+| Lemma 13.10 | **deletion** of u ∈ J₀: same Max-J closure; fibres with u ≤ m_Z unchanged, others at most halved; N(∅) drops | [proof] |
+| Prop. 13.12 / Cor. 13.13 | induction step for V3m when a dominant u exists; V3m (hence H1″) proved when the sets T_v form a chain | [proof] |
+| V3m | some u maximal in J₀ has all of T_u = {l : u ≤ m_l} outside the top family (⇒ H1″) | [conjecture]; 0 failures for n ≤ 14 and in 712,350 structured lattices with 3 ≤ |J₀| ≤ 7; the "for all u" and "atom" variants are false |
 | (TF) | tropical Frankl; implied by Frankl and by H1 | [conjecture] |
 | AF-max | fails along the explicit family L₁₃^{×t}, t ≥ 6 | [proof] (n = 13 lattice, `results/tropical_n_le_14.txt`) |
 
@@ -55,7 +58,7 @@ t ≤ 8 among the n ≤ 14 lattices. Four 20-minute hill climbs beyond n = 14 fo
 evidence: they only reached |J₀| = 1.
 
 Open:
-- (Q1) prove H1;
+- (Q1) prove H1: reduced to V3m (§13.8); open case = a cycle of maximal elements of J₀ with no dominant one;
 - (Q2) does (TF) imply Frankl, i.e. can a counterexample always be amplified to a tropical one?
 - (Q3) the cone K(𝒞) of log-fibre vectors and its normal fan.
 
