@@ -13,7 +13,8 @@ sets conjecture. That conjecture remains open. The note contains:
   case of five needs one small exhaustive computation. The case of six needs
   a larger classification plus exact LP certificates;
 * a global theory of fibre vectors (§13): fibre products, the tensor-power trick, an amplification
-  theorem turning one bad lattice into infinitely many counterexamples, and the top-fibre conjecture H1;
+  theorem turning one bad lattice into infinitely many counterexamples, and the top-fibre conjecture H1
+  (refuted in §13.11 by a projective-plane lattice with n = 7,721; the tropical problem (TF) stays open);
 * exhaustive computer verification of MK3 (and of a stronger variant) for all
   small lattices (§4), with the programs in `computations/`;
 * conjectures suggested by the data (§5), and strengthenings that are false (§6).
@@ -2101,7 +2102,7 @@ uniform closures of §§10–12, and the punctured stars. This is because fibre 
 
 ### 13.5 Top-fibre avoidance  [proof in two classes + conjecture]
 
-**Conjecture H1 (top-fibre avoidance).** In every finite non-atomistic lattice, some maximal
+**Conjecture H1 (top-fibre avoidance) — FALSE, Theorem 13.21 (n = 7,721).** In every finite non-atomistic lattice, some maximal
 join-irreducible lies above no element of a largest fibre. Equivalently, ⋃A(L) ≠ [k]. In the stronger
 form H1″, such an m_l can be chosen with J₀ ∩ ↓m_l ≠ ∅.
 
@@ -2217,7 +2218,8 @@ counterexample.
   V3m whenever a dominant element exists at each stage (Corollary 13.13: the sets T_v form a chain).
   The open case is a cycle of maximal elements of J₀ with no dominant one. §13.9 proves that no cycle
   occurs while |J₀| ≤ 3 (Theorem 13.18). The tempting two-element reduction K2 holds for n ≤ 14 but is
-  false (§13.10), so the general cycle is open.
+  false (§13.10). Finally, H1 itself is false (Theorem 13.21, a projective-plane lattice with n = 7,721), so
+  Q1 is answered in the negative; the tropical question is (TF) itself.
 - (Q2) Does (TF) imply Frankl? Equivalently, can every counterexample be amplified to a tropical one?
   A positive answer would make Frankl a statement about maxima of fibre vectors.
 - (Q3) Describe K(𝒞), the cone of log-fibre vectors. Its normal fan decides which families can be top
@@ -2253,7 +2255,7 @@ Then
 where the s-th term is zero unless u_s ≰ m_Z. So N(Z) ≤ 2^{|J₀ ∖ ↓m_Z|}, and N(∅) ≥ 1 + |J₀|. Every
 fibre vector is reached from the all-ones vector by a chain of such steps.
 
-**Conjecture V3m.** In every non-atomistic lattice, some u that is maximal in J₀ has every l with
+**Conjecture V3m — FALSE, Theorem 13.21.** In every non-atomistic lattice, some u that is maximal in J₀ has every l with
 u ≤ m_l missed by the top family: T_u ∩ ⋃A(L) = ∅. V3m implies H1″, since T_u ≠ ∅.
 
 Variants tested on **all lattices with n ≤ 14** (`enum_tropical.cpp`):
@@ -2632,3 +2634,90 @@ a fibre.
 - Symmetrically N({h₁}) < N(∅), and N({h₁, h₂}) = 1 < N(∅). ∎
 
 - The general hub model is now the natural testing ground for H1, since it contains every gadget.
+
+### 13.11 H1, H1″ and V3m are false: projective-plane hub lattices  [proof + computation]
+
+**Theorem 13.21.** Let q be a prime power with q ≥ 5, and p = q² + q + 1. There is a finite lattice L_q
+with these properties:
+- it has p maximal join-irreducibles m_0, …, m_{p−1};
+- it has p non-maximal join-irreducibles, one atom below each m_g;
+- every maximal join-irreducible lies in a member of the top family.
+
+So H1, H1″ and V3m all fail. For q = 5 we have n = 7,721, N_max = N(∅) = 32, and the top family is
+{∅} ∪ {{g} : g ∈ ℤ₃₁}. For q = 7 we have n = 125,003, N_max = 128 > N(∅) = 58, and the top family is
+exactly the 57 singletons.
+
+*Construction.*
+- **The plane.** Let B ⊆ ℤ_p be a perfect (p, q+1, 1) difference set with 0 ∈ B. Singer's theorem gives
+  one for every prime power q; for q = 5, B = {0, 1, 3, 8, 12, 18} mod 31. The lines L_t = B + t
+  (t ∈ ℤ_p) form a projective plane of order q: every pair of points lies on exactly one line. Line L_t
+  contains t, and is called the line *absorbed* by t.
+- **Ground set.** Hubs g ∈ ℤ_p and atoms x_g (g ∈ ℤ_p).
+- **Closed sets.** A set X is closed when:
+  1. g ∈ X implies x_g ∈ X;
+  2. x_a, x_b ∈ X with a ≠ b implies t ∈ X, where t absorbs the line through a and b. Possibly t ∈ {a, b}.
+- L_q is the lattice of closed sets.
+
+*Proof.*
+1. **The join-irreducibles.**
+   - Every closed set is the join of the closures of its points. So the join-irreducibles are among the
+     point closures {x_a} and {g, x_g}.
+   - {x_a} is closed (no rule has one premise), and its only lower cover is ∅.
+   - The closed subsets of {g, x_g} are ∅ and {x_g}, so {g, x_g} has the unique lower cover {x_g}.
+   - Hence J = {x_a} ∪ {m_g}, with m_g = {g, x_g}. The m_g are pairwise incomparable and the x_a are not
+     maximal. So M = {m_g} and J₀ = {x_a}, an antichain of atoms with T_{x_g} = {g}.
+2. **Fibres.**
+   - Write a closed set as Z ∪ x_S, with Z the hubs and S ⊆ ℤ_p the atom indices. Rules 1 and 2 say
+     exactly Z ⊆ S and t(S) ⊆ Z, where t(S) is the set of absorbers of lines through two points of S.
+   - B(Z ∪ x_S) = Z. Hence N(Z) = #{S : Z ⊆ S, t(S) ⊆ Z}.
+3. **N(∅) = p + 1.** Every pair of points lies on a line, so t(S) = ∅ iff |S| ≤ 1.
+4. **N({0}) = 2^q.**
+   - Let S ∋ 0. For s ∈ S ∖ {0}, the line through 0 and s must be absorbed by 0. That line is B, so s ∈ B.
+   - Conversely, if 0 ∈ S ⊆ B, every pair of S lies on B and has absorber 0.
+   - So the S counted are exactly {0} ∪ R with R ⊆ B ∖ {0}.
+5. **Symmetry.** Translation a ↦ a + 1 maps lines to lines and absorbers to absorbers. So it is an
+   automorphism of L_q that permutes the m_g transitively and maps fibres to fibres, and the top family A
+   is translation-invariant.
+6. **Conclusion.**
+   - For q ≥ 5, 2^q ≥ q² + q + 2: equality at q = 5, and the left side at least doubles while the right
+     side grows by 2q + 2 ≤ q² + q + 2. So N({0}) ≥ N(∅).
+   - Hence A ≠ {∅}: if ∅ were the only top member, N(∅) > N({0}).
+   - A non-empty member of A and its translates cover ℤ_p, so ⋃A = [k]. ∎
+
+*Computation (three independent ways).*
+- `computations/singer_hub.cpp` enumerates the closed atom sets by next-closure and evaluates N(Z) by the
+  formula of step 2. It checks the difference set, the plane, and the translation invariance of A.
+- `computations/gadget_lattices.py singer q --check` builds the closure system on hubs and atoms as Horn
+  rules. It enumerates the lattice by next-closure, computes J and M from the closure operator, and then
+  recomputes everything from the bare family with `h1_search.analyse`.
+
+| q | p | n | N(∅) | N({0}) | N_max | top family | H1 / H1″ / V3m |
+|---|---|---|---|---|---|---|---|
+| 2 | 7 | 86 | 8 | 4 | 8 | {∅} | hold |
+| 3 | 13 | 431 | 14 | 8 | 14 | {∅} | hold |
+| 4 | 21 | 1,836 | 22 | 16 | 22 | {∅} | hold |
+| 5 | 31 | 7,721 | 32 | 32 | 32 | {∅} ∪ 31 singletons | **fail** |
+| 7 | 57 | 125,003 | 58 | 128 | 128 | the 57 singletons | **fail** |
+
+- All programs agree on every entry they computed. The Python check ran for q ≤ 5; for q = 7 only
+  `singer_hub.cpp` ran.
+- The earlier searches missed this for two reasons. `circulant_hub.cpp` allowed only third-party targets,
+  while here a pair on the line absorbed by one of its endpoints collapses onto that endpoint. And
+  `hub_search.py` used p ≤ 6 hubs, against p = 31 needed here.
+
+**What this does and does not refute.**
+- **Refuted:** H1, H1″ and V3m (Conjectures of §§13.5, 13.8). Hence Q1 is answered in the negative, and the
+  deletion induction of §13.8 cannot be completed in general. Prop. 13.8, Cor. 13.13, Thm 13.18 and
+  Cor. 13.19 remain theorems for their classes.
+- **Not refuted: (TF) and Frankl.**
+  - (TF) holds in L_q: each hub lies in 1 of the 32 top members (q = 5), or in 1 of 57 (q = 7).
+  - L_q itself satisfies Frankl comfortably: |↑m_g|/n = 667/7,721 ≈ 0.086 for q = 5 and
+    7,309/125,003 ≈ 0.058 for q = 7.
+  - H1 was only a sufficient condition for (TF). It said that some point lies in *no* top member. The true
+    tropical question is quantitative: is some point in at most half of the top members?
+- **Consequence for the programme.** The route "H1 ⇒ (TF)" is closed. The open tropical problem is (TF)
+  itself, with the unconditional bound 0.618 of Cor. 13.6 still standing. The hub model now serves (TF):
+  - a hub design whose top family has every hub in more than half of its members would be a Frankl
+    counterexample, by Theorem 13.7;
+  - the projective-plane lattices show that top families can be made to cover everything, but so far only
+    with small members.

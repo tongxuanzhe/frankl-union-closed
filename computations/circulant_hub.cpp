@@ -10,6 +10,8 @@
 // It hill-climbs on phi to maximise R = max_{0 in Z, |Z| <= ZMAX} N(Z) / N(empty).
 // Success criterion (predefined): R >= 1 (then H1 fails; the design is printed for an independent recheck
 // with gadget_lattices.py --design). Stop: time budget.
+// Limitation: targets are restricted to third parties (phi(d) not 0, d). This excludes the projective-plane designs of
+// notes 13.11, where a pair may collapse onto one of its own endpoints; those designs do refute H1 (singer_hub.cpp).
 // Usage: ./circulant_hub p ZMAX seconds seed
 #include <cstdio>
 #include <cstdlib>

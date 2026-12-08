@@ -18,6 +18,8 @@ Gadgets:
   tied      : k2 with r = 3 minus the rule c_1 c_2 -> z0, so N({z0}) = N(empty).
   tied2     : direct product of two copies of tied (closure system on the disjoint union).
   design F  : a hub-model design (p, q, below, tgt) written by hub_search.py, read from file F.
+  singer q  : projective plane of order q on Z_p (p = q^2+q+1) with private atoms; the pair of atoms a, b
+              collapses onto the absorber t of the line B + t through a and b (notes 13.11).
   paley     : hubs z (above a, b) and w (above c, d); nine atoms e_(i,j) on a 3x3 grid with private hubs;
               grid pairs in a common row or column collapse onto w, all other grid pairs onto z; a e, b e -> z;
               c e, d e -> w; a c -> every private hub.  The row/column graph is self-complementary.
@@ -149,11 +151,29 @@ def from_hub_model(p, q, below, tgt):
     return g, bl, rules
 
 
+def gadget_singer(q):
+    """Projective plane of order q as a cyclic hub design (notes 13.11): hubs 0..p-1, atoms p..2p-1."""
+    DS = {2: [0, 1, 3], 3: [0, 1, 3, 9], 4: [0, 1, 4, 14, 16], 5: [0, 1, 3, 8, 12, 18]}
+    p = q * q + q + 1; B = DS[q]; g = 2 * p
+    below = [0] * g
+    for h in range(p): below[h] = 1 << (p + h)
+    rules = []
+    for t in range(p):
+        line = sorted((b + t) % p for b in B)
+        for i in range(len(line)):
+            for j in range(i + 1, len(line)):
+                rules.append(((1 << (p + line[i])) | (1 << (p + line[j])), t))
+    pairs = {r[0] for r in rules}
+    assert len(pairs) == len(rules) == p * (p - 1) // 2, "not a projective plane"
+    return g, below, rules
+
+
 def build(name, param):
     if name == 'k2': return gadget_k2(param or 3)
     if name == 'tied': return gadget_k2(3, drop={(0, 1)})
     if name == 'tied2': return product(gadget_k2(3, drop={(0, 1)}), gadget_k2(3, drop={(0, 1)}))
     if name == 'paley': return gadget_paley()
+    if name == 'singer': return gadget_singer(param)
     if name == 'design':   # hub-model design from hub_search.py, as a Python literal (p, q, below, tgt)
         import ast; p, q, below, tgt = ast.literal_eval(open(param).read()); return from_hub_model(p, q, below, tgt)
     raise SystemExit("unknown gadget")

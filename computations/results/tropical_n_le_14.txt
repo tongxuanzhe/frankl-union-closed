@@ -80,3 +80,12 @@
 #   best covers 2/4, 3/5, 4/6, 3/6.
 # circulant_hub.cpp p 3 300 seed (translation-invariant, private atoms), p = 13, 15, 17: best R = max N(Z)/N(empty) over
 #   0 in Z, |Z| <= 3 is 1/2, attained only by the design with no firing. H1 fails iff R >= 1. None found.
+#
+# H1 / H1'' / V3m counterexample (notes Theorem 13.21): cyclic projective plane of order q as a hub lattice.
+#   singer_hub.cpp q (C++, private-model fibre formula) and gadget_lattices.py singer q --check (Python next-closure on
+#   the Horn closure system + h1_search.analyse on the bare family) agree for q = 2, 3, 4, 5:
+#   q=2: n=86     N(empty)=8   N({0})=4    Nmax=8    top {0}                  H1 holds
+#   q=3: n=431    N(empty)=14  N({0})=8    Nmax=14   top {0}                  H1 holds
+#   q=4: n=1836   N(empty)=22  N({0})=16   Nmax=22   top {0}                  H1 holds
+#   q=5: n=7721   N(empty)=32  N({0})=32   Nmax=32   top {0} + 31 singletons  H1, H1'', V3m FAIL; (TF) holds; |up m_g|/n = 667/7721
+#   q=7: n=125003 N(empty)=58  N({0})=128  Nmax=128  top = 57 singletons      H1, H1'', V3m FAIL; (TF) holds; |up m_g|/n = 7309/125003  (C++ only)

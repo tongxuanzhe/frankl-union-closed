@@ -45,11 +45,11 @@ R(𝒞) of realisable fibre vectors.
 | **Thm 13.7** | **amplification**: one lattice whose top family has every point in > half its members ⇒ infinitely many counterexamples of unbounded size | [proof] |
 | Prop. 13.8 | top-fibre avoidance H1″ for lattices with one non-maximal join-irreducible, and for distributive lattices | [proof] |
 | Prop. 13.9 | under (★), positive top members are served by all of F_∅ ∖ {⊥}; a tropical counterexample needs more non-positive than positive top members | [proof] |
-| H1 / H1″ | in every non-atomistic lattice, some m_l (with J₀ below it) lies in no largest-fibre set | [conjecture]; 0 failures on all 16,873,364 lattices with n = 14, and on every smaller n |
+| H1 / H1″ | in every non-atomistic lattice, some m_l (with J₀ below it) lies in no largest-fibre set | **false** (Theorem 13.21): projective-plane hub lattice, q = 5, n = 7,721, top family {∅} ∪ all 31 singletons; q = 7, n = 125,003. Holds for all n ≤ 14 |
 | H1′ | (every such l is missed) | **false** from n = 11 |
 | Lemma 13.10 | **deletion** of u ∈ J₀: same Max-J closure; fibres with u ≤ m_Z unchanged, others at most halved; N(∅) drops | [proof] |
 | Prop. 13.12 / Cor. 13.13 | induction step for V3m when a dominant u exists; V3m (hence H1″) proved when the sets T_v form a chain | [proof] |
-| V3m | some u maximal in J₀ has all of T_u = {l : u ≤ m_l} outside the top family (⇒ H1″) | [conjecture]; 0 failures for n ≤ 14 and in 712,350 structured lattices with 3 ≤ |J₀| ≤ 7; the "for all u" and "atom" variants are false |
+| V3m | some u maximal in J₀ has all of T_u = {l : u ≤ m_l} outside the top family (⇒ H1″) | **false** (Theorem 13.21); 0 failures for n ≤ 14 |
 | **Thm 13.15** | **core lemma**: a top member Z pulls back bijectively (x ↦ m_Y ∨ γ(x)) onto a top member Y = core(Z) ⊆ Z, and J₀ ∩ ↓m_Z ⊆ ↓m_Y | [proof]; rechecked on all 17.1 M top members with n ≤ 14 and in Python on 39,666 random lattices |
 | Cor. 13.16 | a top member with J₀ below m_Z needs a collapsing J₀-join inside its fibre; with no J₀-collapse, H1′ holds | [proof] |
 | Lemma 13.17 | two top members with a common pull-back base have the same D = J₀ ∩ ↓m_Z | [proof] |
@@ -57,7 +57,8 @@ R(𝒞) of realisable fibre vectors.
 | K2 / W2 / Int / Ustab / Single | uniqueness regularities of top families (at most one hit u; ∩-closed top families; one core-stable top with J₀ below) | **false** (notes §13.10): explicit gadget lattices with n = 37 (K2, W2, Single), n = 311 (Int, Ustab), n = 1681 (unboundedly many classes); all hold for n ≤ 14, an artefact of small \|J₀\| |
 | Lemma 13.20 | top members with the same family of J₀-parts form an ∩-closed class whose least member is their common core | [proof] |
 | S, pair bound, P1, Π, witness rules | quantitative strengthenings of V3m | **false** (S fails once at n = 14; the others at n ≤ 13) |
-| (TF) | tropical Frankl; implied by Frankl and by H1 | [conjecture] |
+| **Thm 13.21** | **H1, H1″, V3m are false**: cyclic projective plane of order q ≥ 5 as a hub lattice (pairs of atoms collapse onto the absorber of their line); translation symmetry + N({0}) = 2^q ≥ q²+q+2 = N(∅) | [proof + three independent computations] |
+| (TF) | tropical Frankl; implied by Frankl (no longer supported by H1, which is false) | [conjecture]; holds in all lattices with n ≤ 14 and in every gadget; unconditional bound 0.618 (Cor. 13.6) |
 | AF-max | fails along the explicit family L₁₃^{×t}, t ≥ 6 | [proof] (n = 13 lattice, `results/tropical_n_le_14.txt`) |
 
 Evidence: `results/tropical_n_le_14.txt`. No eventual (tropical) failure and no fibre-power failure for
@@ -65,9 +66,8 @@ t ≤ 8 among the n ≤ 14 lattices. Four 20-minute hill climbs beyond n = 14 fo
 evidence: they only reached |J₀| = 1.
 
 Open:
-- (Q1) prove H1: reduced to V3m (§13.8); the open case is a cycle of maximal elements of J₀ with no dominant
-  one. It is closed for |J₀| ≤ 3 (§13.9). The reduction to K2 is void, because K2 is false (§13.10); the
-  hub model of §13.10 is the targeted test of V3m / H1;
+- (Q1) prove H1: **answered negatively** (Theorem 13.21). The cycle of §13.8 cannot be closed in general;
+  Theorem 13.18 / Cor. 13.19 are the classes where V3m does hold;
 - (Q2) does (TF) imply Frankl, i.e. can a counterexample always be amplified to a tropical one?
 - (Q3) the cone K(𝒞) of log-fibre vectors and its normal fan.
 
