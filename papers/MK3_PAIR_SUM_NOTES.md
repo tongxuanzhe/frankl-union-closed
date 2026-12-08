@@ -12,6 +12,8 @@ sets conjecture. That conjecture remains open. The note contains:
   six maximal join-irreducibles (Cor. 2.10, 2.11, Theorems 2.12, 2.14). The
   case of five needs one small exhaustive computation. The case of six needs
   a larger classification plus exact LP certificates;
+* a global theory of fibre vectors (§13): fibre products, the tensor-power trick, an amplification
+  theorem turning one bad lattice into infinitely many counterexamples, and the top-fibre conjecture H1;
 * exhaustive computer verification of MK3 (and of a stronger variant) for all
   small lattices (§4), with the programs in `computations/`;
 * conjectures suggested by the data (§5), and strengthenings that are false (§6).
@@ -1912,3 +1914,310 @@ C^c are cross-intersecting, so n₂ ≤ f_{a,b}(n₁) (`star_q6.py`, exact table
 needed**: once each profile with ≤ 6 traces is solved exactly and h₇, h₈ are used for the tail, no 6-trace
 profile comes near the target (0 of 210 below it for p = 26, 36, 47 and every α tried). The gap was in
 the catch-all, not in the model.
+
+---
+
+## 13. Global theory: fibre calculus, fibre products and the tropical limit  [proof + computation + conjecture]
+
+§§9–12 work closure by closure and residual by residual. Each result there is, in the end, one
+**linear inequality in the fibre sizes** N(Z) = #{x ∈ L : B(x) = Z}, valid for every lattice with a given
+Max-J closure 𝒞. This section stops eliminating closures one at a time and studies the object those
+inequalities describe: the set
+
+  R(𝒞) = { N_L : L a finite lattice with Max-J closure 𝒞 }  ⊆  ℤ_{≥1}^𝒞
+
+of realisable fibre vectors. Its main new feature is that it is a **multiplicative semigroup**
+(Theorem 13.2). That has four consequences:
+1. every valid inequality comes with infinitely many power-sum versions and a max-plus ("tropical")
+   version, for free (Theorem 13.3);
+2. one small lattice with a bad *top family* would give infinitely many counterexamples, of unbounded size
+   (Theorem 13.7);
+3. it gives a finite, checkable test for when the closure-determined-weights paradigm of §12 must fail
+   (§13.7);
+4. it leads to a crisp global conjecture, top-fibre avoidance (H1), proved for distributive lattices and
+   for lattices with one non-maximal join-irreducible, and verified on all 19,199,439 lattices with
+   n ≤ 14 (§13.5, §13.6).
+
+Throughout, L is a finite lattice, J = J(L), M = {m₁, …, m_k} = Max(J), and J₀ = J ∖ M. As before,
+B(x) = {i : m_i ≤ x}, m_S = ⋁_{i∈S} m_i, cl(S) = B(m_S), σ_i(Z) = +1 if i ∈ Z and −1 otherwise, and
+ex_i(L) = 2|↑m_i| − n.
+
+### 13.1 Fibre calculus  [proof]
+
+**Proposition 13.1.**
+1. *(Adjunction.)* m_S ≤ x ⇔ S ⊆ B(x). Hence:
+   - B preserves meets, B(x ∧ y) = B(x) ∩ B(y), and B(⊤) = [k];
+   - S ↦ m_S turns closures of unions into joins, m_{cl(S∪T)} = m_S ∨ m_T;
+   - the image of B is exactly the family 𝒞 of closed sets.
+2. Singletons are closed, and B(j) = ∅ for every j ∈ J₀.
+3. Each fibre F_Z = B⁻¹(Z) is closed under meets, convex, and an initial segment of ↑m_Z, with least
+   element m_Z. So N(Z) ≥ 1, and N([k]) = 1.
+4. Every x satisfies x = m_{B(x)} ∨ γ(x), where γ(x) = ⋁(J₀ ∩ ↓x). Moreover
+   L is atomistic (J = M) ⇔ N ≡ 1 ⇔ N(∅) = 1.
+5. |↑m_i| = Σ_{Z∋i} N(Z), n = Σ_Z N(Z), and ex_i(L) = Σ_Z N(Z) σ_i(Z).
+
+*Proof.*
+1. m_S ≤ x iff m_i ≤ x for every i ∈ S. The rest is formal for a Galois connection.
+2. If m_l ≤ m_i, then l = i, since both are maximal in J. If j ∈ J₀, then j < m_i for some i. So
+   m_l ≤ j would give m_l < m_i, which is impossible.
+3. B(x ∧ y) = Z ∩ Z for x, y ∈ F_Z. If m_Z ≤ y ≤ x ∈ F_Z, then Z ⊆ B(y) ⊆ B(x) = Z. An element above all
+   the m_i is above ⋁M = ⊤.
+4. The join-irreducibles below x are the m_i with i ∈ B(x), together with J₀ ∩ ↓x. If J₀ ≠ ∅, then ⊥ and
+   any j ∈ J₀ are two elements of F_∅.
+5. Clear. ∎
+
+So a lattice "is" its closure 𝒞 together with the fibre vector N_L. Frankl for L says that some
+coordinate of ex(N) = (Σ_Z N(Z) σ_i(Z))_i is ≤ 0.
+
+### 13.2 Fibre products  [proof; machine-checked by two programs]
+
+**Theorem 13.2 (fibre product).** Let L₁ and L₂ be finite lattices with the same Max-J closure (𝒞, cl)
+on [k], after labelling. Put
+
+  L = L₁ ×_𝒞 L₂ = { (x, y) ∈ L₁ × L₂ : B₁(x) = B₂(y) },
+
+ordered componentwise. Then L is a lattice, and:
+1. its maximal join-irreducibles are exactly m_i = (m¹_i, m²_i), with B_L(x, y) = B₁(x) = B₂(y). Its
+   Max-J closure is (𝒞, cl), and J(L) = M ⊔ (J₀(L₁) × {⊥}) ⊔ ({⊥} × J₀(L₂));
+2. N_L(Z) = N₁(Z)·N₂(Z) for every Z ∈ 𝒞. So R(𝒞) is closed under coordinatewise multiplication, and it
+   contains the all-ones vector (the skeleton);
+3. for b = (x, y) in the fibre over ∅, the residual closure of Lemma 10.1 is φ_b = φ_x ∨ φ_y, i.e.
+   G_b = G_x ∩ G_y.
+
+*Proof.*
+- **Lattice.** (⊤, ⊤) ∈ L. Componentwise meets stay in L, because B₁(x ∧ x′) = B₁(x) ∩ B₁(x′) =
+  B₂(y) ∩ B₂(y′) = B₂(y ∧ y′). A finite meet-semilattice with a top element is a lattice.
+- **The elements m_i.** (x, y) ≥ (m¹_i, m²_i) ⇔ i ∈ B₁(x). For S ⊆ [k], the pair (m¹_S, m²_S) lies in L,
+  since both coordinates have B = cl(S). It is the least upper bound in L of {m_i : i ∈ S}. So m_S has
+  B = cl(S).
+- **Generators.** Every (x, y) ∈ L is the join in L of
+  E(x, y) = {m_i : i ∈ B₁(x)} ∪ {(j, ⊥) : j ∈ J₀(L₁), j ≤ x} ∪ {(⊥, j′) : j′ ∈ J₀(L₂), j′ ≤ y}.
+  - These elements are in L, by Prop. 13.1(2), and they lie below (x, y).
+  - Any upper bound (u, v) in L has u above every join-irreducible below x, so u ≥ x; likewise v ≥ y.
+  - Hence every join-irreducible of L lies in M_L ∪ (J₀(L₁) × {⊥}) ∪ ({⊥} × J₀(L₂)). Each (j, ⊥) is
+    join-irreducible: the elements below it are the (u, ⊥) with u ≤ j, and j has one lower cover. Each
+    (j, ⊥) lies strictly below some m_i (take j < m¹_i).
+- **Each m_i is join-irreducible.**
+  - Let (u, v) < m_i. Then B₁(u) ⊆ {i}. If B₁(u) = {i}, then u = m¹_i and v = m²_i, which is not strict.
+    So u ≤ c₁, the unique lower cover of m¹_i, and v ≤ c₂ likewise.
+  - B₁(c₁) = ∅ = B₂(c₂), so (c₁, c₂) ∈ L, and it is the unique lower cover of m_i.
+  - No join-irreducible lies strictly above m_i, since (j, ⊥) has B = ∅.
+  - So M_L = {m_i}. That proves (1), and (2) follows from F_Z(L) = F_Z(L₁) × F_Z(L₂).
+- **Residual closures (3).** Let W = B_L(m_S ∨ b), and let W₀ be the least set containing S that is
+  fixed by both φ_x and φ_y.
+  - The pair (m¹_{W₀} ∨ x, m²_{W₀} ∨ y) has both B-values W₀, so it lies in L. It bounds m_S and b, so
+    W ⊆ W₀.
+  - Conversely m_S ∨ b = (u, v) with u ≥ m¹_W ∨ x. So φ_x(W) ⊆ W, and likewise φ_y(W) ⊆ W. Hence
+    W ⊇ W₀. ∎
+
+*Machine check.* Two programs with no shared code:
+- `computations/fibre_product_check.py` builds L₁ ×_𝒞 L₂ as a poset of pairs. It checks by brute force:
+  - meets and joins exist;
+  - the maximal join-irreducibles, the Max-J closure and the fibres;
+  - G_b = G_x ∩ G_y for every b.
+- `computations/fibre_product_check2.py` rebuilds the same object as an amalgamated closure system on
+  M ⊔ J₀(L₁) ⊔ J₀(L₂). It computes join-irreducibles set-theoretically and compares n and the fibres.
+- Run on 222 fibre products, built from 1,500 random lattices over 59 closures: fibre squares, and pairs
+  of different lattices with the same closure, k ≤ 5, n up to 47. All agree.
+- Mutation test: when the labelling of L₂ is cyclically shifted, program 2 detects the change in 199 of
+  215 cases. The rest are automorphisms of the closure.
+
+### 13.3 The tensor-power trick  [proof]
+
+For N ∈ R(𝒞), the t-fold fibre power L^{×t} realises N^t (coordinatewise). Let
+K(𝒞) = { Σ_j a_j log N_j : N_j ∈ R(𝒞), a_j ∈ ℚ_{≥0} }. For u ∈ K(𝒞) with u ≠ 0, let
+A(u) = argmax_Z u(Z) be its **top family**. For a single non-atomistic L, its top family is
+A(L) = argmax N_L. It never contains [k], because N([k]) = 1 < max N.
+
+**Theorem 13.3.** Suppose Σ_Z c(Z) N(Z) ≤ d holds for all N ∈ R(𝒞), with real c(Z) and d. Then:
+- (a) *(products)* Σ_Z c(Z) N₁(Z)⋯N_r(Z) ≤ d for all N_j ∈ R(𝒞). In particular the power sums satisfy
+  Σ_Z c(Z) N(Z)^t ≤ d for every t ≥ 1.
+- (b) *(tropical limit)* Σ_{Z∈A(u)} c(Z) ≤ 0 for every u ∈ K(𝒞) with u ≠ 0. In particular this holds for
+  the top family of every non-atomistic lattice over 𝒞.
+
+*Proof.*
+- (a) Apply the hypothesis to the fibre product of the L_j.
+- (b) Write u = (1/q) Σ p_j log N_j with integers p_j ≥ 0 and q ≥ 1, and put P = Π N_j^{p_j} ∈ R(𝒞).
+  Then u ≥ 0, u([k]) = 0 and u ≠ 0, so u* = max u > 0.
+- By (a), Σ_Z c(Z) e^{tq·u(Z)} ≤ d for all t. Divide by e^{tq·u*}: Σ_{A(u)} c(Z) + o(1) ≤ d·e^{−tq·u*} → 0. ∎
+
+**Corollary 13.4 (max-injection).** In every lattice, for C, Z′ = cl(C^c) and Y as in Lemma 2.13:
+
+  max { N(C′) : C′ ⊇ C, C′ ∩ Z′ ⊆ Y }  ≤  max { N(C″) : C″ ⊆ Y }.
+
+For every top family A, the count is also controlled:
+#{C′ ∈ A : C′ ⊇ C, C′ ∩ Z′ ⊆ Y} ≤ #{C″ ∈ A : C″ ⊆ Y}. In particular N(C) ≤ max_{D ⊆ C∩cl(C^c)} N(D).
+
+*Proof.* Lemma 2.13 for L^{×t} gives Σ_U N^t ≤ Σ_D N^t ≤ |D|·max_D N^t. Take t-th roots and let
+t → ∞. The count is Theorem 13.3(b) with c = 1_U − 1_D. ∎
+
+The sum form of Lemma 2.13 only bounds N(C) by a *sum* of fibres. The max form says that no fibre can
+beat every fibre it injects into, which is a genuinely new constraint.
+
+**Corollary 13.5 (tropical shadows of the results of §§10–12).**
+- If Σ_i ex_i(L) ≤ W₀ for every L over 𝒞 (the conclusion of Theorems 10.3, 12.13, 12.18, 12.19), then:
+  - Σ_Z N(Z)^t w(Z) ≤ W₀ for every t ≥ 1;
+  - Σ_{Z∈A} w(Z) ≤ 0 for every top family A, i.e. the largest fibres have average size ≤ k/2.
+- If λ certifies Conjecture 12.5 for 𝒞, then Σ_{Z∈A} (2λ(Z) − 1) ≤ 0 for every top family A, where
+  λ(Z) = Σ_{i∈Z} λ_i.
+
+**Corollary 13.6 (unconditional tropical Frankl at the golden ratio).**
+- Let c₀ = (3 − √5)/2. The union-closed theorem of Gilmer, as sharpened by Alweiss–Huang–Sellke,
+  Chase–Lovett and Sawin, gives, in lattice form, some u ∈ J with |↑u| ≤ (1 − c₀)n. Such a u may be
+  taken in M, because u ≤ m implies ↑m ⊆ ↑u.
+- Hence every top family A(u), u ∈ K(𝒞), has a point lying in at most (√5 − 1)/2 ≈ 0.618 of its
+  members.
+- *Proof.* Pick the point i_t for P^t. Some i occurs for infinitely many t; divide by e^{tq·u*}.
+- A(u) is neither union- nor intersection-closed in general, so this is not a special case of the theorem
+  it comes from.
+
+### 13.4 Amplification: finite certificates for infinite families of counterexamples  [proof]
+
+**Theorem 13.7.** Let P = Π_j N_j^{p_j} with N_j ∈ R(𝒞) and integers p_j ≥ 0. Let v₁ > v₂ > ⋯ be the
+distinct values of P, and put s_i(v) = Σ_{Z : P(Z) = v} σ_i(Z). Suppose that for every i the first
+non-zero s_i(v) is positive. Then for every large t the lattice Π_j L_j^{×p_j t} is a counterexample to
+Frankl. It has |J| = k + t·Σ_j p_j|J₀(L_j)| join-irreducibles, so the counterexamples are of unbounded
+size.
+
+In particular: **if one non-atomistic lattice has a top family in which every point lies in more than
+half of the members, Frankl's conjecture is false.**
+
+*Proof.* ex_i(Π L_j^{×p_j t}) = Σ_v s_i(v)·v^t by Theorem 13.2 and Prop. 13.1(5). For large t its sign
+is the sign of the first non-zero s_i(v). ∎
+
+**(TF), the tropical form of Frankl.** For every P as above, some i has its first non-zero s_i(v)
+negative, or all s_i(v) zero. By Theorem 13.7, Frankl implies (TF). (TF) does not obviously imply Frankl:
+it sees only the leading level of each fibre power, while a counterexample at t = 1 may be carried by
+the lower fibres. So the counterexample question splits:
+- **Tropical counterexamples** violate (TF). A *finite* lattice certifies them, and Theorem 13.7 turns
+  it into an infinite family. Exhaustive verification cannot exclude these, because the family has
+  unbounded |J|. They are a new, finite target for searches (§13.6).
+- **Sub-tropical counterexamples** satisfy (TF). Each is "unstable under fibre powers": it is no longer
+  a counterexample once its leading fibres dominate. Under Conjecture H1 below, every counterexample is
+  of this kind.
+
+(TF) holds automatically over every closure on which Frankl is proved: k ≤ 6 (Theorem 2.14), the
+uniform closures of §§10–12, and the punctured stars. This is because fibre powers have the same closure.
+
+### 13.5 Top-fibre avoidance  [proof in two classes + conjecture]
+
+**Conjecture H1 (top-fibre avoidance).** In every finite non-atomistic lattice, some maximal
+join-irreducible lies above no element of a largest fibre. Equivalently, ⋃A(L) ≠ [k]. In the stronger
+form H1″, such an m_l can be chosen with J₀ ∩ ↓m_l ≠ ∅.
+
+H1, applied to the lattices Π L_j^{×p_j} (which are lattices), gives (TF) with the strongest possible
+constant: some point lies in **no** top member, against the 0.618 of Corollary 13.6. H1 is a
+statement about maxima only. It does not imply Frankl, but it rules out tropical counterexamples
+completely.
+
+**Proposition 13.8 (H1″ holds in two classes).**
+1. *One non-maximal join-irreducible.* If J₀ = {j}, then:
+   - N(Z) = 1 + [Z ∈ G_j and j ≰ m_Z], with G_j the residual closed family of Lemma 10.1;
+   - the top family is A = G_j ∖ U_j, where U_j = {Z : j ≤ m_Z} is an up-set;
+   - A is ∩-closed and contains ∅, and no member contains any l with j ≤ m_l.
+2. *Distributive lattices.* If L = O(Q) is distributive and non-atomistic, then:
+   - N(Z) ≤ N(∅) for every Z;
+   - N(Z) < N(∅) whenever Z contains some l with J₀ ∩ ↓m_l ≠ ∅.
+
+*Proof.*
+1. By Prop. 13.1(4), x = m_{B(x)} ∨ γ(x) with γ(x) ∈ {⊥, j}. So F_Z ⊆ {m_Z, m_Z ∨ j}. The element
+   m_Z ∨ j lies in F_Z iff φ_j(Z) = Z, and it differs from m_Z iff j ≰ m_Z.
+   - A is ∩-closed: if Z₁, Z₂ ∈ A and Z₁ ∩ Z₂ ∈ U_j, then Z₁ ∈ U_j, since U_j is an up-set.
+   - If l ∈ Z and j ≤ m_l, then j ≤ m_Z.
+2. Elements of L are down-sets D of Q, and M is the set of maximal elements of Q. The map D ↦ D ∖ Z
+   sends F_Z injectively into F_∅. If l ∈ Z and j < m_l with j ∈ J₀, then every image contains j, so
+   ∅ is missed. ∎
+
+**Proposition 13.9 (top families under (★)).** Suppose the Max-J closure satisfies (★) of §10.1, and the
+top family A of a non-atomistic L contains a positive C (w(C) > 0). Then:
+- ∅ ∈ A, and every element of F_∅ ∖ {⊥} is a residual serving every positive member of A;
+- in particular, every l with J₀ ∩ ↓m_l ≠ ∅ lies in no positive member of A;
+- if every point lies in more than half of the members of A (a (TF) violation), then A has more than
+  1 + |A₊| non-empty non-positive members, where A₊ is its positive part.
+
+*Proof.*
+- Under (★), a ↦ ρ(a) maps F_C ∖ {m_C} injectively into F_∅ ∖ {⊥}, onto the residuals serving C (§10.1).
+  So N(C) − 1 ≤ #{residuals serving C} ≤ N(∅) − 1 ≤ N_max − 1 = N(C) − 1, and equality holds throughout.
+- If j ∈ J₀ serves C, then j ≰ m_C. If moreover j ≤ m_l, then l ∉ C.
+- Take such an l; it exists because J₀ ≠ ∅. It lies in no member of {∅} ∪ A₊, so in at most
+  |A| − 1 − |A₊| members. In a violation this exceeds |A|/2, so |A| − 1 − |A₊| > 1 + |A₊|. ∎
+
+So, on the uniform closures and on every closure with (★), a tropical counterexample needs top families
+dominated by non-positive (small) closed sets. That is the opposite of the collapse picture that drives the
+residual LP.
+
+In case (1), (TF) for these lattices is exactly Frankl for the ∩-closed families G_j ∖ U_j. These
+are ordinary instances of the conjecture, so the tropical problem is not trivial. H1 says more than (TF)
+there: the points below j are missed entirely.
+
+### 13.6 Computation  [computation; evidence only]
+
+**Every lattice with n ≤ 14.** `computations/enum_tropical.cpp` uses the enumerator of
+`enum_lattices.cpp`; the counts match OEIS A006966. Results are in `results/tropical_n_le_14.txt`.
+
+| n | lattices | non-atomistic | eventual failure (TF) | fibre-power failure, t ≤ 8 | ∅ not top | max N_max/N(∅) | H1 / H1″ failures | Σ_A w > 0 |
+|---|---|---|---|---|---|---|---|---|
+| 3–12 | 307,768 | 261,882 | 0 | 0 | 37 | 4/3 | 0 / 0 | 0 |
+| 13 | 2,018,305 | 1,753,221 | 0 | 0 | 213 | 3/2 | 0 / 0 | 1 |
+| 14 | 16,873,364 | 14,845,468 | 0 | 0 | 1,562 | 3/2 | 0 / 0 | 6 |
+
+- **No tropical counterexample, and H1 holds throughout.** In every non-atomistic lattice with
+  n ≤ 14, some point lies in no top member. The best "minimum fraction" is 0, against the proven 0.618.
+- **The empty fibre is not always on top.** In 1,812 lattices N(∅) < N_max, with ratio up to 3/2. So no
+  inequality N(Z) ≤ N(∅) can hold in general. In 1,755 of these 1,812 lattices the top family is a
+  single singleton {i}; |J₀| ≤ 4 throughout.
+- **The stronger form H1′ is false.** H1′ would ask that every l with J₀ ∩ ↓m_l ≠ ∅ be missed. It fails
+  from n = 11 (18 lattices at n = 12; top family {∅, {l}}). The weaker form H1″ survives.
+- **AF-max fails along an explicit infinite family.**
+  - At n = 13, k = 5, take the lattice with closure {∅, the singletons, {0,1,2}, [5]}. Its fibres are
+    4 over {0,1,2}, 3 over ∅, and 1 elsewhere. Its top family {{0,1,2}} has Σ_A w = +1.
+  - So Σ_i ex_i(L^{×t}) = 4^t − 5·3^t − 10, which is positive from t = 6, where n = 4,831.
+  - AF-max therefore fails for every L^{×t} with t ≥ 6, while Frankl holds there: points 3 and 4 are
+    missed by the top family, and k = 5.
+  - This closure admits no uniform-weight certificate, as expected from the non-uniform weights of
+    Theorem 2.12.
+
+**Beyond n = 14.** `computations/tropical_climb.py` hill-climbs on closure systems of 8–10 points. It
+maximises min_i |↑m_i|/n of the fibre powers L^{×4} and L^{×8}. A value > 1/2 would be a
+counterexample.
+- Predefined success criterion: any value > 1/2, or an H1 failure.
+- Stop criterion: 20 minutes per run.
+- Outcome: four runs of 20 minutes (g = 8, 9, 9, 10; about 85,000 restarts) found **nothing**. The
+  best values were 0.4723 for t = 4 and 0.2505 for t = 8. All of these came from lattices with |J₀| = 1,
+  where Proposition 13.8(1) already settles H1″. So this is weak evidence: random closure systems
+  rarely produce large J₀. A search that builds J₀ deliberately, residual by residual, is the natural
+  next step.
+
+### 13.7 What this means for the programme  [analysis]
+
+1. **The residual LP is tensor-stable, and its limit is 0/1.** Every certificate of §§10–12 is a valid
+   linear inequality on R(𝒞), so Theorem 13.3 applies to it. Conversely, a closure-determined certificate
+   λ (Conjecture 12.5) can exist only if Σ_{Z∈A}(2λ(Z) − 1) ≤ 0 for every realisable top family A.
+   This is the **finite break-out test** asked for: a family of realisable top families with
+   min_λ max_A avg_A λ > 1/2 proves that no closure-determined weights exist for 𝒞. Then the residual
+   LP, however strengthened, cannot settle 𝒞, and only a proof that uses more than linear fibre
+   inequalities can.
+   - The certificate for "uniform weights are impossible" is a single lattice with Σ_A w > 0, as found
+     at n = 13.
+   - For the open uniform closures (U₉,₁₃, U₁₀,₁₄, U₁₀,₁₇) the analogous question is purely about top
+     families, i.e. 0/1 data. These closures satisfy (★), so Proposition 13.9 applies: all positive top
+     members are served by the whole of F_∅ ∖ {⊥}. That is far more rigid than the LP rays.
+2. **Ghost rays.** An LP ray whose fibre vector is 0/1 (supported on a family A in which every point lies
+   in more than half the members) is either realised as a top family, and then Frankl is false by
+   Theorem 13.7, or it must be killed by a valid inequality. That dichotomy is exactly "proof or
+   counterexample", now posed on finite 0/1 objects.
+3. **The real target.** Frankl = (TF) + "no sub-tropical counterexample". (TF) is supported by H1,
+   which holds for all 19 million lattices with n ≤ 14 and is proved for two classes. The remaining
+   difficulty is the sub-tropical part. There, Frankl failure would have to be carried by fibres below
+   the top level and disappear under fibre powers. This is where the closure-by-closure work of §§10–12
+   was in fact operating, without naming it.
+
+**Open questions.**
+- (Q1) Prove H1. A candidate route is an injection from a top fibre F_Z with Z ∋ l into a fibre missing
+  ⊥-level elements, generalising the distributive map D ↦ D ∖ Z. The map x ↦ ⋁(J ∩ ↓x ∖ {m_l})
+  injects F_Z into fibres of closed sets in [Z ∖ l, Z]. It is not yet a proof.
+- (Q2) Does (TF) imply Frankl? Equivalently, can every counterexample be amplified to a tropical one?
+  A positive answer would make Frankl a statement about maxima of fibre vectors.
+- (Q3) Describe K(𝒞), the cone of log-fibre vectors. Its normal fan decides which families can be top
+  families. Theorem 13.2(3) suggests computing it residual by residual, since products intersect the
+  closed families G_b.

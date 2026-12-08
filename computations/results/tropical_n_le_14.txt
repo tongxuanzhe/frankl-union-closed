@@ -1,0 +1,36 @@
+# Tropical scan (notes section 13.6). Program: computations/enum_tropical.cpp (enumerator of enum_lattices.cpp).
+# Build: g++ -O2 -std=c++17 -DWORDSIZE=32 -DMAXN=WORDSIZE enum_tropical.cpp -I/usr/include/x86_64-linux-gnu -lnautyW1 -o enum_tropical
+# Runs: ./enum_tropical 13 dump ; ./enum_tropical 14 dump 10 PART 4  (PART = 0..3, summed; total 16,873,364 = OEIS A006966)
+# For each lattice with k >= 2 maximal join-irreducibles and some fibre > 1 (non-atomistic):
+#   eventual_fail : L^{x t} fails Frankl for all large t (lexicographic level test, Theorem 13.7)
+#   power_fail    : ex_i(N^t) > 0 for all i, for some t in 1..8
+#   emptyNotTop   : N(emptyset) < max fibre;   ratio = max over lattices of Nmax / N(emptyset)
+#   minfrac       : max over lattices of min_i |A_i|/|A| on the top family A  (0 = H1 holds everywhere)
+#   unifTrop      : sum over the top family of w(Z) = 2|Z| - k is > 0  (uniform weights impossible for that closure)
+#   H1'  fail     : some l with J0 below m_l lies in a top member       (H1' is FALSE)
+#   H1'' fail     : every l with J0 below m_l lies in a top member      (H1'' survives)
+#   single        : emptyNotTop lattices whose top family is one singleton; maxJ0 = largest |J0| among emptyNotTop
+#  n    lattices   nonatomistic  eventual_fail power_fail | emptyNotTop ratio | minfrac unifTrop | H1'_fail H1''_fail | single maxJ0
+ 3          1            0          0  0 |    0  -    | 0  0 |    0 0 |    0 0
+ 4          2            0          0  0 |    0  -    | 0  0 |    0 0 |    0 0
+ 5          5            2          0  0 |    0 1.000 | 0  0 |    0 0 |    0 0
+ 6         15            8          0  0 |    0 1.000 | 0  0 |    0 0 |    0 0
+ 7         53           34          0  0 |    0 1.000 | 0  0 |    0 0 |    0 0
+ 8        222          160          0  0 |    0 1.000 | 0  0 |    0 0 |    0 0
+ 9       1078          834          0  0 |    0 1.000 | 0  0 |    0 0 |    0 0
+10       5994         4857          0  0 |    1 1.333 | 0  0 |    0 0 |    1 2
+11      37622        31447          0  0 |    4 1.333 | 0  0 |    3 0 |    4 2
+12     262776       224540          0  0 |   32 1.333 | 0  0 |   18 0 |   31 3
+13    2018305      1753221          0  0 |  213 1.500 | 0  1 |  167 0 |  207 3
+14   16873364     14845468          0  0 | 1562 1.500 | 0  6 | 1373 0 | 1512 4
+#
+# Example (n = 13, k = 5, unifTrop): closure {0, singletons, {0,1,2}, [5]}; fibres 4 over {0,1,2}, 3 over 0, 1 elsewhere.
+#   sum_i ex_i(L^{x t}) = 4^t - 5*3^t - 10 > 0 for t >= 6 (n = 4831): AF-max fails, Frankl holds (points 3, 4 miss the top family).
+#
+# Hill climb beyond enumeration: computations/tropical_climb.py g 1200 seed {pw4|pw8}, g = 8, 9, 9, 10 (seeds 21-24).
+#   Success criterion (predefined): min_i |up m_i|/n > 1/2 for L^{x4} or L^{x8}, or an H1 failure.  Stop: 20 min per run.
+#   Result: none.  Best pw4 = 0.4723, pw8 = 0.2505, all from lattices with |J0| = 1 (where H1'' is proved). Weak evidence.
+#
+# Fibre products (Theorem 13.2): fibre_product_check.py 7 1500 out.json -> 222 products (59 closures, k <= 5, n <= 47) all OK;
+#   fibre_product_check2.py out.json (independent: amalgamated closure systems) -> all agree.
+#   Mutation test (cyclic relabelling of L2): detected in 199/215 (the rest are closure automorphisms).

@@ -29,6 +29,39 @@ Non-uniform closures [evidence]:
 - Random dense closures: every residual-only closure is certified exactly (k=7: 5,789 + 738; k=8: 4,346 + 640).
 - Directed hill climbs on the LP margin (`counterexample_search/residual_lp_climb.py`; k=8: seeds 21, 22; k=9: seed 31; 90 minutes each): no closure with t > 0 found.
 
+## Global theory (notes §13) — the case-by-case campaign is closed
+
+Elimination of closures one at a time has been **stopped** by decision. The open uniform closures U₉,₁₃,
+U₁₀,₁₄ and U₁₀,₁₇ stay open and are not pursued case by case. Work now targets the structure of the set
+R(𝒞) of realisable fibre vectors.
+
+| label | statement | status |
+|---|---|---|
+| Prop. 13.1 | fibre calculus: B is a meet-homomorphism with left adjoint S ↦ m_S; fibres are meet-closed initial segments; L ≅ skeleton ⇔ N(∅) = 1 | [proof] |
+| **Thm 13.2** | **fibre products**: L₁ ×_𝒞 L₂ is a lattice with the same Max-J closure, fibres N₁N₂, residual closures G_x ∩ G_y | [proof + two programs, 222 products] |
+| Thm 13.3 | **tensor-power trick**: every valid fibre inequality holds for all products and powers, and tropically on top families (Σ_A c ≤ 0) | [proof] |
+| Cor. 13.4 | max-injection: N(C) ≤ max_{D ⊆ C∩cl(Cᶜ)} N(D) (max form of Lemma 2.13) | [proof] |
+| Cor. 13.6 | unconditional tropical Frankl at 0.618 (via the Gilmer–AHS–CL–Sawin theorem) | [proof] |
+| **Thm 13.7** | **amplification**: one lattice whose top family has every point in > half its members ⇒ infinitely many counterexamples of unbounded size | [proof] |
+| Prop. 13.8 | top-fibre avoidance H1″ for lattices with one non-maximal join-irreducible, and for distributive lattices | [proof] |
+| Prop. 13.9 | under (★), positive top members are served by all of F_∅ ∖ {⊥}; a tropical counterexample needs more non-positive than positive top members | [proof] |
+| H1 / H1″ | in every non-atomistic lattice, some m_l (with J₀ below it) lies in no largest-fibre set | [conjecture]; 0 failures on all 16,873,364 lattices with n = 14, and on every smaller n |
+| H1′ | (every such l is missed) | **false** from n = 11 |
+| (TF) | tropical Frankl; implied by Frankl and by H1 | [conjecture] |
+| AF-max | fails along the explicit family L₁₃^{×t}, t ≥ 6 | [proof] (n = 13 lattice, `results/tropical_n_le_14.txt`) |
+
+Evidence: `results/tropical_n_le_14.txt`. No eventual (tropical) failure and no fibre-power failure for
+t ≤ 8 among the n ≤ 14 lattices. Four 20-minute hill climbs beyond n = 14 found nothing, which is weak
+evidence: they only reached |J₀| = 1.
+
+Open:
+- (Q1) prove H1;
+- (Q2) does (TF) imply Frankl, i.e. can a counterexample always be amplified to a tropical one?
+- (Q3) the cone K(𝒞) of log-fibre vectors and its normal fan.
+
+Break-out test for the residual-LP paradigm (§13.7): no closure-determined λ exists for 𝒞 if some
+realisable top families have min_λ max_A avg_A λ > 1/2.
+
 ## Proved cuts and lemmas
 
 | label | statement | where |
