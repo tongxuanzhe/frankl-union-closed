@@ -2829,3 +2829,72 @@ criterion: a time budget of 15 minutes per run. Designs with an extreme hub are 
   None of the searched families meets all of these at once. That is consistent with (TF), but it is not evidence
   of much weight, because the sizes reachable by enumeration (≤ 20 atoms) are small. In Theorem 13.21, H1 needed
   p = 31.
+
+### 13.13 Targeted algebraic constructions: translation-invariant designs  [proof + computation]
+
+Following §13.12, this section tries to engineer a violation algebraically rather than by search. Setting:
+- a finite abelian group G of hubs, each hub above a private atom;
+- pair rules invariant under translation: the pair {a, a+d} fires a + Φ(d), with Φ(−d) = Φ(d) − d (or no rule);
+- the intended top family is the orbit of one set T with |T| > |G|/2.
+
+Translation is transitive on the hubs, so every hub lies in the fraction mean_{Z∈A}|Z| / |G| of the top members.
+A violation therefore only needs the top family to consist of sets larger than |G|/2. In this setting, write
+K_T(d) for the intersection of the translates of T that contain both 0 and d (all of G if there are none).
+
+**Lemma 13.24 (closure compatibility).** If T is closed, then Φ(d) ⊆ K_T(d) for every d. If moreover
+K_T(d) = {0, d} for every d, then every rule fires an endpoint of its own pair. Then every set of hubs is closed, and
+by Prop. 13.22 (TF) holds at every point, for every lattice with this closure.
+
+*Proof.* The translates of T are closed by invariance. A translate T + j containing 0 and d must contain the targets of
+the pair {0, d}. If every rule fires an endpoint, then t(Z) ⊆ Z for every hub set Z, so every point is extreme. ∎
+
+So a translation-invariant violation needs a T with *betweenness*: some translate-intersection K_T(d) must contain a
+third point. Pseudorandom sets have none.
+- *Computation* (`targeted_T.cpp`): K_T(d) = {0, d} for every d for the Paley sets Q ∪ {0} with p = 31 and 43, and for
+  random sets of density 0.55 in ℤ_31.
+- *Computation* (`paley_rules_scan.py`): the rule τ(a, b) = (a+b)/2 + c·|a−b| is the most symmetric one. It is
+  equivariant under multiplication by the squares, and every Q-equivariant single-target rule has this form. It makes
+  Q ∪ {0} or N ∪ {0} closed only for c = ±1/2, the Paley tournament, for every p ≡ 3 (mod 4) below 60. There no
+  outside point is free.
+
+**Lemma 13.25 (half-satisfaction).** Let T be closed, R the set of pairs that carry a rule (single targets), and
+e(y) = #{t ∈ T : {y, t} ∈ R}. Call y ∉ T *free* if every rule pair {y, t} with t ∈ T fires inside T. Then
+  Σ_{y free} e(y) ≤ ½ Σ_{y ∉ T} e(y).
+
+*Proof.*
+- Fix a rule pair {a, b} with target τ. Let λ be the number of translates T + j containing both a and b. Exactly
+  2(|T| − λ) translates contain exactly one of them (*separating* translates). Exactly |T| translates contain τ, and
+  these include the λ translates containing both, since they are closed.
+- So τ lies in at most |T| − λ separating translates: at most half of them.
+- Count triples (y, t, j) with {y, t} ∈ R, t ∈ T + j, y ∉ T + j. Each is a rule pair with one of its separating
+  translates, and at most half of them have the target inside T + j.
+- If y is free for T + j, all of its triples at j have that property. Translating by −j and summing over j gives the
+  claim, multiplied by |G|. ∎
+
+**Conflict for convex sets** (exact for one pair of rules; the global count is a heuristic, and the computations
+below are the evidence). Here T is an arc in ℤ_k, or a box in ℤ_m × ℤ_n (coordinatewise).
+- K_T(d) is the short arc (or box) spanned by 0 and d when d ≤ u = k − |T|, and {0, d} for longer d.
+- Take y ∉ T and a d with y ± d ∈ T. The pairs {y, y+d} and {y−d, y} share the offset Φ(d), and freeness of y needs
+  both targets in T.
+- For an arc, that needs Φ(d) ≥ ρ and Φ(d) ≤ d − ℓ. Here ℓ and ρ are the distances from y to T on either side, and
+  ℓ + ρ = u + 1. This is impossible for d ≤ u. For d > u only endpoint offsets exist, and one of the two targets is y.
+- Since |T| > k/2, every outside point has such d at essentially every length. So freeing one point deletes the rules
+  at those lengths: in effect all rules longer than u, plus the longest short ones.
+- Rule-free sets then include all sets of points pairwise more than u apart, so N(∅) is at least of order k². N(T) is
+  bounded by the few points near the boundary of T.
+- *Computation* (`targeted_T.cpp`). For each T, hill-climb on log₂N(T) − log₂N(∅) over closure-compatible rules,
+  skipping designs with an extreme point (Prop. 13.22). Arcs: ℤ_31 with |T| = 17; ℤ_41 with |T| = 23. Boxes in ℤ_6²,
+  ℤ_7², ℤ_8², ℤ_5 × ℤ_10, with |T|/k from 0.547 to 0.625, including the periodic box 8 × 5 in ℤ_8².
+  - In every case the optimum has **no free point** (N(T) = 1), and the deficit log₂N(∅) − log₂N(T) is 5.0 to 7.9.
+  - Maximising the number of free points alone, ignoring N(∅), gives 6 free points for the arc in ℤ_41 at
+    N(∅) = 2^{15.4}, against N(T) = 2^{4.3}. It gives none for the boxes.
+
+**Assessment.**
+- Within translation-invariant private-atom designs, the two requirements pull in opposite directions:
+  - closure of all translates of a set larger than half needs betweenness (Lemma 13.24);
+  - betweenness makes rules at the scale of T fire only endpoints, and that rules out free points (the conflict
+    above, quantified by Lemma 13.25).
+- Higher-arity Horn rules do not escape this. Long-range rules still have to fire endpoints of their premise, and pure
+  endpoint rules give the Boolean closure.
+- No violation candidate arose. Taken with §13.12, the evidence points toward (TF) holding at least for vertex-transitive
+  hub designs. Lemma 13.25 is a first exact "one half" statement of the kind such a proof would need.

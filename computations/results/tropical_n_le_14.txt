@@ -98,3 +98,10 @@ circ_tf 16 (<=2 targets, big): 1,774,661 designs; top family always {empty}; bes
 circ2_tf 7 2 / 9 2:     4,754,714 / 224,159 designs; top family always {empty}; violations 0
 tropical_hub 13 circ / 15 circ / 14 gen: 12,669,611 / 3,074,328 / 6,805,123 designs; best min-frequency 0.154 / 0.200 / 0.001 (Prop 13.23: <= 1/2)
 block_tf_check.py 120 1 + 60 2: formula = explicit blow-up in 542,848 cases; r = 40 conclusion holds on 271,424 random designs
+
+== Targeted translation-invariant constructions (notes 13.13) ==
+paley_rules_scan.py, p = 7..59 (p = 3 mod 4), all c: T = Q u 0 / N u 0 closed only for c = +-1/2 (Paley tournament); free points 0
+targeted_T (30 s each): Paley p = 31, 43 and random |T| = 17 in Z_31: K_T(d) = {0, d} for all d
+  arc Z_31 |T|=17: best deficit 5.00 bits, N(T) = 1;  arc Z_41 |T|=23: 5.39, N(T) = 1
+  box 5x4 in Z_6^2: 7.09; 6x5 in Z_7^2: 5.64; 6x6, 7x5, 8x5 in Z_8^2: 7.91; 4x7 in Z_5 x Z_10: 6.25; all with N(T) = 1
+  free-points objective: arc Z_41: 6 free points, N(T) = 2^4.32 vs N(empty) = 2^15.36; boxes: 0 free points
