@@ -99,6 +99,7 @@ def main():
                 v = al * h + be * g
                 if v5 is None or v < v5: v5 = v
             parts['q<=5'] = v5
+            print(f"   p={p} alpha={al}: " + ', '.join(f"{kk}={float(v):.4f}" for kk, v in parts.items() if v is not None) + f" (target {float(target):.4f})", flush=True)
             if min(x for x in parts.values() if x is not None) < target:
                 I = min(x for x in parts.values() if x is not None)
                 if best is None or I > best[0]: best = (I, al, parts, None)
