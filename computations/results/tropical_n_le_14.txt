@@ -116,3 +116,11 @@ ad_check.py 400 4: fibres by hub_search.fibres = blow-up formula (r = 1) on ever
 forcing_check.py 300 1: N(Z-R) >= 2^|E_R| #{S in W(Z): tgt(S) & R = 0}: 1,338,138 random designs, 120,298,644 pairs (Z, R), no failure
 circ_tf 17 600 11 2 big: 605,575 designs; best R 0.5556 with Nmax 18 = k+1 (inside the window q+1 <= Nmax <= 2^(q/4)); top family {empty}; no violation
 circ_tf 18 600 12 2 big: 284,547 designs; best R 0.6786 (Nmax 28); earlier best Nmax 19 (inside the window); top family {empty}; no violation
+
+== Smallest window of core C (notes 13.16) ==
+window_tf dump vs hub_search.fibres: 300 random designs (k <= 7, q <= 14), 0 disagreements
+window_tf 7 3 600 1 2 1: 70,152,449 designs, best log2 N(Z) - log2 Nmax over |Z| > k/2: -5.64, violations 0
+window_tf 7 4 600 2 2 2: 45,246,491 designs, best -6.73, violations 0
+window_tf 7 6 600 3 2 1: 21,922,747 designs, best -8.79, violations 0
+window_tf 9 3 600 4 2 2: 26,219,382 designs, best -6.00, violations 0
+(objective flat after the first seconds: weak evidence)

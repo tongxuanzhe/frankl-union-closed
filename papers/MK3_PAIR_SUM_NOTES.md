@@ -3101,3 +3101,54 @@ violation].
     rule weight (Lemma 13.25).
 - The most promising remaining route is (C′), via an exact form of the exchange inequality (E). It needs an upper
   bound on forced sets that uses the closure of the translates, because counting provably does not suffice.
+
+### 13.16 The crux of C, and the smallest place a violation could live  [proof + computation]
+
+**What the top level of C really asks.** By Lemma 13.27, two top members Z₁, Z₂ of any hub design satisfy
+N_max ≤ 2^{q − |B(Z₁ ∪ Z₂)|}. Since N_max ≥ q + 1 ≥ 2, the union Z₁ ∪ Z₂ is never all of [k]. So:
+- the complements 𝓘 = {Z^c : Z ∈ A} form an **intersecting family**;
+- quantitatively, any two members of 𝓘 share hubs carrying at least ν atoms that no member of the pair covers.
+
+The top level of (TF) says that some hub lies in at least half of the members of 𝓘. That is false for intersecting
+families in general: the lines of the Fano plane are intersecting and transitive, and each point lies in 3/7 of them.
+The Fano complements (4-sets, each point in 4/7 of them) satisfy every constraint proved so far that depends only on
+the family A:
+- k = 7;
+- the window, with r ≥ 6 private atoms per hub (ν ≤ r and N_max ≥ 7r + 1);
+- Cor. 13.28, since 4/7 ≤ 1 − √(ν/q) for ν ≤ q·9/49.
+
+So **a proof of C must use the fibre structure beyond Lemma 13.27.**
+
+The Fano shape is excluded by betweenness, in the following general form [proof].
+- Top members are closed. So if atoms x, y lie in B(Z) for some Z ∈ A, then tgt(x, y) ⊆ K_A(x, y), the intersection
+  of the top members whose B contains both x and y.
+- For the Fano complements with private atoms, K_A = {a, b} for atoms of hubs a, b. So every rule fires an endpoint,
+  and Prop. 13.22 applies.
+- With shared atoms, K_A is smaller still (often ∅), so rules must fire nothing.
+
+The mechanism that a proof of C has to capture is this conflict:
+- large top members, in a symmetric family, have small pairwise intersections of members;
+- that forces the rules to fire endpoints, and so creates extreme points.
+
+**The smallest window.** Thm 13.29 proves (TF) for transitive designs with q ≤ 16. So the smallest violations would
+have k = 7 hubs and q ≥ 17 atoms; no earlier search reached that regime. `computations/window_tf.cpp` handles it:
+- it computes N(Z) without enumerating 2^q atom sets, as [Z closed] × (number of independent sets of the conflict
+  graph on the free atoms of Z);
+- it covers Z_k-invariant designs with r atom orbits (private or shared atoms) and q = rk ≤ 64;
+- it runs the exact level-sum test of Lemma 13.26 and skips designs with an extreme hub.
+
+*Check.* The `dump` mode, compared with `hub_search.fibres` (a different program, full enumeration), agreed on
+300 random designs with k ≤ 7, q ≤ 14. 109 of them had a non-trivial fibre off ∅.
+
+*Runs* (10 minutes each; up to 2 targets per pair). Predefined success criterion: a positive first level sum.
+
+| k | r | q | designs | violations | best log₂N(Z) − log₂N_max over \|Z\| > k/2 |
+|---|---|---|---|---|---|
+| 7 | 3 | 21 | 70,152,449 | 0 | −5.64 |
+| 7 | 4 | 28 | 45,246,491 | 0 | −6.73 |
+| 7 | 6 | 42 | 21,922,747 | 0 | −8.79 |
+| 9 | 3 | 27 | 26,219,382 | 0 | −6.00 |
+
+The objective was flat: almost no random design has a closed set larger than k/2 with a sizeable fibre, and the best
+value never improved after the first seconds. So these runs are weak evidence. They show that big sets are far
+from the top in random dense designs. They do not show that no engineered design reaches it.
