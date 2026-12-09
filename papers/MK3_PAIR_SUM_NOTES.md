@@ -3298,6 +3298,10 @@ rarely have large closed sets.
 
 ### 13.18 The dense complete case: at most one free point  [proof + computation; the general statement stays open]
 
+> **Correction (§13.20).** The proposition (F1) below is **false**: Counterexample 13.45 has k = 359 (prime) and
+> three jointly free points. The lemmas and theorems of this section are implications and remain valid. The exact
+> data (k ≤ 33) are correct but too small to see the counterexamples.
+
 This section attacks the single proposition that §13.17 isolates at the dense end:
 
 > **(F1)** Let φ be a complete translation-invariant rule system on ℤ_k (k odd) and T a φ-closed set with
@@ -3470,7 +3474,9 @@ Kneser-type stability alone will close the gap. The data suggest two sharper sta
 is to show that freeability at two points of one e-line forces a third-party option that Lemma 13.38 forbids in
 class 2e or e. This is where the effort should go next.
 
-### 13.19 Counting free points by sumsets  [proof + computation; (F1) stays open]
+### 13.19 Counting free points by sumsets  [proof + computation; (F1) is refuted in §13.20]
+
+> The two-run lemma conjectured here is proved in §13.20 (Theorem 13.44).
 
 §13.18 bounds pairs of free points. This section bounds *all* free points of one rule system at once, using
 Cauchy–Davenport, Vosper and Kneser. It then isolates the next structural step, the two-run lemma, which is verified
@@ -3588,3 +3594,120 @@ of the form
 
 that is, a bound on the non-basin set in terms of T. The data say it should be sharp: no T with |T| > k/2
 (k ≤ 31) has two compatible free points.
+
+### 13.20 (F1) is false; the two-run lemma is a theorem; the corrected dense-end target  [proof + computation]
+
+**Theorem 13.44 (two-run lemma)** [proof, computer-assisted, all odd k]. Let W = ℤ_k ∖ T be the union of two runs
+of a unit step g, with |T| > k/2. Then T has no freeable point.
+
+The certificate is explicit. Scale to g = 1, and let y be at offset i in a run of length ℓ. Then one of the
+classes i + 1, ℓ − i, H is hard for y and has O(y, d) = ∅.
+
+*Proof.* Translate so that the first run starts at 0. The statement is then a sentence of Presburger arithmetic in
+k = 2h + 1, the two run lengths, the two gap lengths, y and the options c. Membership in T and W is a finite
+disjunction of linear constraints, because every quantity involved is less than 3k.
+
+`computations/smt/tworun_z3.py` asks for a counterexample:
+
+  parameters, y, c₁, c₂, c₃ with ∀x: for each candidate d_j, not hard, or L_{d_j}(T ∪ {y}) + c_j ⊆ T.
+
+Two independent solvers report `unsat`: z3 in 4.5 s, and cvc5 in 55 s on the SMT-LIB export.
+
+The encoding is faithful:
+- for each fixed k ≤ 81 it agrees with the brute-force program `tworun_check.cpp`;
+- dropping any one of the three certificate classes makes it satisfiable, and each model is a genuine
+  configuration where only the dropped class kills y, confirmed by brute force;
+- with the hardness hypothesis removed it is satisfiable.
+
+The same method proves the half-step statement: for two-run W and any y ∈ W, the class H has no third-party option
+in O(y, ·) at all (`halfstep_z3.py`, z3 and cvc5). This extends Lemma 13.43 to the overlapping case. ∎
+
+Consequently the conditional consequences listed in §13.19 hold. For prime k, two compatible free points need
+|R_φ| ≥ m + 3, and r ≥ 3 free points give r ≤ |R_φ| − m − 1 under the Hamidoune–Rødseth range conditions.
+
+**Counterexample 13.45 to (F1)** [proof by verified example]. Take k = 359 (prime) and
+
+  W = [0, 22) ∪ [177, 299) ∪ [311, 342),  T = ℤ₃₅₉ ∖ W,  |T| = 184 > 359/2.
+
+Define the complete translation-invariant rule system by φ(d) for d = 1, …, 179 (the pair {a, a+d} fires a + φ(d)):
+
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+  31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43
+  43, 43, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 40, 41, 42, 43, 43, 43, 43, 43, 43, 43, 43, 43
+  43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43
+  43, 43, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150
+  151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 0, 0, 0
+
+Then T is closed, and each of 0, 1, 2 is free for this one φ. So T has three free points.
+
+Verification:
+- `computations/phi_out.py` enumerates every pair of T ∪ {y} directly;
+- `computations/verify_pair.cpp` is an independent brute force over every class and every c: no class separates
+  0 and 1, or 0 and 2;
+- `computations/freeset.cpp` uses bitset option sets.
+
+The same holds at k = 363 = 3·11², with W = [0, 25) ∪ [184, 306) ∪ [315, 349), |T| = 182, and four jointly free
+points 2, 3, 4, 5.
+
+Hence the following are all **false**:
+- (F1), and its sharper forms (F1-prime) and (F1-coset) of §13.18. At k = 363 the freeable points 2 and 3 differ
+  by a unit;
+- the inequality (P) of §13.17 in the complete case: there k·N(T) ≤ 2(N(∅) − 1) means N(T) ≤ 2.
+
+The exhaustive range (k ≤ 33) was simply too small. Every proved statement of §§13.17–13.19 stands, since each is
+an implication.
+
+**How it was found.** For an adjacent pair y, y + 1 in a W with three runs, `cegar3.py` grows a family of linear
+candidate classes, adding a class from the pool whenever the exact interval checker `ivcheck.py` finds one that
+separates the model. The first model with no separating class at all was this k = 363 configuration.
+`scan3.cpp` then found prime instances in proportional neighbourhoods. The smallest k carrying a compatible pair is
+not known: it lies between 35 and 359.
+
+**Mechanism.** In the k = 359 example, T = A ∪ B ∪ C is one long run A = [22, 177) and two short runs
+B = [299, 311) and C = [342, 359).
+- Classes d up to about 20 take φ(d) = 0. For a free point y in the first gap W₁ = [0, 22), y + d stays in W₁.
+- Classes from about 20 to 43 take the endpoint d: y − d lies in W₃ = [311, 342).
+- Classes from 44 to about 122 take the third-party offset φ(d) ≈ 39–43. That offset carries B across W₃ into C,
+  and C across W₁ into A, so T stays closed. For y it lands in A.
+- The largest classes are again endpoint classes, absorbed by the long gap W₂ (length 122 ≈ k/3) through y ± d.
+
+The free points form an interval inside W₁. `scan3.cpp` scanned the proportional neighbourhood of this shape
+(each parameter within ±3 of k/363 times its value at k = 363):
+
+| k | valid configurations | with ≥ 2 jointly free points |
+|---|---|---|
+| 359 | 7,497 | 5,194 |
+| 367 | 11,074 | 6,521 |
+| 373 | 9,310 | 6,195 |
+
+The number of jointly free points goes up to 6 (about 100 configurations at each k).
+
+**What survives: N(T) stays small.** For both examples, the exact maximum of N(T) over every φ closing T is
+1 + |F|:
+- N(T) = 4 at k = 359, against N(∅) = 360;
+- N(T) = 5 at k = 363, against N(∅) = 364.
+
+(`maxN.cpp` searches all families of subsets of the freeable set with a common option per class.) No two free
+points can be absorbed *together*.
+
+In the 80 richest configurations of the scans (5 or 6 jointly free points), `scan3b.cpp` found **no jointly
+absorbable pair**: no X = {y, y'} with every pair inside T ∪ X firing into T.
+
+So the counting lemma of §13.17, N(T) < N(∅), is untouched, and so is the alternative sharp form (Q). In the
+complete case (Q) reads N(T) ≤ i(G[W]) = |W| + 1: here 4 ≤ 176 and 5 ≤ 182.
+
+**The corrected dense-end target.**
+
+> **(F2)** In a complete translation-invariant system, a closed T with |T| > k/2 has no jointly absorbable pair
+> of free points.
+
+(F2) implies N(T) = 1 + |F_φ| ≤ 1 + |W|. That is (Q) in the complete case, and hence N(T) < N(∅) there. It is
+consistent with everything computed so far, and it is the right replacement for (F1).
+
+The blueprint (Ext) of §13.17 needs about log₂(k + 2) jointly absorbable points. In every example found the free
+points sit inside one gap of W, and they are absorbable only one at a time. The pair {y, y'} itself must then fire
+into T, under a class of small difference that, in these examples, has only endpoint or "between" options. So
+(Ext) is not realised.
+
+(F2) is open. A proof must explain why two free points can never be absorbed together, even though, as shown
+here, many can be absorbed one at a time.

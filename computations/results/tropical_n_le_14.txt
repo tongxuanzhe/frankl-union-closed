@@ -169,3 +169,13 @@ sigma_dist over all T / over T with a freeable point: k=17 max 6 / {1:16}; k=19 
 B-covered points (all hard classes in B) per T: k=17 up to 8, k=19 up to 9; freeable among them: at most 1
 k = 33 (free_sep, 534 s): 130,150,587 T; 5,430 with 1 freeable, 390 with 2; compatible 0; all 390 pairs e = 11, separated only by class 11; |T| in {17, 18}
 k = 33 free_check2 (2,202 s): 5,820 T with a freeable point, 390 with 2, max 2, compatible 0 -- agrees
+
+== notes 13.20: two-run lemma proved; (F1) refuted ==
+smt/tworun_z3.py: two-run lemma, all odd k: z3 unsat (4.5 s), cvc5 unsat (55 s); halfstep_z3.py: z3 unsat (0.2 s), cvc5 unsat (0.8 s)
+  drop-one checks: DROP=0 (class n) unsat; DROP=1,2,3 sat with brute-force-confirmed models (k = 21, 37, 51)
+Counterexample to (F1): k = 359, W = [0,22) u [177,299) u [311,342), |T| = 184, free points 0,1,2 under one phi:
+  phi = 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,39,39,39,39,39,39,39,39,39,39,39,39,39,39,39,39,40,41,42,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,0,0,0
+  verify_pair: 0 separating classes for (0,1), (0,2), (1,2); phi_out.py: T closed, 0,1,2 free; maxN: max N(T) = 4
+k = 363, W = [0,25) u [184,306) u [315,349), |T| = 182: jointly free 2,3,4,5; max N(T) = 5
+scan3 neighbourhoods (params within +-3 of proportional): k=359 7,497 configs, 5,194 with >=2 jointly free; k=367 11,074 / 6,521; k=373 9,310 / 6,195; max jointly free 6
+scan3b on the 80 richest configs (5 or 6 jointly free): 0 absorbable pairs
