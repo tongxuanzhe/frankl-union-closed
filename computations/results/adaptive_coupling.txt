@@ -42,3 +42,14 @@ grid 21, a = const0 / const0.5 / const1 / step1 / step0.8: PSD-only c = 0.38201 
   PSD+additive: identical in every case
 grid 31, a = const0.5 / const0.6 / pw0.4_0.7_0.5 / pw0.7_0.4_0.5 / pw1_0.5_0.3: c = 0.38270 / 0.38253 / 0.38231 / 0.38283 / 0.38270,
   PSD+additive identical in every case (explained by Theorem 10.1)
+
+# §11 (restricted demand E h on laws with mean frequency < c; Jiang/Liu shared kernel; PSD minorant)
+cutting planes (restricted_cutplane.py; grid-supported laws, relaxation => over-estimate):
+  n=21, 2-atom: indep 0.38225, a=0.5: 0.38400, pw(0.7,0.4,0.5): 0.38400
+  n=31, <=3-atom: indep 0.38217, a=0.5: 0.38333;   n=41, 2-atom: indep 0.38212
+SPN certificates (restricted_spn_cert.py; R = PSD + entrywise-nonnegative with quadratic mean multipliers;
+  sound for the grid problem, conservative):
+  n=21: indep 0.38210, a=0.5: 0.38273; profile search (restricted_a_search.py, 4 knots) best 0.38294
+  n=31 with that profile (knots 0,0.171,0.315,0.396): indep 0.38200, shared 0.38290   [psi = 0.381966, C* = 0.382885]
+optimistic ceiling (restricted_ceiling_restricted.py; shared kernel replaced by its pointwise maximum g,
+  2-atom laws, n=21): c = 0.38398

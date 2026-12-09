@@ -430,3 +430,44 @@ either
 (b) bound E[K(S,T)] for separable rules by something that is not a CPD minorant, using
     the specific structure of the conditional-frequency processes rather than a
     worst-case mixture.
+
+## 11. The restricted demand: the whole separable family stops near 0.384
+
+**Setting.** Sawin, Yu, Cambie and Liu do not use Jiang's demand (E x)(E h)/m on every law.
+They use the *restricted demand*:
+  w₀ E_{P⊗P} h(ST) + E_{P⊗P} G ≥ E_P h(x),
+imposed only on laws P whose mean frequency is below c. Theorem 10.1 does not cover this
+form. Its Step 1 uses laws concentrated at x = 0, which have frequency near 1 and are
+therefore exempt. So the question is whether the restricted form, combined with
+Jiang-type shared kernels, passes C*.
+
+**[computation] Answer: at most marginally, and the whole family is capped near 0.384.**
+Data: `computations/results/adaptive_coupling.txt` (§11 block); programs
+`computations/restricted_*.py`. Two methods were used, which bound the truth from opposite
+sides:
+- *Cutting planes*: an over-estimate, since only grid-supported laws are checked;
+- *Certificates*: R = PSD + entrywise-nonnegative, with quadratic mean multipliers. These
+  are sound for the grid problem and conservative.
+
+Results:
+- **Jiang-type kernels.** With a 4-knot search over the sharing profile a(x), the
+  certificates give 0.38290 at n = 31, against 0.38200 for independent sampling (the true
+  value is ψ = 0.381966). So the restricted form reproduces C* ≈ 0.38289 to within
+  discretisation error, with no margin that survives refinement. Cutting planes at
+  a = ½ give 0.3833 (n = 31, up to 3 atoms), an over-estimate.
+- **Optimistic ceiling.** Replace the shared kernel by the pointwise maximum g. No union bit
+  can have more entropy than g, so this bounds every separable rule. With PSD minorants
+  and 2-atom laws the restricted constant is at most about 0.384 (0.38398 at n = 21,
+  itself an over-estimate).
+
+**Conclusion.** Combining §§10–11:
+- independent sampling plus any separable shared-randomness rules, analysed coordinate by
+  coordinate with any admissible minorant, under either demand form, cannot get past
+  roughly 0.384;
+- Jiang's demand form is capped at C* (Theorem 10.1, proved);
+- the restricted form is capped near 0.384 (computation, not proved).
+
+The distance from there to ½ is not a matter of better functions. Separability itself is
+the obstruction. The only entropy route to ½ left open by everything computed here is the
+non-separable (designer-chosen) coupling of §§6–8. Its power is exactly ½ at small size,
+but it currently has no averaging inequality.
