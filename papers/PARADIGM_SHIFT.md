@@ -326,3 +326,42 @@ follow from:
 > (R) if W(F_e, F_ē) ≤ ln|F_e| for every element e, then some p_e ≥ ½.
 
 (R) holds on all families with n ≤ 4.
+
+## 9. Where exactly the missing inequality sits
+
+Data: `computations/results/adaptive_coupling.txt` (§9 block), `computations/ot_reduction.py`.
+
+**[computation] A worst-case analysis of adaptive couplings is useless.** Under any coupling,
+(S_i, T_i) is a self-coupling of the law P_i of the native conditional frequency. So the
+greedy chain term is at least the optimal-transport minimum OT_g(P_i) over self-couplings.
+Mixing this bound with independent sampling makes the constant strictly worse at every
+positive weight: c = 0.382 (w=0), 0.349 (0.05), 0.273 (0.15), 0.117 (0.30), none for w ≥ ½.
+The minimizing transport pairs a forced-present atom (x = 0, union bit surely 1) with an
+uncertain one. This is the same forced-bit loss seen on the data in §7.
+
+**[proof, elementary] The two classes of couplings.**
+- *Separable couplings.* Each sample's next bit depends only on its own prefix, shared
+  randomness and private randomness. Jiang's rules are of this type. Given the shared
+  history, the two prefixes are then i.i.d. For any kernel with a positive-semidefinite
+  minorant Σλ_jφ_j(x)φ_j(y), this gives E ≥ Σλ_j(Eφ_j)²: the variance trick of
+  Jiang (12). This is the only known way to control the joint law of (S,T). Jiang proves the
+  ceiling C* for every finite such minorant.
+- *Non-separable couplings.* The local coupling depends on both prefixes; the greedy and
+  optimal rules are of this type. They are where the extra power lives: power exactly ½ on
+  n ≤ 4 (§8), and order-n gains on the barrier families (§6). The price is that the prefixes
+  stop being conditionally independent, so the variance trick is lost. Antithetic use of
+  shared randomness also gives conditional independence, but with different conditional
+  laws, so E[f(V)f(V′)] can be negative.
+
+**Conclusion (precise location of the core).** Between C* and ½, Frankl's proof through
+entropy needs exactly one new ingredient:
+
+> an averaging inequality that lower-bounds E[K(S,T)] for the joint law of the two
+> conditional-frequency processes produced by a *non-separable* adaptive coupling, using
+> that the coupling designer (not an adversary) chooses it.
+
+Worst-case transport (above) and conditional-i.i.d. structure (Jiang) are the two known
+substitutes. The first has a wall below ψ, the second at C*. The exact DP shows the
+designer's choice has power ½ at small size, so the missing inequality is not ruled out by
+any computation done so far. The first-order bracket of §6 (decide a split with knowledge
+of W(F_{a1}, F_{a0})) is the form in which the designer's foresight enters.

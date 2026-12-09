@@ -31,3 +31,8 @@ ac_reimer.py 2/3/4: families below Reimer's bound (sum|A| < (N/2)log2 N): 1 / 11
   adaptive method gives no gain on 0 / 0 / 0
 ac_zeroset.py 3: non-union-closed zero-gain families: 12 classes, min max-frequency 0.5
 ac_zeroset.py 4: 305 classes, min max-frequency 0.5 (list: results/adaptive_zero_set_n4.txt)
+
+# §9 (worst-case-coupling reduction), computations/ot_reduction.py (Nelder-Mead over <= 3-atom P, LP for OT)
+w = weight of the greedy kernel under its worst self-coupling of P, 1-w on independent sampling:
+  w=0.00 c=0.38197 (= psi, reproduces AHS/CL/Sawin);  w=0.05 c=0.3494;  w=0.15 c=0.2729;
+  w=0.30 c=0.1171;  w>=0.5 no constant (adversary pairs a forced-present atom x=0 with an uncertain one)
