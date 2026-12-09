@@ -25,3 +25,9 @@ ac_battery.py: singletons, matchings, cycles, Fano lines (+empty, +full), K4 edg
 ac_split.py 4: root split-then-independent fails on 19 of 2303 (worst -0.17249, power set minus top)
 ac_minlemma.py 2/3: W(P,Q) >= min(ln|P|,ln|Q|) fails (11000 of 65025 pairs at n=3); its support
   shadow |PvQ| >= min(|P|,|Q|) fails too: P={{0},{0,1}}, Q={{1},{0,1}}
+
+# §8 (Reimer, zero set)
+ac_reimer.py 2/3/4: families below Reimer's bound (sum|A| < (N/2)log2 N): 1 / 11 / 1847;
+  adaptive method gives no gain on 0 / 0 / 0
+ac_zeroset.py 3: non-union-closed zero-gain families: 12 classes, min max-frequency 0.5
+ac_zeroset.py 4: 305 classes, min max-frequency 0.5 (list: results/adaptive_zero_set_n4.txt)

@@ -261,3 +261,68 @@ joined with an optimally coupled member of F_e.
 On all 2303 four-point families with all frequencies < ½, this first-order criterion
 already holds (§6). Proving it in general, with the frequency hypothesis used globally
 (over all e at once), is the open core. No new auxiliary conjecture is introduced.
+
+## 8. The exact power of the method: Frankl on the zero set 𝒵
+
+Let 𝒵 be the set of families F (|F| ≥ 2) with V(F) = ln|F| for every element order: the
+families on which the adaptive method gains nothing. Every union-closed family lies in 𝒵
+(§6). Hence:
+
+> **[proof]** The adaptive method proves "some frequency ≥ c" iff every family in 𝒵 has an
+> element of frequency ≥ c. In particular, "Frankl on 𝒵" implies Frankl.
+
+**[proof] Theorem 8.1 (the method contains the current record).** Every family F with
+|F| ≥ 2 and all frequencies < c₀ = 0.38288525 has V(F) > ln|F|. Hence every member of 𝒵 has
+an element of frequency ≥ c₀.
+
+*Proof.* Take Jiang's two rules (arXiv 2609.08291, §3.2–3.3):
+- the independent rule;
+- the shared-randomness rule, which uses fresh shared U_i and independent local bits with
+  zero probabilities Q_{U_i}(S), Q_{U_i}(T).
+
+**Step 1: both rules are adaptive couplings.** Fix the two prefixes. U_i is fresh, so the
+conditional law of (X_i, Y_i) does not depend on the past shared history. It is a 2×2
+coupling whose marginals are the native conditional frequencies, because E_U Q_U(x) = x.
+So the whole process has the law of an adaptive coupling in the sense of §6.
+
+**Step 2: Jiang bounds exactly our chain terms.** His inequalities (9) and (13) bound
+H(Z_i | X_{<i}, Y_{<i}), which is the term summed in V(F). By (12)–(13) and the integrated
+inequality (M),
+  max over the two rules of Σ_i H(Z_i | prefixes) ≥ w₀·(rule 0) + w₄·(rule 4)
+  ≥ Σ_i ((1−p_i)/m) H(X_i | X_{<i}).
+
+**Step 3: the strict inequality.** If every p_i < 1−m = c₀, then each coefficient
+(1−p_i)/m exceeds 1. The terms H(X_i | X_{<i}) are nonnegative and sum to ln|F| > 0, so the
+right side is strictly greater than ln|F|.
+
+**Step 4: no union-closure is used.** Union-closure enters Jiang's proof only through the
+final step H(Z) ≤ ln N. ∎
+
+**[computation] Beyond the record, at small size.**
+- On n ≤ 4, the method implies Reimer's average-size theorem. All 1847 four-point families
+  below Reimer's bound have a strict gain. Reimer's proof (compression) is global, and no
+  pointwise inequality gives it.
+- On n ≤ 4, Frankl holds on 𝒵, sharply. The non-union-closed members of 𝒵 are:
+  - 3 points: 12 isomorphism classes;
+  - 4 points: 305 isomorphism classes.
+
+  In both cases the smallest maximum frequency is exactly ½. Examples at ½:
+  {{0},{1,2,3}}, {∅,{0,1},{0,2},{1,2}}, {{0},{1},{2},{0,1,2}}. So 𝒵 has more equality
+  cases than union-closed families do.
+- **Mechanism at the equality cases.** At a coordinate with x = ½ exactly, the split gain
+  h′(½) = 0 vanishes, and the chain conditioning then reveals both samples. With x < ½ the
+  split gain ln((1−x)/x) is strictly positive.
+
+**Where this leaves the core.** The method is provably at least as strong as the best known
+result (Thm 8.1). No wall below ½ has been found, and at small size its power is exactly ½.
+𝒵 is an entropic relaxation of union-closedness. It is defined by the potential
+W(a,b) on pairs of trie nodes, with W(a,a) = ln|F_a| and the Bellman inequalities. It is
+also hereditary under links (fix some coordinates; recurse inside that subtree), just as
+union-closed families are.
+
+The open problem is "Frankl on 𝒵". By the first-order condition at the root, it would
+follow from:
+
+> (R) if W(F_e, F_ē) ≤ ln|F_e| for every element e, then some p_e ≥ ½.
+
+(R) holds on all families with n ≤ 4.
