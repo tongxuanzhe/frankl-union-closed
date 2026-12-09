@@ -331,7 +331,7 @@ follow from:
 
 Data: `computations/results/adaptive_coupling.txt` (§9 block), `computations/ot_reduction.py`.
 
-**[computation] A worst-case analysis of adaptive couplings is useless.** Under any coupling,
+**[computation] With Jiang's demand form, a worst-case analysis of adaptive couplings is useless.** *(Scope corrected later; see §11: this holds for the demand (E x)(E h)/m imposed on every P. With the restricted demand E h, imposed only on laws whose mean frequency is below c, Sawin's mixture of independent sampling with exactly this greedy kernel under the worst symmetric joint law gives 0.38234 > ψ, as evaluated by Yu and Cambie.)* Under any coupling,
 (S_i, T_i) is a self-coupling of the law P_i of the native conditional frequency. So the
 greedy chain term is at least the optimal-transport minimum OT_g(P_i) over self-couplings.
 Mixing this bound with independent sampling makes the constant strictly worse at every
@@ -414,7 +414,7 @@ G(q,q) ≤ (1−w₀) ln 2. Hence
 that is, 1 − m ≤ ½ − (q h(q) − ½h(q²))/ln 2 for every q. Maximising over q gives
 exactly Jiang's C*. ∎
 
-**Meaning.** Any entropy argument of the following form is capped at C* ≈ 0.38289:
+**Meaning.** *(Scope: the demand (E x)(E h)/m imposed on every law P, as in (∗). The restricted demand of Sawin, Yu, Cambie and Liu is not covered; see §11.)* Any entropy argument of the following form is capped at C* ≈ 0.38289:
 - any number of separable (shared-randomness) rules, plus independent sampling;
 - any minorant for which "condition on the shared history, then Jensen" works;
 - the requirement checked per coordinate against the product law.
