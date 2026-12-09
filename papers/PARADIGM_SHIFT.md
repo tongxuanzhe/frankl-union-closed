@@ -1,0 +1,109 @@
+# Change of direction: from the (TF) programme to the core of Frankl's conjecture
+
+Status labels: **[proof]**, **[literature]** (a published result, with its source), **[analysis]** (a reasoned
+diagnosis, not a theorem), **[plan]**.
+
+## 1. Why the (TF) programme is stopped
+
+**The pattern** [analysis]. Notes §§13.17–13.22 attacked the core C through a chain of auxiliary statements:
+(F1), (F2), (Q-dense) and N(T) < N(∅). Each was *stronger* than what C needs, and each was refuted at large k:
+- (F1) at k = 61;
+- (F2) for every k ≥ 137 (Thm 13.50);
+- N(T) < N(∅) and (Q-dense) at k = 7639 (Counterexample 13.51).
+
+The last counterexample is not a (TF) violation: the same rule has a sparser set on top. Building stronger
+sufficient conditions and refuting them does not converge.
+
+**The decisive point** [proof, §13.4]. Frankl ⇒ (TF), but (TF) is not known to imply Frankl. So C and (TF) can
+only ever produce a *counterexample* to Frankl, never a proof. The evidence (every instance computed satisfies
+(TF), and every refuted statement was an over-strong auxiliary) points away from a counterexample.
+
+**Decision.** The (TF) programme is frozen. Its results stay as they are, with the statuses on
+`STATUS_BOARD.md`. Work moves to the proof frontier of Frankl itself.
+
+**Working rule from now on.** Only work on statements that are *equivalent* to the target, or *necessary* for
+it. If a necessary statement is refuted, the target is refuted. If an equivalent statement is proved, the target
+is proved. No new intermediate conjecture that is stronger than the target.
+
+## 2. The frontier, verified from the sources (December 2026)
+
+- **Gilmer (2022)** [literature]: the first constant, 0.01, by entropy.
+- **(3 − √5)/2 = ψ ≈ 0.38197** [literature]: Alweiss–Huang–Sellke, Chase–Lovett (arXiv 2211.11689), Sawin,
+  Pebody.
+- **Dependent samples** [literature]:
+  - Sawin, Yu (≈ 0.38234);
+  - Cambie (arXiv 2212.12500);
+  - Liu (conditionally IID couplings, ≈ 0.38271 under numerically verified hypotheses).
+- **Jiang (arXiv 2609.08291, Sep 2026)** [literature, computer-assisted]: p ≥ 0.38288525.
+  - The paper proves (its Prop. 4.1) that its pointwise method can never exceed
+    C* = ½ − (1 − q*)ln(1 + q*)/(2 ln 2) ≈ 0.3828853, where q* solves (1 − q)ln(1 − q) + q ln(1 + q) = 0.
+  - It also builds a global coupling P*(A, B) = a(A)a(B)/r(A ∪ B), with r(S) the number of pairs whose union is
+    S. This coupling has entropy gain ≥ ln²(2N − 1)/(64 N² ln N) over independent sampling. That gain tends to
+    0, so the universal constant does not move.
+
+**So pushing the entropy constant is itself near a proved ceiling (≈ 0.3829).** That is not the core either.
+
+## 3. The exact obstruction
+
+**Approximate families saturate ψ** [literature, Chase–Lovett Thm 1.3 and Example 1.4]. Let
+F = {|x| = ψn + n^{2/3}} ∪ {|x| ≥ (1 − ψ)n}. Then:
+- F is (1 − o(1))-approximately union-closed, using 1 − ψ = 2ψ − ψ²;
+- every element has frequency ψ + o(1);
+- the independent-sample entropy argument proves exactly ψ for such families.
+
+So no argument that uses closure only on a (1 − o(1))-fraction of uniformly random pairs can pass ψ.
+
+**What this tells us** [analysis].
+- Entropy sees *typical* pairs. Exact union-closure differs from approximate closure only on *atypical* pairs,
+  for example two sets of the bottom layer with unusually large overlap.
+- In the exact closure of the example, those unions fill every layer between ψn and n. That mass is what pushes
+  the frequencies to 1/2.
+- The improvements beyond ψ (Sawin → Jiang) work precisely by sampling correlated, hence atypical, pairs. But
+  with pointwise couplings they hit C* ≈ 0.3829.
+- **A proof of 1/2 must exploit closure on atypical pairs at full strength.**
+
+**An exact reformulation that sees all pairs** [proof]. For a finite family F ≠ {∅}, put
+F ∨ F = {A ∪ B : A, B ∈ F}. Then the following are equivalent:
+- (a) Frankl's conjecture;
+- (b) every finite family F ≠ {∅} with all element frequencies < 1/2 satisfies |F ∨ F| > |F|.
+
+*Proof.*
+- (a) ⇒ (b): F ⊆ F ∨ F (take A = B). If |F ∨ F| = |F|, then F ∨ F = F, so F is union-closed, and (a) gives an
+  element of frequency ≥ 1/2.
+- (b) ⇒ (a): a union-closed F ≠ {∅} has F ∨ F = F, so (b) forbids all frequencies < 1/2. ∎
+
+The entropy method proves the *typical* version: H(X ∪ Y) > H(X) for independent uniform X, Y, once all
+frequencies are below ψ. Form (b) is a *support* statement: it counts every union, typical or not. The gap between
+"entropy of the union law" and "size of its support" is exactly the gap between ψ and 1/2.
+
+## 4. The core, and the first steps [plan]
+
+**Core.** Prove (b), or a quantitative partial form of it that passes C*. Everything below is either
+equivalent to (b) or a necessary step towards it.
+
+**Step 1 — quantify the support–entropy gap on the extremal example.** For the Chase–Lovett families, and for
+exact union-closures of their bottom layers, compute:
+- |F ∨ F| against e^{H(X ∪ Y)};
+- which atypical pairs carry the excess.
+
+This identifies the term an inequality must capture. It is a measurement, not a conjecture.
+
+**Step 2 — a tilted-sampling inequality.** Bound |F ∨ F| from below by sampling pairs from an exponentially
+tilted law that weights overlap: (A, B) with probability ∝ e^{λ|A ∩ B|} under uniform marginals (a global
+coupling, in the spirit of Jiang §10). Then use |F ∨ F| ≥ e^{H(union law)}. The question is whether the optimal
+λ gives an entropy gain of order H(X), not of order 1/N². That would break the pointwise ceiling.
+
+**Step 3 — exact small-case benchmark.** Over all families on n ≤ 5 or 6 points with all frequencies < 1/2,
+compute min(|F ∨ F| − |F|). Compare with what Steps 1–2 predict. This is an exact check of (b) in a range where
+it is a theorem anyway (Frankl is known for small n). It calibrates the inequality before any claim is made.
+
+**Reuse of the old toolkit.** The fibre/lattice machinery of §§12–13 is kept only where it serves Step 2. In
+particular, Cor. 13.6 already connects to the Gilmer–AHS–CL–Sawin theorem.
+
+Sources:
+- Jiang, *Entropy bounds and global couplings for union-closed families*, arXiv 2609.08291 (2026).
+- Chase, Lovett, *Approximate union closed conjecture*, arXiv 2211.11689 (2022).
+- Cambie, *Better bounds for the union-closed sets conjecture using the entropy approach*, arXiv 2212.12500.
+- Liu, *Improving the lower bound for the union-closed sets conjecture via conditionally IID coupling*,
+  arXiv 2306.08824.
+- Yu, *Dimension-free bounds for the union-closed sets conjecture*, Entropy 25 (2023) 767.

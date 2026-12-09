@@ -1,5 +1,7 @@
 # Status board — residual-LP / collapse-charging programme
 
+> **Direction changed (December 2026): see `PARADIGM_SHIFT.md`.** The (TF) programme below is frozen: (TF) is only a necessary condition of Frankl, so it can yield counterexamples but never a proof. Work now targets Frankl itself, through the exact support form |F ∨ F| > |F|, beyond the entropy ceiling ≈ 0.3829.
+
 Companion to `MK3_PAIR_SUM_NOTES.md` §12. Updated at every milestone. Three kinds of statement are kept apart:
 - **[proof]**: a theorem or lemma with a written proof. Computations inside it are exact and cross-checked by two programs.
 - **[evidence]**: computation without a proof of completeness (samples, searches, float LPs).
