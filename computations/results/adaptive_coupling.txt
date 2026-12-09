@@ -36,3 +36,9 @@ ac_zeroset.py 4: 305 classes, min max-frequency 0.5 (list: results/adaptive_zero
 w = weight of the greedy kernel under its worst self-coupling of P, 1-w on independent sampling:
   w=0.00 c=0.38197 (= psi, reproduces AHS/CL/Sawin);  w=0.05 c=0.3494;  w=0.15 c=0.2729;
   w=0.30 c=0.1171;  w>=0.5 no constant (adversary pairs a forced-present atom x=0 with an uncertain one)
+
+# §10 (CPD minorants), computations/sdp_reduction.py (cvxpy; CLARABEL, SCS fallback; bisection on m)
+grid 21, a = const0 / const0.5 / const1 / step1 / step0.8: PSD-only c = 0.38201 / 0.38273 / 0.38204 / 0.38204 / 0.38217;
+  PSD+additive: identical in every case
+grid 31, a = const0.5 / const0.6 / pw0.4_0.7_0.5 / pw0.7_0.4_0.5 / pw1_0.5_0.3: c = 0.38270 / 0.38253 / 0.38231 / 0.38283 / 0.38270,
+  PSD+additive identical in every case (explained by Theorem 10.1)

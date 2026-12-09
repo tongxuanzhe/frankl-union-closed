@@ -365,3 +365,68 @@ substitutes. The first has a wall below ψ, the second at C*. The exact DP shows
 designer's choice has power ½ at small size, so the missing inequality is not ruled out by
 any computation done so far. The first-order bracket of §6 (decide a split with knowledge
 of W(F_{a1}, F_{a0})) is the form in which the designer's foresight enters.
+
+## 10. Theorem: the whole conditionally-i.i.d. route is capped at C*
+
+Jiang's Prop. 4.1 caps his reduction (K)–(M), with product minorants ψ(x)ψ(y) or finite
+sums of them. One natural way around it is to add terms f(x) + f(y): their expectation is
+2E f under any coupling, so they could add first-order terms at the boundary. Numerically
+this changes nothing (`computations/sdp_reduction.py`, SDP over the whole minorant cone,
+ten sharing profiles: identical constants). The reason is the following theorem.
+
+**Setting.** Rule 0 is independent sampling. Rules j ≥ 1 are any separable shared-randomness
+rules: each sample's next bit depends only on its own prefix, shared randomness and private
+randomness. Their union kernels are K_j(x,y); x is the zero-probability. Given the shared
+history, the two prefixes are i.i.d., so the joint law of (S,T) is a mixture ∫μ_v⊗μ_v dρ(v).
+Suppose a minorant G ≤ Σ_{j≥1} w_j K_j is used through the variance trick
+E[G(S,T)] ≥ E_{P⊗P}[G], and the reduction requires, for every law P of x,
+
+  w₀ E_{P⊗P} h(ST) + E_{P⊗P} G(S,T) ≥ (E_P x)(E_P h(x)) / m.        (∗)
+
+**Lemma 10.0 (which minorants are admissible).** E_{mixture}[G] ≥ E_{P⊗P}[G] holds for every
+conditionally i.i.d. law iff Q(μ) = ∬G dμ dμ is convex. That is, iff
+∬G dν dν ≥ 0 for every signed ν of total mass 0, i.e. G is conditionally positive
+definite (CPD). Equivalently (Schoenberg), G(x,y) = ⟨Ψ(x),Ψ(y)⟩ + f(x) + f(y).
+Proof: Jensen in one direction; a two-component mixture in the other. ∎
+
+**Theorem 10.1.** Every reduction (∗) with a CPD minorant G has 1 − m ≤ C* ≈ 0.3828853.
+
+*Proof.* Two boundary facts hold for any rule:
+- if x = 0, the element is surely present in that branch, so the union bit is surely 1:
+  K_j(0,y) = 0, and also h(0·y) = 0;
+- K_j(1,1) = 0.
+
+**Step 1: G(0,·) ≡ 0.** Take P = (1−t)δ₀ + tδ_y. The right side of (∗) is O(t²). The order-1
+term of the left side is G(0,0) ≥ 0, and the order-t term is 2t·G(0,y) ≥ 0. Together with
+G ≤ Σ w_j K_j, which vanishes on the row x = 0, this forces G(0,·) ≡ 0.
+
+**Step 2: G is PSD.** For a CPD kernel, G(x,y) − G(x,0) − G(0,y) + G(0,0) is PSD (Schoenberg,
+base point 0). By Step 1 this expression equals G itself.
+
+**Step 3: G(·,1) ≡ 0.** G(1,1) ≤ 0 and G is PSD, so G(x,1)² ≤ G(x,x)G(1,1) ≤ 0.
+
+**Step 4: the boundary condition.** Take P = (1−t)δ₁ + tδ_q with t → 0. At order t, (∗) gives
+2w₀ h(q) ≥ h(q)/m, so m·w₀ ≥ ½.
+
+**Step 5: the diagonal.** Take P = δ_q. Then w₀h(q²) + G(q,q) ≥ q h(q)/m, with
+G(q,q) ≤ (1−w₀) ln 2. Hence
+  q h(q) ≤ m ln 2 − m w₀ (ln 2 − h(q²)) ≤ m ln 2 − ½(ln 2 − h(q²)),
+that is, 1 − m ≤ ½ − (q h(q) − ½h(q²))/ln 2 for every q. Maximising over q gives
+exactly Jiang's C*. ∎
+
+**Meaning.** Any entropy argument of the following form is capped at C* ≈ 0.38289:
+- any number of separable (shared-randomness) rules, plus independent sampling;
+- any minorant for which "condition on the shared history, then Jensen" works;
+- the requirement checked per coordinate against the product law.
+
+The cap is a theorem, not a failure of choosing functions. This extends Jiang's Prop. 4.1
+from finite product minorants to the full admissible (CPD) class and to arbitrarily many
+rules. It answers the question "is the old tool exhausted" for this whole family: yes.
+
+**What is left.** A proof of a constant above C* by entropy must leave this family. It must
+either
+(a) use non-separable couplings, where the local coupling sees both prefixes (§§6–9: the
+    adaptive method has power ½ at small size); or
+(b) bound E[K(S,T)] for separable rules by something that is not a CPD minorant, using
+    the specific structure of the conditional-frequency processes rather than a
+    worst-case mixture.
