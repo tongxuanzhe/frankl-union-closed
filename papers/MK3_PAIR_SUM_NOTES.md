@@ -3798,8 +3798,46 @@ The table gives, for each k, the largest |T| = m with X absorbable, over all j a
 | k − 2m | 7 | 5 | 3 | 1 | **−1** | **−3** | **−5** | **−7** |
 
 Every odd k from 61 to 197 was computed. The optimum is always j = ⌊(k + 23)/20⌋ and L = (k − 17)/2, so
-m = (k − 15)/2 + ⌊(k + 23)/20⌋. That this persists for all k ≥ 137 is a conjecture; only the computed range is
-claimed. So |T| − k/2 grows roughly like k/20, and jointly absorbable pairs are not confined to a neighbourhood of k/2.
+m = (k − 15)/2 + ⌊(k + 23)/20⌋. The next theorem proves that this choice works for every odd k. So |T| − k/2
+grows like k/20.
+
+**Theorem 13.50 (comb family)** [proof]. Let k be odd, and j an integer with 2 ≤ j and 20j ≤ k + 23. Put
+L = (k − 17)/2, g = 5j − 3 and H = (k − 1)/2. Define
+- I = [3, 3 + L), whose top element is (k − 13)/2;
+- N = {−1, −6} ∪ {−2 − 5i : 0 ≤ i < j} ⊆ [−g, −1];
+- T = I ∪ (N ∖ {−6});
+- X = {0, −6}.
+
+Let φ(1) = φ(2) = 0, φ(3) = 3, φ(4) = 4, φ(d) = 5 for 5 ≤ d ≤ g, and φ(d) = d for g < d ≤ H. Then every pair of
+S = T ∪ X fires into T. Hence |T| = (k − 15)/2 + j, which exceeds k/2 as soon as j ≥ 8. In particular
+**(F2) fails for every odd k ≥ 137** (take j = 8).
+
+*Proof.* Put G = c₀ − (k − 11)/2, the length of the gap between the top of I and the bottom tooth c₀ = −g.
+Then G = (k + 17)/2 − 5j, and the hypothesis 20j ≤ k + 23 is exactly G ≥ g. Also g ≤ H, and I, N are disjoint.
+Write each pair as {a, b} with b = a + d, 1 ≤ d ≤ H; it fires a + φ(d).
+- (A) a, b ∈ {0} ∪ I. Then d = b − a ≤ (k − 13)/2 < H.
+  - d ≤ 2: fires a. If a = 0 then b ∈ {1, 2} ∉ S, so a ∈ I.
+  - d ∈ {3, 4} or d > g: fires b ∈ I.
+  - 5 ≤ d ≤ g: fires a + 5 ∈ [5, b] ⊆ I.
+- (B) a, b ∈ N. Then d ≤ g − 1.
+  - d ≤ 2: fires a. The only such pairs are (−7, −6) and (−2, −1), since −6 + 1, −6 + 2 ∉ S.
+  - d ∈ {3, 4}: fires b. Here b ≠ −6, because −9, −10 ∉ S.
+  - 5 ≤ d ≤ g: fires a + 5. For a = −2 − 5i, i ≥ 1, this is the next tooth. For a = −6 it is −1. (a = −2 or −1
+    has no b ∈ N with d ≥ 5.)
+- (C) a ∈ N, b ∈ {0} ∪ I, d = b − a.
+  - d ≤ 2: the pairs are (−1, 0) and (−2, 0), firing −1 and −2.
+  - d ∈ {3, 4}: fires b. Here b ≠ 0, since −3, −4 ∉ S.
+  - 5 ≤ d ≤ g: fires a + 5. This is the next tooth, or 3 (from −2), 4 (from −1), or −1 (from −6).
+  - d > g: fires b. Here b ≠ 0, since −d < −g and N ⊆ [−g, −1].
+- (D) a ∈ {0} ∪ I, b ∈ N, going forward through the gap. Then d = k − (a − b) ≥ k − (k − 13)/2 − g = G + 1 > g,
+  so the pair fires b.
+  - b = −6 would need a ≥ k − 6 − H = (k − 11)/2, which exceeds the top of I. So b ∈ T.
+
+Every pair falls in one of (A)–(D), with X = {0, −6} covered in (A), (C) and (D). ∎
+
+For k = 137 and j = 8 this is Counterexample 13.49. The theorem explains the computed table: the two constraints
+are L ≤ H − 8 (case (D) for b = −6) and G ≥ g. Maximising L + j under these gives exactly the optimum found
+by `comb_family.cpp`., and jointly absorbable pairs are not confined to a neighbourhood of k/2.
 For k = 157 and 197 (j = 9, 11), `maxN.cpp` again gives freeable set {0, k − 6, k − 5} and max N(T) = 5.
 
 **Thresholds** (largest |T| admitting a jointly absorbable pair, over all T).
