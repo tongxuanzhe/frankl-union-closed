@@ -1,0 +1,11 @@
+# python3 computations/cl_support_gap.py run with k=round((psi+eta)n), m=midpoint of ((1-x)n,(2x-x^2)n); cross-checked by brute force at n<=12 (exact agreement)
+eta=0.02 n=100 k=40 m=62 pmax=0.5142 closed=0.9615 lnF=0.6547 Hind=0.5361 Htilt=0.6678 gapSupp=0.0383 slackInd=-0.1186 slackTilt=0.0132
+eta=0.02 n=200 k=80 m=124 pmax=0.4662 closed=0.9536 lnF=0.6605 Hind=0.5852 Htilt=0.6788 gapSupp=0.0327 slackInd=-0.0753 slackTilt=0.0183
+eta=0.02 n=400 k=161 m=248 pmax=0.4125 closed=0.9799 lnF=0.6661 Hind=0.6409 Htilt=0.6851 gapSupp=0.0270 slackInd=-0.0252 slackTilt=0.0190
+eta=0.02 n=800 k=322 m=496 pmax=0.4027 closed=0.9972 lnF=0.6696 Hind=0.6511 Htilt=0.6887 gapSupp=0.0236 slackInd=-0.0185 slackTilt=0.0191
+eta=0.04 n=100 k=42 m=62 pmax=0.4879 closed=0.9894 lnF=0.6590 Hind=0.5680 Htilt=0.6678 gapSupp=0.0337 slackInd=-0.0910 slackTilt=0.0089
+eta=0.04 n=200 k=84 m=124 pmax=0.4383 closed=0.9969 lnF=0.6664 Hind=0.6191 Htilt=0.6788 gapSupp=0.0267 slackInd=-0.0473 slackTilt=0.0123
+eta=0.04 n=400 k=169 m=249 pmax=0.4228 closed=0.9999 lnF=0.6731 Hind=0.6356 Htilt=0.6851 gapSupp=0.0201 slackInd=-0.0375 slackTilt=0.0120
+eta=0.04 n=800 k=338 m=498 pmax=0.4225 closed=1.0000 lnF=0.6766 Hind=0.6363 Htilt=0.6887 gapSupp=0.0165 slackInd=-0.0404 slackTilt=0.0120
+
+[exited with code 0]

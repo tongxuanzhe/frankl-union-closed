@@ -107,3 +107,50 @@ Sources:
 - Liu, *Improving the lower bound for the union-closed sets conjecture via conditionally IID coupling*,
   arXiv 2306.08824.
 - Yu, *Dimension-free bounds for the union-closed sets conjecture*, Entropy 25 (2023) 767.
+
+## 5. Step 1 results (December 2026)
+
+Program: `computations/cl_support_gap.py` (exact big-integer binomial sums over the
+S_n-symmetric family). Cross-checked by direct enumeration of all sets for
+(n,k,m) = (10,4,6), (11,4,7), (12,5,7), (12,4,8): all five quantities agree to 10 digits.
+Data: `computations/results/cl_support_gap.txt`.
+
+Family: F = L_k ∪ U_{≥m}, with k = (ψ+η)n and m halfway between (1−x)n and (2x−x²)n
+(x = k/n), so the cap has exponentially smaller weight than the layer (Chase–Lovett regime).
+
+| η | n | max freq | closed pairs | ln|F|/n | H_ind(A∪B)/n | H_tilt(A∪B)/n | (ln|F∨F|−ln|F|)/n |
+|---|---|---|---|---|---|---|---|
+| 0.02 | 800 | 0.4027 | 0.9972 | 0.6696 | 0.6511 | 0.6887 | 0.0236 |
+| 0.04 | 400 | 0.4228 | 0.9999 | 0.6731 | 0.6356 | 0.6851 | 0.0201 |
+| 0.04 | 800 | 0.4225 | 1.0000 (to 4 d.p.) | 0.6766 | 0.6363 | 0.6887 | 0.0165 |
+
+H_tilt: uniform law on pairs of k-sets with a fixed intersection size t, best t.
+
+**[proof/computation] Findings.**
+1. On these families every frequency is ≈ 0.40–0.42 < 1/2 and almost all pairs close, yet
+   H_ind(A∪B) < ln|F|. So the independent-pair entropy method cannot detect that F is not
+   union-closed: this is the Chase–Lovett barrier, seen exactly.
+2. The support gap ln|F∨F| − ln|F| is linear in n (about 0.017n–0.024n). The missing
+   unions are exponentially many, and are carried by atypical pairs.
+3. A one-parameter tilted coupling (condition on |A∩B| = t) gives H(A∪B) > ln|F| with a
+   linear margin (0.012n–0.019n). That certifies non-closure. So information about
+   atypical pairs is not a lower-order effect in the barrier regime: it is of order n.
+
+**[proof] Limit of any robust certificate.** F = 2^[n] ∖ {[n]} has every frequency
+(2^{n−1}−1)/(2^n−1) < 1/2, and F∨F = 2^[n], so ln|F∨F| − ln|F| ≈ 2^{−n}. Thus no inequality
+of the form ln|F∨F| − ln|F| ≥ c·n (or ≥ c) can hold under "all frequencies < 1/2" alone. The
+gap here is about 2δ, where δ = 1/2 − max frequency ≈ 2^{−n−1}. A proof must therefore have
+an exact component near the tight case (power sets) as well as a robust component (the
+entropy regime). The tilt certificate covers the robust regime on the barrier families; it
+does not cover the exact regime, because on 2^[n] ∖ {[n]} the only certificates are
+fine-tuned couplings.
+
+**Consequence for the plan.** Frankl splits into two parts that need different tools:
+- (R) the robust part: families far from tight, where order-n atypical-pair information
+  exists and a global tilted coupling can capture it;
+- (E) the exact part: families with max frequency 1/2 − δ, δ → 0, near power-set-like
+  structure.
+
+Step 2 will quantify (R): derive a chain-rule lower bound for H(A∪B) under the tilt
+w(A,B) ∝ e^{λ|A∩B|}, and determine whether its pointwise constant exceeds Jiang's C*.
+This is a method question, not a new conjecture.
