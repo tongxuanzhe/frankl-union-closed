@@ -3711,3 +3711,151 @@ into T, under a class of small difference that, in these examples, has only endp
 
 (F2) is open. A proof must explain why two free points can never be absorbed together, even though, as shown
 here, many can be absorbed one at a time.
+
+### 13.21 (F2) is false at k = 137; absorbable pairs, thresholds, and what survives  [proof + computation]
+
+This section settles (F2) negatively. It also shows that compatible free points (counterexamples to (F1)) occur
+far below k = 359, and it records the exact and heuristic thresholds for jointly absorbable sets.
+
+Throughout, X ⊆ W is *jointly absorbable* (for φ) if every pair inside S = T ∪ X fires into T. Subsets of an
+absorbable set are absorbable, so N(T) ≥ 2^{|X|} for any absorbable X.
+
+**Lemma 13.46 (covering form)** [proof]. Put A = W ∖ X. Then X is jointly absorbable for some complete φ closing T
+if and only if, for every class d, there is a c with
+
+  W ⊆ (A + c) ∪ (A + c − d).
+
+*Proof.* By per-class decoupling (Lemma 13.37) φ can be chosen class by class. With φ(d) = c, the d-pair firing
+w is {w − c, w − c + d}. No pair inside S fires w ∈ W exactly when, for every w ∈ W, w − c ∉ S or w − c + d ∉ S,
+that is, w ∈ (A + c) ∪ (A + c − d). (A = ℤ_k ∖ S. The pairs inside T are included, so closure is part of the
+statement.) ∎
+
+So T ∪ X is absorbed exactly when, in every direction d, W is covered by a translate of A ∪ (A − d), where
+|W| = |A| + |X|. The case X = {y} is Lemma 13.38.
+
+**Lemma 13.47 (pair class)** [proof]. If X = {y, y + e} is jointly absorbed by φ, then φ(e) ∉ {0, e}, and
+y + φ(e) ∈ T. That is, the class e needs a third-party option.
+
+*Proof.* The pair {y, y + e} lies in S and fires y + φ(e), which must lie in T. The endpoint options give y and
+y + e, both in X. ∎
+
+This is exactly the difference between compatible (Lemma 13.37(c), where the pair {y₁, y₂} is not involved) and
+jointly absorbable. In every near-miss found by the searches below (k = 51 to 127), the pair class was the only
+failing class, and K_T(e) = {0, e} there.
+
+**Lemma 13.48 (budget for absorbable pairs)** [proof]. Let φ absorb X = {y₁, y₂}, e = y₂ − y₁, and let b_φ be the
+number of classes with φ(d) ∉ {0, d}. Then the number of e-runs of W ∖ X is at most b_φ − (m − H) − 1.
+For prime k and n ≥ 3 this gives b_φ ≥ m − H + 2.
+
+*Proof.* Put D_i = (S − y_i) ∖ {0}.
+1. If φ(d) = 0 then d ∉ D_i, since otherwise {y_i, y_i + d} fires y_i. If φ(d) = d then −d ∉ D_i, since otherwise
+   {y_i − d, y_i} fires y_i.
+2. So D₁ ∪ D₂ meets each class with φ(d) ∈ {0, d} in at most one element. Hence |D₁ ∪ D₂| ≤ H + b_φ.
+3. (S − y₁) ∩ (S − y₂) = (S ∩ (S − e)) − y₁. With A = W ∖ X and r = |A ∩ (A − e)| this has
+   k − 2|A| + r elements. So |D₁ ∪ D₂| = 2|S| − (k − 2|A| + r) − 1 = k − r − 1.
+4. Hence r ≥ H − b_φ, and the number of e-runs of A is |A| − r ≤ (n − 2) − H + b_φ = b_φ − (m − H) − 1. ∎
+
+Since ±e both lie in D₁ ∪ D₂, step 2 re-proves Lemma 13.47.
+
+**Counterexample 13.49 to (F2)** [proof by verified example]. Take k = 137 (prime) and
+
+  T = [3, 63) ∪ {100, 105, 110, …, 135} ∪ {136},  |T| = 60 + 8 + 1 = 69 > 137/2,  X = {0, 131}.
+
+Define φ by:
+- φ(1) = φ(2) = 0;
+- φ(3) = 3 and φ(4) = 4;
+- φ(d) = 5 for 5 ≤ d ≤ 37, a third-party offset;
+- φ(d) = d for 38 ≤ d ≤ 68.
+
+Then T is closed, and every pair inside T ∪ {0, 131} fires into T. So X is jointly absorbable, and (F2) is
+**false**.
+
+The mechanism:
+- The comb C = {100, …, 135} is a +5 chain whose top 135 + 5 = 140 ≡ 3 lands on the start of the long run
+  I = [3, 63).
+- For 5 ≤ d ≤ 37, a pair {a, a + d} inside S has a + 5 ∈ T:
+  - for a ∈ I with a + d ∈ T, a ≤ 57, because [63, 100) is a gap of length 37;
+  - for a in the comb, or a = 131, a + 5 is the next tooth, or 136;
+  - for a = 0, 0 + 5 = 5 ∈ I.
+- The pair class is e = 131 − 137 = −6, class 6. It fires 131 + 5 = 136 ∈ T, as Lemma 13.47 requires.
+
+Verification:
+- `computations/verify_absorb.py` builds φ class by class and then enumerates every ordered pair of S directly;
+  0 pairs fire outside T;
+- `comb_family.cpp` (bitsets) and `maxN.cpp` agree;
+- `maxN.cpp` gives the freeable set {0, 131, 132} and max N(T) = 5 over all φ (family {∅, {0}, {131}, {0, 131},
+  {132}}).
+
+**The family behind it** (`comb_family.cpp`). Put
+
+  T = [3, 3 + L) ∪ {k − 2 − 5i : 0 ≤ i < j} ∪ {k − 1},  X = {0, k − 6}.
+
+The table gives, for each k, the largest |T| = m with X absorbable, over all j and L.
+
+| k | 61–75 | 77–95 | 97–115 | 117–135 | 137–155 | 157–175 | 177–195 | 197 |
+|---|---|---|---|---|---|---|---|---|
+| teeth j | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+| k − 2m | 7 | 5 | 3 | 1 | **−1** | **−3** | **−5** | **−7** |
+
+Every odd k from 61 to 197 was computed. The optimum is always j = ⌊(k + 23)/20⌋ and L = (k − 17)/2, so
+m = (k − 15)/2 + ⌊(k + 23)/20⌋. That this persists for all k ≥ 137 is a conjecture; only the computed range is
+claimed. So |T| − k/2 grows roughly like k/20, and jointly absorbable pairs are not confined to a neighbourhood of k/2.
+For k = 157 and 197 (j = 9, 11), `maxN.cpp` again gives freeable set {0, k − 6, k − 5} and max N(T) = 5.
+
+**Thresholds** (largest |T| admitting a jointly absorbable pair, over all T).
+
+| k | 13 | 17 | 19 | 21 | 23 | 25 | 27 | 29 | 31 |
+|---|---|---|---|---|---|---|---|---|---|
+| pairs | 3 | 4 | 5 | 8 | 7 | 8 | 10 | 10 | 11 |
+| triples | – | – | – | – | 3 | 4 | 5 | 6 | 7 |
+
+- These are exhaustive over all T up to rotation (`absorb_dens.cpp`).
+- `abs_indep.cpp` is an independent brute force: no rotation reduction, every c tested against every pair. It
+  agrees on the counts at k = 13, 17, 19 and 23, both at the threshold and one above. For example, at k = 23 it
+  finds 616 = 88 · 7 sets with 0 ∈ T at |T| = 7, and 0 at |T| = 8.
+- For prime k ≥ 17 the pair threshold is (k − 9)/2, and the triple threshold is (k − 17)/2 for 23 ≤ k ≤ 31.
+- Composite k can exceed this through subgroups (k = 21, 27).
+
+Above the exhaustive range, annealing with the pair fixed at {0, 1} (`anneal_pair.cpp`; WLOG for prime k by
+translation and dilation) gives lower bounds. These are heuristic, but the annealer reproduces the exact values at
+k = 31.
+- (k − 9)/2 at k = 37, 41, 43, 47 and 53. At k = 37–47, three annealing seeds at (k − 7)/2 found nothing.
+- (k − 7)/2 at k = 59 and 67. The k = 67 instance is T = [3, 28) ∪ {50, 55, 60, 65, 66}, X = {0, 61} in dilated
+  coordinates. It is the j = 4 member of the family above, which gives (k − 7)/2 for every odd k from 61 to 75.
+
+For an interval T = [0, m), the threshold is only ⌊(k − 3)/4⌋, verified for 13 ≤ k ≤ 61 (`interval_abs.cpp`).
+The structure that pushes absorbability past k/2 is a long run plus a short arithmetic comb.
+
+**Compatible free points occur much earlier than k = 359.** Annealing (`anneal_abs.cpp`) found two jointly free
+points with |T| = (k + 1)/2:
+- k = 51 (composite): T = {0,3,4,8,9,12,13,16,17,18,20,21,25,27,29,30,33,34,37,38,39,42,46,47,48,50}, with free
+  points 5 and 26;
+- k = 61 (prime): T = {1,4,5,6,7,9,13,17,18,19,21,25,26,29,30,33,34,37,38,41,42,43,45,46,49,50,53,54,55,57,58},
+  with free points 2 and 14.
+
+In direction 12 the k = 61 set T has four runs, and its free points are adjacent there. Both were checked by
+`phi_out.py` (explicit φ, direct pair enumeration), `verify_pair.cpp` and `maxN.cpp` (max N(T) = 3 in both).
+Further instances with |T| = (k + 1)/2 occur at k = 81, 83, 101 and 127. These were checked with one program
+only, `analyze_pair.py`.
+
+So the smallest k carrying a counterexample to (F1) lies between 35 and 51. The smallest prime one lies between
+37 and 61.
+
+**What survives.**
+- In every configuration examined, max N(T) is tiny:
+  - 3 at k = 51 and 61;
+  - 5 on the family at k = 137, 157 and 197.
+- (Q) (N(T) ≤ |W| + 1) and the counting lemma N(T) < N(∅) = k + 1 are untouched.
+- The blueprint (Ext) needs an absorbable set X with 2^{|X|} ≳ k. No absorbable triple with |T| > k/2 is known.
+
+The triple thresholds (k − 17)/2 behave like the pair thresholds (k − 9)/2 did at small k. The pair thresholds
+crossed k/2 only at k = 137, through a structure invisible to exhaustive search. So the absence of triples is
+**not** evidence that they cannot occur at larger k.
+
+**Corrected targets.**
+- **(F2) is false.** The dense-end statement that remains plausible is quantitative:
+  > **(Q-dense)** In a complete translation-invariant system, a closed T with |T| > k/2 has N(T) ≤ |W| + 1.
+- It suffices for the counting lemma at the dense end. It would follow from (F2), which is now refuted, so it
+  needs a new mechanism.
+- The search side should look for absorbable triples, and larger absorbable sets, in comb-type structures with
+  several offsets. Such a set with 2^{|X|} ≥ k + 1 would realise (Ext) at the dense end.
