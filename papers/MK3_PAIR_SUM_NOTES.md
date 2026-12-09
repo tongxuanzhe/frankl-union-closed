@@ -3295,3 +3295,175 @@ Neither is proved here. The multi-orbit and shared-atom designs of §13.16 are o
 (`q1_multi.cpp`: k ∈ {3, 5, 7}, up to six atom orbits, q ≤ 20, up to three targets per pair, 2,040 designs) found no failure of
 the analogue N(Z) ≤ #{rule-free subsets of the atoms outside B(Z)}. That is weak evidence, since random designs
 rarely have large closed sets.
+
+### 13.18 The dense complete case: at most one free point  [proof + computation; the general statement stays open]
+
+This section attacks the single proposition that §13.17 isolates at the dense end:
+
+> **(F1)** Let φ be a complete translation-invariant rule system on ℤ_k (k odd) and T a φ-closed set with
+> |T| = m > k/2. Then T has at most one free point.
+
+(F1) is still open. This section proves four things:
+- (F1) splits into independent conditions, one per difference class (Lemma 13.37);
+- those conditions have a clean form on the complement (Lemma 13.38);
+- (F1) holds when T is an arithmetic progression (Lemma 13.39);
+- (F1) holds when T has few betweenness classes, for prime k (Theorem 13.40).
+
+It also verifies (F1) exactly for every odd k ≤ 31, with two independent programs. Finally it records the structure
+the data show, which is stronger than (F1).
+
+Notation: H = (k−1)/2, W = ℤ_k ∖ T, n = |W| = k − m ≤ H, so m − H ≥ 1. A *class* is a pair ±d, d ∈ {1, …, H}.
+Recall that the pair {a, a+d} fires a + φ(d), and φ(−d) = φ(d) − d.
+
+**Lemma 13.37 (per-class decoupling)** [proof]. For a class d and y ∈ W put:
+- L_d(T) = T ∩ (T − d);
+- K_T(d) = {c : L_d(T) + c ⊆ T};
+- O(y, d) = {c ∈ K_T(d) : (y + d ∈ T ⇒ y + c ∈ T) and (y − d ∈ T ⇒ y − d + c ∈ T)}.
+
+Then:
+- (a) φ closes T ⟺ φ(d) ∈ K_T(d) for every class d;
+- (b) φ closes T and frees y ⟺ φ(d) ∈ O(y, d) for every d;
+- (c) φ closes T and frees both y₁ and y₂ ⟺ φ(d) ∈ O(y₁, d) ∩ O(y₂, d) for every d.
+
+*Proof.* By Lemma 13.33, each condition says that certain pairs fire into T:
+- for (a), the pairs inside T;
+- for (b), the pairs inside T ∪ {y}. Those with an end at y are {y, y+d} with y + d ∈ T, firing y + φ(d), and
+  {y−d, y} with y − d ∈ T, firing y − d + φ(d);
+- for (c), the pairs of (b) for y₁ and for y₂. The pair {y₁, y₂} is not involved.
+
+The pair {a, a+d} is governed by φ(d) alone, because φ(−d) = φ(d) − d names the same target. ∎
+
+So φ can be chosen class by class.
+- Call y **freeable** if every O(y, d) is non-empty.
+- Call y₁, y₂ **compatible** if every O(y₁, d) ∩ O(y₂, d) is non-empty.
+- **(F1) ⟺ no two freeable points of T are compatible.**
+
+The endpoint options 0 and d always lie in K_T(d).
+- *Hard class.* Call d hard for y if y ± d ∈ T. Then neither endpoint lies in O(y, d): c = 0 would fire y from
+  {y, y+d}, and c = d would fire y from {y−d, y}.
+- *Non-hard class.* Here an endpoint does lie in O(y, d). If y + d ∈ T, take d. If y − d ∈ T, take 0. If neither
+  holds, either endpoint works.
+
+Hence **y is freeable ⟺ every hard class of y has a third-party option in O(y, d)**.
+
+Write B(T) = {d : K_T(d) ⊄ {0, d}} for the *betweenness classes* and b = |B(T)|. They are the classes in which T
+admits a third-party rule.
+
+The soft classes of y are the classes of the elements of (W − y) ∖ {0}, and there are at most n − 1 of them. So y
+has at least H − (n − 1) = m − H hard classes. Hence:
+
+*Corollary.* A freeable point needs b ≥ m − H.
+
+**Lemma 13.38 (complement form)** [proof]. Write W_y = W ∖ {y}. Then:
+- c ∈ K_T(d) ⟺ W − c ⊆ W ∪ (W − d);
+- c ∈ O(y, d) ⟺ W − c ⊆ W_y ∪ (W_y − d).
+
+Equivalently, let Q_d = {−φ(d), d − φ(d)}: this is the pair that fires 0, and x + Q_d is the pair that fires x.
+Then:
+- T is closed ⟺ every pair x + Q_d with x ∈ W meets W;
+- y is free ⟺ every such pair meets W ∖ {y}.
+
+*Proof.* The d-pair firing w is {w − c, w − c + d}. It fires w ∈ W inside a set S exactly when both of its points lie
+in S. Apply this with S = T for K_T(d), and with S = T ∪ {y} for O(y, d), and use Lemma 13.37. ∎
+
+So freeability and compatibility ask a translate of W to fit inside a one-step thickening of W with one or two
+points removed.
+- For a hard class of y, W_y ∪ (W_y − d) = (W ∪ (W − d)) ∖ {y, y − d}.
+- Every statement here is invariant under the affine maps x ↦ ux + v (u a unit). They permute the classes and map
+  complete translation-invariant systems to complete translation-invariant systems.
+
+**Lemma 13.39 (arc lemma)** [proof]. Let T be an arithmetic progression {s, s+g, …, s+(m−1)g} whose step g is a
+unit, with m > k/2. Then T has no freeable point. In particular (F1) holds for T.
+
+*Proof.*
+1. Apply x ↦ g⁻¹(x − s). Now T = [0, m−1] and W = [m, k−1], an arc of n ≤ H consecutive points.
+2. Fix y = m + i ∈ W, 0 ≤ i ≤ n − 1. The class d = n is hard for y: the differences w − y (w ∈ W) lie in
+   [−(n−1), n−1], and ±n do not, since n ≤ H.
+3. For a hard class, Lemma 13.38 asks for c with W − c ⊆ A ∖ {y − n, y}, where A = W ∪ (W − n) = [m−n, m+n−1].
+4. A is an arc of 2n ≤ k − 1 points. So the run W − c of n consecutive points must be one of the sub-arcs
+   [m−n+j, m−1+j], 0 ≤ j ≤ n.
+5. The holes are y − n = m − n + i and y = m + i. A sub-arc with j ≤ i contains the first hole, and one with
+   j ≥ i + 1 contains the second.
+6. So O(y, n) = ∅, and y is not freeable. ∎
+
+**Theorem 13.40 (betweenness budget)** [proof]. Let y₁ ≠ y₂ be compatible freeable points of T, and e = y₂ − y₁.
+Then
+
+  |W ∖ (W + e)| ≤ b − (m − H).
+
+The left side counts the e-runs of W: the maximal runs w, w+e, w+2e, … inside W, where a full coset of ⟨e⟩ inside
+W counts as zero runs. Consequently:
+- if k is prime, then b ≥ m − H + 2;
+- so for prime k, (F1) holds for every T with b ≤ m − H + 1.
+
+*Proof.*
+1. Fix a common φ and put A_i = T − y_i. Then 0 ∉ A_i.
+2. Take a class d ∉ B(T). Then φ(d) ∈ {0, d}.
+   - If φ(d) = 0, then 0 ∈ O(y_i, d) forces y_i + d ∉ T. So d ∉ A₁ ∪ A₂.
+   - If φ(d) = d, then −d ∉ A₁ ∪ A₂ in the same way.
+3. So A₁ ∪ A₂ meets each non-B class in at most one element, and each B-class in at most two. Hence
+   |A₁ ∪ A₂| ≤ (H − b) + 2b = H + b.
+4. A₁ ∩ A₂ = (T ∩ (T − e)) − y₁. By inclusion–exclusion, |T ∩ (T − e)| = k − 2n + r, where r = |W ∩ (W − e)|.
+5. So |A₁ ∪ A₂| = 2m − (k − 2n + r) = k − r ≤ H + b, which gives r ≥ H + 1 − b.
+6. Therefore |W ∖ (W + e)| = n − r ≤ n − H − 1 + b = b − (m − H).
+7. Prime k. Then ⟨e⟩ = ℤ_k and ∅ ≠ W ≠ ℤ_k, so W has ρ ≥ 1 e-runs.
+   - If ρ = 1, W is an arc in the e-order. Then T is an e-progression and has no freeable point by Lemma 13.39.
+   - So ρ ≥ 2, and b ≥ m − H + 2. ∎
+
+For composite k, ρ = 0 is possible: W can be a union of cosets of ⟨e⟩. The data below show that freeable pairs do
+occur there, with e a non-unit.
+
+**Computation 13.41** [computation, exact, two independent programs]. `free_sep.cpp` works with bitmasks:
+- it computes K_T(d) and O(y, d) by Lemma 13.37;
+- it takes T up to rotation, keeping the smallest mask with bit 0 set.
+
+`free_check2.cpp` is written independently:
+- it tests every c ∈ ℤ_k against every pair of T ∪ {y₁, y₂} except {y₁, y₂};
+- it takes the lexicographically largest rotation as representative.
+
+The two programs agree on every count below. "Freeable distribution" counts the T (up to rotation) with exactly 1
+or exactly 2 freeable points. No T had more than 2.
+
+| k | T classes, \|T\| > k/2 | T with 1 freeable point | T with 2 freeable points | compatible pairs |
+|---|---|---|---|---|
+| 15 | 1,095 | 0 | 12 | 0 |
+| 17 | 3,855 | 16 | 0 | 0 |
+| 19 | 13,797 | 36 | 0 | 0 |
+| 21 | 49,939 | 66 | 36 | 0 |
+| 23 | 182,361 | 154 | 0 | 0 |
+| 25 | 671,091 | 360 | 160 | 0 |
+| 27 | 2,485,533 | 756 | 90 | 0 |
+| 29 | 9,256,395 | 1,456 | 0 | 0 |
+| 31 | 34,636,833 | 2,790 | 0 | 0 |
+
+So **(F1) holds for every odd k ≤ 31**. Further facts from the same runs:
+- *Prime k.* There is never more than one freeable point, compatible or not.
+- *Composite k.* The two freeable points always differ by a non-unit e: gcd(e, k) = 5, 7, 5, 9 for k = 15, 21, 25,
+  27, so ⟨e⟩ has order 3, 3, 5, 3. Every such pair is separated by a class lying in ⟨e⟩.
+  - For k = 15, 21 and 27 it is the class of e itself, and that is the only separating class.
+  - For k = 25 the class of 2e separates all 160 pairs. It is the only separating class in 80 of them. In 40 the
+    class of e also separates, and in the remaining 40 exactly one other class does.
+- *Freeable points only at the bottom of the window.* Every T with a freeable point has |T| ∈ {(k+1)/2, (k+3)/2}.
+  For example, k = 29 has 1,400 such T at |T| = 15 and 56 at |T| = 16.
+- *Coverage of Theorem 13.40.* Among the T with a freeable point, b ≤ m − H + 1 holds for 16/16 (k = 17), 18/36
+  (k = 19), 66/154 (k = 23) and 504/1456 (k = 29). For these T the theorem proves (F1) without computation. In
+  the data b ranges from 1 to 8.
+- *Near-compatible pairs* (`free_near.cpp`, prime k = 13, 17, 19). This counts the pairs y₁, y₂ ∈ W, freeable or
+  not, over all closed T with |T| > k/2. Every pair fails in **at least two** classes, never just one. The pairs
+  that fail in exactly two have W either an arithmetic progression or a union of two e-runs. Their two failing classes are
+  always {λe, (λ+1)e}: in e-coordinates with y₁ = 0, these are the classes z − y₁ and z − y₂ of a single point z
+  on the e-line.
+- *Arc lemma.* `arccheck.py` also checked Lemma 13.39 directly for every odd k ≤ 31 and every m > k/2.
+
+**What remains open, precisely.** Theorem 13.40 leaves the T whose betweenness count exceeds the budget by at least
+2. For these, W has at most b − (m − H) e-runs but is otherwise unconstrained. In the data, freeable T have W split
+into 3 to 6 runs in *every* direction, so W is not near an arithmetic progression. Hence neither the arc lemma nor
+Kneser-type stability alone will close the gap. The data suggest two sharper statements, both open:
+- **(F1-prime)** For prime k, a closed T with |T| > k/2 has at most one freeable point. This drops compatibility
+  entirely and is exact for k ≤ 31.
+- **(F1-coset)** For any odd k, two freeable points y₁, y₂ have y₂ − y₁ a non-unit, and some class inside
+  ⟨y₂ − y₁⟩ separates them.
+
+(F1-coset) implies (F1) at once, and it reduces (F1) to the cosets of a proper subgroup. The natural line of attack
+is to show that freeability at two points of one e-line forces a third-party option that Lemma 13.38 forbids in
+class 2e or e. This is where the effort should go next.

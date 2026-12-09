@@ -143,3 +143,20 @@ tsweep, COMPLETE=1, k = 15..19 all |T| > k/2; k = 21, 23 with |T| <= k/2 + 3: ma
 Singer (Thm 13.21): (Q) fails for T = {0}: k = 31: N = 32 > i(G[W]) = 31; k = 57: 128 > 57
 tight design k = 15, T = {0,1,2,3,5,6,10,11}, phi(1..7) = (0,0,3,4,5,5,0): direct enumeration N(T) = 2, N(empty) = 16, free point 12
 q1_multi (random Z_k-invariant multi-orbit designs, k in {3,5,7}, q <= 20, <= 3 targets): 2,040 designs, 0 failures of the (Q) analogue, 0 cases N(Z) > N(empty)
+
+== (F1) at most one free point, complete systems, |T| > k/2 (notes 13.18) ==
+free_sep / free_check2 (independent), T up to rotation; freeable-point distribution; compatible pairs
+k = 15: 1,095 T; 12 T with 2 freeable; compatible 0      | free_check2 agrees
+k = 17: 3,855 T; 16 T with 1; compatible 0               | agrees
+k = 19: 13,797 T; 36 T with 1; compatible 0              | agrees
+k = 21: 49,939 T; 66 with 1, 36 with 2; compatible 0     | agrees
+k = 23: 182,361 T; 154 with 1; compatible 0              | agrees
+k = 25: 671,091 T; 360 with 1, 160 with 2; compatible 0  | agrees (520 with a freeable point, 160 with 2)
+k = 27: 2,485,533 T; 756 with 1, 90 with 2; compatible 0 | agrees (846, 90)
+k = 29: 9,256,395 T; 1,456 with 1; compatible 0          | agrees (125 s)
+k = 31: 34,636,833 T; 2,790 with 1; compatible 0         | agrees (524 s)
+freeable pairs: gcd(y2 - y1, k) = 5, 7, 5, 9 (k = 15, 21, 25, 27); separating class: e (k = 15, 21, 27, only one), 2e (k = 25, all 160)
+|T| of T with a freeable point: (k+1)/2 or (k+3)/2 only
+Thm 13.40 coverage (b <= m - H + 1) among T with a freeable point: 16/16 (17), 18/36 (19), 66/154 (23), 504/1456 (29)
+free_near (prime k, all pairs in W): min failing classes 2; k=13 hist 2:18 3:270 4:1236 5:1416 6:432; k=17 2:40 ...; k=19 2:63 ...; two-class failures always {lambda e, (lambda+1) e}
+arccheck.py: arc lemma, odd k <= 31, all m > k/2: 0 violations
