@@ -3437,7 +3437,7 @@ or exactly 2 freeable points. No T had more than 2.
 | 31 | 34,636,833 | 2,790 | 0 | 0 |
 | 33 | 130,150,587 | 5,430 | 390 | 0 |
 
-So **(F1) holds for every odd k ≤ 33**. (The k = 33 row was added later; `free_sep` took 534 s.) Further facts from the same runs:
+So **(F1) holds for every odd k ≤ 33**. (The k = 33 row was added later: `free_sep` 534 s, `free_check2` 2,202 s, in agreement.) Further facts from the same runs:
 - *Prime k.* There is never more than one freeable point, compatible or not.
 - *Composite k.* The two freeable points always differ by a non-unit e: gcd(e, k) = 5, 7, 5, 9, 11 for k = 15, 21,
   25, 27, 33, so ⟨e⟩ has order 3, 3, 5, 3, 3. Every such pair is separated by a class lying in ⟨e⟩.

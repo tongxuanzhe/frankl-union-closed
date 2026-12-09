@@ -168,3 +168,4 @@ tworun_hard (hard / hard-with-option): k=61: n 212660/2116, i+1 157280/476, l-i 
 sigma_dist over all T / over T with a freeable point: k=17 max 6 / {1:16}; k=19 max 7 / {0:18, 2:18}; k=23 max 9 / {0:66, 2:66, 4:22}
 B-covered points (all hard classes in B) per T: k=17 up to 8, k=19 up to 9; freeable among them: at most 1
 k = 33 (free_sep, 534 s): 130,150,587 T; 5,430 with 1 freeable, 390 with 2; compatible 0; all 390 pairs e = 11, separated only by class 11; |T| in {17, 18}
+k = 33 free_check2 (2,202 s): 5,820 T with a freeable point, 390 with 2, max 2, compatible 0 -- agrees
