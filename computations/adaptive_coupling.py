@@ -66,7 +66,7 @@ def union_closed(F):
     return all((a | b) in S for a in F for b in F)
 
 
-def value2(P, Q, n):
+def value2(P, Q, n, indep=False):
     """Adaptive-coupling chain value W(P,Q) for A uniform on P, B uniform on Q
     (families of subsets of [n], bitmasks, identity order)."""
     P, Q = list(P), list(Q)
@@ -89,7 +89,7 @@ def value2(P, Q, n):
         lo, hi = max(0.0, x + y - 1), min(x, y)
         L = W11 - W10 - W01 + W00
         u = 1 / (1 + exp(L)) if L < 700 else 0.0
-        r = min(hi, max(lo, x + y - u))
+        r = x * y if indep else min(hi, max(lo, x + y - u))
         return (h(x + y - r) + r * W11 + (x - r) * W10 + (y - r) * W01
                 + (1 - x - y + r) * W00)
     return W(0, 0, 0)

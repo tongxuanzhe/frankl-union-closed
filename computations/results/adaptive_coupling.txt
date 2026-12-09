@@ -12,3 +12,16 @@ power set minus top (adaptive_coupling_sym.py n 0,...,n-1): V - ln N =
   independent sampling: Vind - ln N = -3.5e-01 ... -3.14 (no gain)
 Chase-Lovett families (eta=0.02): n=50,100,200: (V-lnN)/n = 0.00960, 0.01233, 0.01700;
   (Vind-lnN)/n = -0.160, -0.133, -0.085; support gap/n = 0.0446, 0.0383, 0.0327
+
+# §7 (explicit rules, kernel, sub-classes)
+ac_rules.py 4 (2303 families, max freq < 1/2, best order): positive gain for
+  opt 2303 (worst 0.056), greedy 2303 (worst 0.04666), split 2240, independent 1489
+greedy vs opt: power set minus top n=6..40: greedy/opt ~ 0.85 (e.g. n=40: 7.07e-13 vs 8.31e-13);
+  Chase-Lovett eta=0.02..0.1, n=40..120: greedy/opt ~ 0.89-0.95
+ac_kernel.py 4: greedy kernel d(x,y) has negative mass in 1645 of 2303 families (best order);
+  worst |neg|/pos = 0.593 at F=[0,1,2,4,15]; all negative events are off-diagonal with x=1 or y=1
+ac_battery.py: singletons, matchings, cycles, Fano lines (+empty, +full), K4 edges+empty: positive
+  gain whenever max freq < 1/2; zero gain only at max freq >= 1/2 (matching n=4, C4, Fano complements 0.571)
+ac_split.py 4: root split-then-independent fails on 19 of 2303 (worst -0.17249, power set minus top)
+ac_minlemma.py 2/3: W(P,Q) >= min(ln|P|,ln|Q|) fails (11000 of 65025 pairs at n=3); its support
+  shadow |PvQ| >= min(|P|,|Q|) fails too: P={{0},{0,1}}, Q={{1},{0,1}}

@@ -10,7 +10,7 @@ from functools import lru_cache
 def h(u):
     return 0.0 if u <= 0 or u >= 1 else -u * log(u) - (1 - u) * log(1 - u)
 
-def sym_value(n, S, indep=False):
+def sym_value(n, S, indep=False, greedy=False):
     S = sorted(set(S))
     def cnt(i, w):
         return sum(comb(n - i, s - w) for s in S if s >= w)
@@ -33,6 +33,8 @@ def sym_value(n, S, indep=False):
                 obj = lambda r: (h(x+y-r) + r*W11 + (x-r)*W10 + (y-r)*W01 + (1-x-y+r)*W00)
                 if indep:
                     W[i, wa, wb] = obj(x * y)
+                elif greedy:
+                    W[i, wa, wb] = obj(min(hi, max(lo, x + y - 0.5)))
                 else:
                     L = W11 - W10 - W01 + W00
                     u = 1 / (1 + exp(L)) if L < 700 else 0.0

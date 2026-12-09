@@ -216,3 +216,48 @@ analytic task, with no new auxiliary conjecture:
 Any c > C* would be a new record for Frankl; c = 1/2 would prove it. The natural first
 target is the root first-order bracket W(F_e, F_ē) − ln|F_e|, which already sufficed in
 every family checked.
+
+## 7. Step 2, continued: what an analytic proof of (M) must contain
+
+Data: `computations/results/adaptive_coupling.txt` (§7 block).
+
+**[computation] An explicit rule suffices on all data.** The greedy rule maximises the local
+union entropy at each step: r = clamp(x+y−½) to [max(0,x+y−1), min(x,y)]. It gives a strict
+gain on all 2303 families on 4 points with all frequencies < ½. It also captures about 85%
+of the optimal gain on 2^[n] ∖ {[n]} (n ≤ 40) and about 90% on Chase–Lovett families.
+For this rule,
+  V_G(F) − ln|F| = Σ_i E[d(x_i, y_i)],  d(x,y) = h(clamp(½; max(x,y), min(1,x+y))) − (h(x)+h(y))/2,
+with the expectation taken along the coupled process [proof: both marginals stay uniform].
+On the diagonal, d(q,q) ≥ 0 for every q. That is the configuration behind Jiang's ceiling, and
+it does not hurt here. d < 0 only when one frequency exceeds ½ and the other is nearer ½.
+On the data, every negative event is a forced bit (x = 1 or y = 1) on an off-diagonal pair,
+costing −h(y)/2. The worst ratio of negative to positive mass is 0.59 (4 points).
+
+**Consequence.** No pointwise (worst-case joint law) analysis of this kernel can work. At
+(x, 1) the loss −h(x)/2 is unavoidable, and this is the same boundary that forces Jiang's
+independent component. The negative mass is created only after a split, and the coupling
+decides to split knowing the future. A proof must therefore account at the split itself,
+which is exactly the first-order bracket of §6.
+
+**[computation] Two natural shortcuts fail.**
+- Split once, then sample independently: this fails on 19 of 2303 families, including
+  2^[n] ∖ {[n]}. The exact regime needs A ≈ B after the split; the robust regime needs
+  independence.
+- A two-family baseline W(P,Q) ≥ min(ln|P|, ln|Q|) is false, already in support form:
+  P = {{0},{0,1}}, Q = {{1},{0,1}}. So the bracket cannot be bounded from the pair
+  (F_{a1}, F_{a0}) alone. The global frequency hypothesis must enter.
+
+**The core, in its sharpest form found so far.** For an element e with frequency p_e,
+  W(F_e, F_ē) − ln|F_e| = ln((1−p_e)/p_e) − ℓ_e,  ℓ_e := ln|F_ē| − W(F_e, F_ē) ≥ 0,
+where ℓ_e is the information lost (in chain-rule nats) when a uniform member of F_ē is
+joined with an optimally coupled member of F_e.
+- **Union-closed families.** F_ē ∨ F_e ⊆ F_e forces ℓ_e ≥ ln((1−p_e)/p_e) for every e.
+- **Frankl.** The first-order route needs one e whose union loss is smaller than its
+  frequency deficit ln((1−p_e)/p_e).
+- **Injection.** ℓ_e = 0 is the classical case of an injection B ↦ A ∪ B from F_ē into
+  F_e. ℓ_e is its entropy relaxation: the injection may fail, by less than
+  ln((1−p_e)/p_e) nats on average.
+
+On all 2303 four-point families with all frequencies < ½, this first-order criterion
+already holds (§6). Proving it in general, with the frequency hypothesis used globally
+(over all e at once), is the open core. No new auxiliary conjecture is introduced.
