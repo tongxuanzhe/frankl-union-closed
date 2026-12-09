@@ -3714,6 +3714,8 @@ here, many can be absorbed one at a time.
 
 ### 13.21 (F2) is false at k = 137; absorbable pairs, thresholds, and what survives  [proof + computation]
 
+> (Q-dense) below is refuted in §13.22: dense sets can carry 13 jointly absorbable points (k = 7639).
+
 This section settles (F2) negatively. It also shows that compatible free points (counterexamples to (F1)) occur
 far below k = 359, and it records the exact and heuristic thresholds for jointly absorbable sets.
 
@@ -3897,3 +3899,118 @@ crossed k/2 only at k = 137, through a structure invisible to exhaustive search.
   needs a new mechanism.
 - The search side should look for absorbable triples, and larger absorbable sets, in comb-type structures with
   several offsets. Such a set with 2^{|X|} ≥ k + 1 would realise (Ext) at the dense end.
+
+### 13.22 (Ext) is realised: the quantitative lemma of §13.17 is false; (TF) is not  [proof by verified example + computation]
+
+This section answers the question left at the end of §13.21. Dense closed sets *can* carry many jointly
+absorbable points, enough to beat N(∅). But in the same design, sparser sets carry even more. So the counterexample
+refutes the *sufficient condition* of Reduction 13.32, and not (TF).
+
+**Exact thresholds by SAT** (`abs_sat.py`). The SAT formula has:
+- Boolean variables for T, X and the whole rule φ (p[d][c] for every class d and option c);
+- one clause per (a, d, c): ¬s_a ∨ ¬s_{a+d} ∨ ¬p[d][c] ∨ t_{a+c};
+- cardinality constraints on |T| and |X|;
+- X ⊇ {0, 1}, which is WLOG for prime k.
+
+It reproduces the exhaustive thresholds of §13.21 at k = 23, 29 and 31 (SAT at the threshold, UNSAT one above).
+New exact values, where UNSAT is a proof of non-existence:
+
+| k | 37 | 41 | 43 | 47 |
+|---|---|---|---|---|
+| largest \|T\| with an absorbable pair | 14 | 16 | 17 | 19 |
+| largest \|T\| with an absorbable triple | 8 | 11 | 11 | – |
+
+So the pair threshold is exactly (k − 9)/2 for prime 17 ≤ k ≤ 47. From k = 59 the comb family of Theorem 13.50
+goes beyond it.
+
+**Fixed-rule SAT** (`fixphi_sat.py`). Fix φ to a piecewise template:
+
+  φ = 0 on [1, a₁], φ(d) = d on [a₁+1, s−1], φ = s on [s, g], φ(d) = d on (g, H].
+
+The SAT problem in T and X then has only k·H clauses. Within s ≤ 6 it recovers Theorem 13.50 as the only template
+at k = 137, and with s ≤ 12 it finds no absorbable triple with |T| > k/2 at k = 137. With |T| = (k + 1)/2 it finds
+absorbable **triples** at:
+- k = 401 (a₁ = 4, s = 9, g = 94–96);
+- k = 451 and k = 501 (a₁ = 3, s = 7, g = 115–117).
+
+All were re-verified by direct enumeration. At k = 451 the set is (signed residues)
+
+  T = [4, 209] ∪ {−3, −10, −17, …, −115} ∪ {−2, −9} ∪ {−1},  X = {0, −8, −16}.
+
+**How it works** [analysis]. Under such a template, a point x ∈ X needs the following:
+- no point of S in x + [1, a₁] or in x − [a₁+1, s−1];
+- no point of S in x − (g, H]: a window that must fall in the long gap after I;
+- x + s ∈ T.
+
+Near 0 the T-points of the negative region form upward s-chains, {b, b+s, …, top}, whose tops lie in [−a₁, −1].
+So there are at most a₁ chains, one per residue −1, …, −a₁. A point of X ∖ {0} sits exactly s below the bottom of
+a chain, so |X| ≤ a₁ + 1.
+
+The chains that host a point of X must be short and staggered. The window forces the top of I down to
+x_min + H. The other chains are long, and they supply the density needed for |T| > k/2.
+
+**The staircase** (`staircase.cpp`, `staircase_check.py`). Given r, a₁ ≥ r, s = 2a₁ + 1 and g, put
+top = H − (r−1)(s+1), and:
+- I = [a₁+1, top];
+- hosting chains, for 1 ≤ i ≤ r − 1: {−i − ts : 0 ≤ t < i};
+- long chains, for r ≤ ρ ≤ a₁: {−ρ − ts : t ≥ 0, −ρ − ts ≥ −g};
+- T = I ∪ chains, and X = {0} ∪ {−i(s+1) : 1 ≤ i ≤ r − 1}.
+
+Smallest odd k with |T| > k/2 for which every pair of T ∪ X fires into T under the template φ (all pairs
+enumerated):
+
+| r | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | **13** | 14 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| k | 133 | 325 | 645 | 1017 | 1541 | 2093 | 2821 | 3553 | 4485 | 5397 | 6505 | **7625** | 8937 |
+| a₁ | 3 | 5 | 7 | 9 | 11 | 13 | 15 | 17 | 19 | 21 | 25 | 25 | 29 |
+
+So k ≈ 44 r². The pair case k = 133 is even smaller than Theorem 13.50's 137.
+
+**Counterexample 13.51 to the quantitative lemma** [proof by verified example, two independent programs]. Take
+k = 7639 (prime), r = 13, a₁ = 25, s = 51, g = 2221. Then:
+- the staircase T is closed, with |T| = 3820 > k/2;
+- its 13 points X = {0, −52, −104, …, −624} are jointly absorbable. Every subset of X can be added, so
+  N(T) ≥ 2¹³ = 8192;
+- the rule graph is complete, so N(∅) = k + 1 = 7640;
+- T has exactly 13 free points under this φ (`staircase_check.py --free`), so N(T) = 8192 exactly.
+
+Hence **N(T) > N(∅) for a closed T with |T| > k/2**. Checks:
+- `staircase.cpp` enumerates every ordered pair of S;
+- `staircase_check.py` (pure Python, written separately) checks class by class, and recomputes the free points;
+- negative control: g = 2300 gives 1,560 failing pairs.
+
+The same holds at k = 7625 (composite) and k = 8937 (r = 14).
+
+Consequently these are all **false**:
+- the quantitative lemma of §13.17, "closed T with |T| ≥ k/2 ⇒ N(T) < N(∅)", in 𝒯_k (k = 7639). So the
+  hypothesis of Reduction 13.32 fails, and that route to C in 𝒯_k is closed;
+- (Q) for |T| > k/2, and (Q-dense) of §13.21: N(T) = 8192 > |W| + 1 = 3820;
+- (P) in the complete case.
+
+The blueprint (Ext) of §13.17 is realised.
+
+**But this design does not violate (TF).**
+- With the *same* φ (a₁ = 25, s = 51, g = 2221), the staircase with r = 26 (no long chain) is a closed Z with
+  |Z| = 2819 < k/2. It has 26 jointly absorbable points (verified the same way), so N(Z) ≥ 2²⁶ > 8192 = N(T).
+- So T is not a top member. The top level of this design contains sparse sets. Its first level sum Λ(v₁) is
+  negative unless some dense closed set reaches N_max ≥ 2²⁶.
+- The mechanism points the same way. Shortening I relaxes the window and makes room for more hosting chains, so
+  in this construction sparser sets absorb more.
+
+The question asked by §13.17 ("can a base larger than half carry the star?") has answer **yes**. But the
+star is not on top. (Ext) was a necessary step towards a (TF) violation, not a sufficient one: §13.17 already
+required that the translates of T be the whole top family.
+
+**The corrected target for C in 𝒯_k.** Comparison with N(∅) is too weak. What is needed is comparison with
+the *best sparse set*:
+
+> **(Dom)** For every single-target rule system on ℤ_k and every closed T with |T| ≥ k/2, there is a closed Z
+> with |Z| < k/2 and N(Z) > N(T).
+
+(Dom) implies that every top member is sparse, hence Λ(v₁) < 0, hence (TF_tr) in 𝒯_k by Lemma 13.26. It holds in
+every example of §§13.20–13.22:
+- the comb family, where N(T) = 5 < N(∅);
+- the staircase, where 2¹³ < 2²⁶.
+
+It is open. A natural attack is to build Z from T by a *shrinking map*: cut the long run I, and re-host its
+chains, so that the number of absorbable points goes up.

@@ -10,7 +10,9 @@ Clause for every a, d, c:   not s_a  or  not s_{a+d}  or  not p[d][c]  or  t_{a+
 Symmetry: for prime k and r >= 2, translation and dilation make two points of X equal to 0 and 1 (default).
 With --anchor0 only 0 in X is fixed (valid for every odd k).
 
-Usage: abs_sat.py k m r [--anchor0] [--solver cadical195]
+Usage: abs_sat.py k m r [--anchor0] [--window N] [--solver cadical195]
+With --window N, phi(d) is restricted to options within distance N of an endpoint 0 or d (an incomplete search;
+UNSAT then proves nothing about unrestricted phi).
 Prints SAT with T, X and phi (then re-verifies by direct enumeration), or UNSAT.
 """
 import sys, argparse
@@ -20,7 +22,7 @@ from pysat.solvers import Solver
 
 ap = argparse.ArgumentParser()
 ap.add_argument('k', type=int); ap.add_argument('m', type=int); ap.add_argument('r', type=int)
-ap.add_argument('--anchor0', action='store_true'); ap.add_argument('--solver', default='cadical195')
+ap.add_argument('--anchor0', action='store_true'); ap.add_argument('--window', type=int, default=-1); ap.add_argument('--solver', default='cadical195')
 A = ap.parse_args(); k, m, r = A.k, A.m, A.r; H = (k - 1) // 2
 pool = IDPool()
 t = [pool.id(('t', i)) for i in range(k)]
@@ -31,8 +33,9 @@ cl = []
 for i in range(k):
     cl += [[-t[i], -x[i]], [-s[i], t[i], x[i]], [-t[i], s[i]], [-x[i], s[i]]]
 for d in range(1, H + 1):
-    cl.append([p[d][c] for c in range(k)])
-    for c in range(k):
+    allowed = [c for c in range(k) if A.window < 0 or min(min(c, k - c), min((c - d) % k, (d - c) % k)) <= A.window]
+    cl.append([p[d][c] for c in allowed])
+    for c in allowed:
         for a in range(k):
             cl.append([-s[a], -s[(a + d) % k], -p[d][c], t[(a + c) % k]])
 cl.append([x[0]])
