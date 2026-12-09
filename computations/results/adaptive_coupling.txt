@@ -1,0 +1,14 @@
+# Adaptive-coupling entropy method (PARADIGM_SHIFT.md §6). Floating point; DP closed form
+# checked against a 2000-point grid search (difference <= 1.6e-8) and general vs symmetric DP
+# (difference 0 on 32 families).
+union-closed families on [4]: max V - ln N = 4.4e-16                (sanity: must be <= 0)
+ac_scan.py 3 / 4: families with max freq < 1/2 and no gain (every order): 0 / 0
+ac_root.py 3: 16 families with max freq < 1/2; min_F max_e [W(F_e,F_note) - ln|F_e|] = ln(4/3) = 0.28768, at 2^[3] minus [3]
+ac_root.py 4: 2303 families with max freq < 1/2; min = ln(8/7) = 0.13353, at 2^[4] minus [4]
+ac_S.py 3: statement S (some e with W(F_e,F_note) >= ln|F_note|, any family) fails on 1 of 247 families: [0,1,2,4,7], value -0.0589
+ac_climb.py 5 (2 annealing runs, identity order): smallest gain found 1.29e-2 (max freq 0.4615); no failure
+power set minus top (adaptive_coupling_sym.py n 0,...,n-1): V - ln N =
+  n=4 5.600e-02, n=6 1.382e-02, n=8 3.444e-03, n=12 2.150e-04, n=16 1.344e-05, n=24 5.249e-08
+  independent sampling: Vind - ln N = -3.5e-01 ... -3.14 (no gain)
+Chase-Lovett families (eta=0.02): n=50,100,200: (V-lnN)/n = 0.00960, 0.01233, 0.01700;
+  (Vind-lnN)/n = -0.160, -0.133, -0.085; support gap/n = 0.0446, 0.0383, 0.0327

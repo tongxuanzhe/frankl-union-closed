@@ -154,3 +154,65 @@ fine-tuned couplings.
 Step 2 will quantify (R): derive a chain-rule lower bound for H(A∪B) under the tilt
 w(A,B) ∝ e^{λ|A∩B|}, and determine whether its pointwise constant exceeds Jiang's C*.
 This is a method question, not a new conjecture.
+
+## 6. Step 2: the fully adaptive coupling method (December 2026)
+
+**Where the walls are.** Jiang's ceiling C* ≈ 0.38289 (his Prop. 4.1) is proved only for the
+pointwise product reduction (K)–(M): one independent rule and one shared-randomness rule,
+with the dependent kernel bounded by a product ψ(x)ψ(y). He states that it "does not exclude
+stronger estimates from other entropy arguments or from global couplings". Chase–Lovett's ψ
+applies only to independent sampling. So the entropy tool is exhausted only in these two
+classes.
+
+**The method.** Fix an element order. Sample A and B coordinate by coordinate. Given the
+prefixes a = A_{<i}, b = B_{<i}, draw (A_i, B_i) from any coupling of Bern(x(a)) and
+Bern(y(b)), where x(a) is the conditional frequency of element i among members with prefix a.
+Then A and B are each uniform on F, and for Z = A ∪ B,
+H(Z) ≥ Σ_i H(Z_i | A_{<i}, B_{<i}). Let V(F) be the maximum of the right side over all
+adaptive couplings. It is computed exactly by a dynamic programme: each step is concave in
+r = P(A_i = B_i = 1) and is solved in closed form (`computations/adaptive_coupling.py`;
+symmetric version `adaptive_coupling_sym.py`).
+
+**[proof] Basic facts.**
+1. V(F) ≥ ln|F|: take A = B.
+2. If F is union-closed then V(F) ≤ H(Z) ≤ ln|F|.
+3. Hence the method proves "some frequency ≥ c" exactly when every family with all
+   frequencies < c has V(F) > ln|F| for some order. Independent sampling (Gilmer) and
+   Jiang's rules are special cases of this method, but their analyses are not.
+
+**[proof] First-order formula.** Start from the diagonal coupling A = B. At a node a
+(prefix), with F_{a1} and F_{a0} its two children, move mass ε from (1,1) and from (0,0) to
+(1,0) and (0,1). Then
+  dV/dε = 2 · P(reach a) · ( W(F_{a1}, F_{a0}) − ln|F_{a1}| ),
+where W(P,Q) is the adaptive chain value for A uniform on P and B uniform on Q.
+Proof: the union bit gains h′(x) = ln|F_{a0}| − ln|F_{a1}|, and the continuation changes
+by 2W(F_{a1},F_{a0}) − ln|F_{a1}| − ln|F_{a0}|. For union-closed F, F_{a1} ∨ F_{a0} ⊆ F_{a1},
+so the bracket is ≤ 0. The bracket is therefore exactly the entropy shadow of the local
+closure condition F_{a1} ∨ F_{a0} ⊆ F_{a1}.
+
+**[computation] Findings.** Data: `computations/results/adaptive_coupling.txt`.
+- **No barrier below 1/2 at small size.** Every family on ≤ 4 points with all frequencies
+  < 1/2 has V(F) > ln|F|; this was checked exhaustively, over all 2303 such families on
+  4 points. Already the root first-order gain is positive for some e. The minimum of
+  max_e [W(F_e, F_ē) − ln|F_e|] is attained at 2^[n] ∖ {[n]}, with value ln(2^{n−1}/(2^{n−1}−1)).
+  Annealing on 5 points found no failure (smallest gain 0.0129).
+- **The exact regime is seen.** On 2^[n] ∖ {[n]}, V − ln|F| is about 0.88·2^{−n}, close to the
+  full support gap ln(2^n/(2^n−1)). Independent sampling is negative by order n.
+- **The barrier regime is seen.** On Chase–Lovett families V − ln|F| is linear in n, while
+  independent sampling is negative.
+- **The method is not complete.** For example, {{a},{b}} is not union-closed but has
+  V = ln|F|. Its maximum frequency is exactly 1/2, so this does not affect the
+  frequency question.
+- A tested strengthening, (S): "every family has e with W(F_e, F_ē) ≥ ln|F_ē|", is
+  **false**: F = {∅, {0}, {1}, {2}, {0,1,2}}. Recorded, not pursued.
+
+**Status.** Unlike the independent rule (wall at ψ) and the pointwise rule (wall at C*), no
+wall below 1/2 has been found for the adaptive method. The open core is therefore a single
+analytic task, with no new auxiliary conjecture:
+
+> (M) lower-bound V(F) − ln|F| from frequency information alone, for families with all
+> frequencies < c, for some c > C*.
+
+Any c > C* would be a new record for Frankl; c = 1/2 would prove it. The natural first
+target is the root first-order bracket W(F_e, F_ē) − ln|F_e|, which already sufficed in
+every family checked.
