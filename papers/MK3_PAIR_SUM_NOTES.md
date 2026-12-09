@@ -3435,12 +3435,14 @@ or exactly 2 freeable points. No T had more than 2.
 | 27 | 2,485,533 | 756 | 90 | 0 |
 | 29 | 9,256,395 | 1,456 | 0 | 0 |
 | 31 | 34,636,833 | 2,790 | 0 | 0 |
+| 33 | 130,150,587 | 5,430 | 390 | 0 |
 
-So **(F1) holds for every odd k ≤ 31**. Further facts from the same runs:
+So **(F1) holds for every odd k ≤ 33**. (The k = 33 row was added later; `free_sep` took 534 s.) Further facts from the same runs:
 - *Prime k.* There is never more than one freeable point, compatible or not.
-- *Composite k.* The two freeable points always differ by a non-unit e: gcd(e, k) = 5, 7, 5, 9 for k = 15, 21, 25,
-  27, so ⟨e⟩ has order 3, 3, 5, 3. Every such pair is separated by a class lying in ⟨e⟩.
-  - For k = 15, 21 and 27 it is the class of e itself, and that is the only separating class.
+- *Composite k.* The two freeable points always differ by a non-unit e: gcd(e, k) = 5, 7, 5, 9, 11 for k = 15, 21,
+  25, 27, 33, so ⟨e⟩ has order 3, 3, 5, 3, 3. Every such pair is separated by a class lying in ⟨e⟩.
+  - For k = 15, 21, 27 and 33 it is the class of e itself, and that is the only separating class. At k = 33
+    all 390 pairs have e = 11.
   - For k = 25 the class of 2e separates all 160 pairs. It is the only separating class in 80 of them. In 40 the
     class of e also separates, and in the remaining 40 exactly one other class does.
 - *Freeable points only at the bottom of the window.* Every T with a freeable point has |T| ∈ {(k+1)/2, (k+3)/2}.
@@ -3467,3 +3469,122 @@ Kneser-type stability alone will close the gap. The data suggest two sharper sta
 (F1-coset) implies (F1) at once, and it reduces (F1) to the cosets of a proper subgroup. The natural line of attack
 is to show that freeability at two points of one e-line forces a third-party option that Lemma 13.38 forbids in
 class 2e or e. This is where the effort should go next.
+
+### 13.19 Counting free points by sumsets  [proof + computation; (F1) stays open]
+
+§13.18 bounds pairs of free points. This section bounds *all* free points of one rule system at once, using
+Cauchy–Davenport, Vosper and Kneser. It then isolates the next structural step, the two-run lemma, which is verified
+far beyond the exhaustive range but not yet proved.
+
+Fix a complete translation-invariant φ closing T, |T| = m > k/2. Notation:
+- F = F_φ is the set of free points, r = |F|. By Lemma 13.33, N(T) = #{X ⊆ F jointly free} ≤ 2^r;
+- Z₀ is the basin of 0 (Cor. 13.34), and R_φ = ℤ_k ∖ ({0} ∪ Z₀) is the *non-basin set*;
+- b_φ is the number of classes where φ(d) ∉ {0, d}. Then b_φ ≤ b.
+
+**Theorem 13.42 (sumset bound)** [proof].
+- (a) T − F ⊆ R_φ, and |R_φ| ≤ H + b_φ.
+- (b) Prime k: r ≤ |R_φ| − m + 1. If moreover r ≥ 2 and |T − F| ≤ k − 2, then r ≤ |R_φ| − m. In particular,
+  r ≥ 2 forces |R_φ| ≥ m + 2 and b_φ ≥ m − H + 2.
+- (c) Any odd k. Let P be the stabiliser of T − F. Then:
+  - F lies in P-cosets contained in W, that is, F ∩ (T + P) = ∅;
+  - |F + P| ≤ |R_φ ∖ P| − |T + P| + |P|.
+
+  If P = {0}, the bound of (b) holds: r ≤ |R_φ| − m + 1.
+
+*Proof.*
+- (a) Let y ∈ F. By Cor. 13.34, T − y avoids Z₀, and 0 ∉ T − y because y ∉ T. Take an endpoint class d (φ(d) = 0
+  or φ(−d) = 0). Then one of ±d lies in Z₀. So R_φ contains at most one element of each endpoint class and at
+  most two of each other class, which gives |R_φ| ≤ H + b_φ.
+- (b) T − F = T + (−F) ⊆ R_φ, and |R_φ| ≤ k − 1.
+  - Cauchy–Davenport: m + r − 1 ≤ |T − F| ≤ |R_φ|, which is the first bound.
+  - Suppose r ≥ 2 and |T − F| = m + r − 1 ≤ k − 2. Vosper's theorem makes T an arithmetic progression, with unit
+    step since k is prime. Lemma 13.39 then says T has no freeable point, which contradicts r ≥ 2. So
+    |T − F| ≥ m + r.
+- (c) Kneser: |T − F| ≥ |T + P| + |F + P| − |P|.
+  - T − F is P-periodic and misses 0, so it misses P. Hence T − F ⊆ R_φ ∖ P, which gives the inequality.
+  - If y ∈ F ∩ (T + P), say y = t + p, then t − y = −p ∈ (T − F) ∩ P, a contradiction. ∎
+
+Remarks.
+- Theorem 13.40 is the case r = 2 of (b), stated with b in place of |R_φ| − H. The new content is that (b)
+  bounds every r.
+- For the counting lemma of §13.17 in the complete case, N(T) ≤ 2^r ≤ 2^{|R_φ| − m + 1}. So N(T) < N(∅) = k + 1
+  holds as soon as |R_φ| − m + 1 < log₂(k + 1).
+- (c) is the dichotomy behind the composite data of Computation 13.41. Either the sumset T − F is aperiodic and
+  the prime-case bound holds, or F lives in cosets of a proper subgroup P that avoid T + P.
+
+**The excess cannot be bounded alone** [computation]. Write σ = b − (m − H). Over *all* T with |T| > k/2, σ
+reaches H − 2: 6 at k = 17, 7 at k = 19, 9 at k = 23 (`bdist`, exhaustive). Over the T that have a freeable
+point, σ ∈ {1} (k = 17), {0, 2} (k = 19) and {0, 2, 4} (k = 23). So Theorem 13.42 needs structural input beyond
+counting classes.
+
+**A natural candidate fails** [computation]. "At most one y ∈ W has all its hard classes in B" is false:
+- k = 17 has T with 2, 3, 4 and 8 such points;
+- k = 19 has up to 9;
+- yet at most one of them is ever freeable.
+
+So uniqueness lives in the finer option sets O(y, d), not in which classes are betweenness classes.
+
+**Two-run lemma** [conjecture; exhaustive check for every odd k ≤ 81]. *If W is the union of two runs of a
+unit step g, then T has no freeable point.*
+
+`tworun` and `tf3` check it over all two-run configurations, for every odd k ≤ 81: run lengths a, b, gaps p, q,
+and every y ∈ W. The check comes with an explicit certificate. Scale so that g = 1, let y be at offset i in a run
+of length ℓ, and let n = |W|. Then one of the four classes n, i + 1, ℓ − i, H is hard for y and has
+O(y, d) = ∅. Data on the four candidates:
+- in every configuration at least one of them is hard;
+- the half-step class H (2H ≡ −1, i.e. d = −g/2) has *never* had an option when it is hard. It is hard for about
+  75% of the points;
+- the other three each have rare exceptions (hard with an option), covered by the remaining candidates.
+
+The single-run case is Lemma 13.39, where the certificate is the class n.
+
+**Lemma 13.43 (half-step class, separated case)** [proof]. Let W = I₁ ∪ I₂ be two runs of step 1, of lengths
+ℓ₁, ℓ₂, and let y ∈ I₁ be at offset i. Let δ = (k+1)/2, so 2δ = 1 and ±δ is the class H.
+
+Multiply by 2. Then each I_j becomes a run Iⱼ* of step 2, and Ãⱼ = Iⱼ* ∪ (Iⱼ* − 1) is a solid arc of 2ℓⱼ
+points. Assume that Ã₁ and Ã₂ are separated by at least two points on both sides. If the class H is hard for y,
+then O(y, H) = ∅.
+
+*Proof.*
+1. After doubling, H is the class 1 and y* = 2y. Hardness says y* ± 1 ∉ W*.
+2. By Lemma 13.38 we need c with W* − c ⊆ (Ã₁ ∪ Ã₂) ∖ {y* − 1, y*}.
+3. The two holes are consecutive points of Ã₁. They cut Ã₁ into solid pieces of 2i and 2ℓ₁ − 2i − 2 points.
+4. A run of step 2 cannot cross two consecutive holes, nor a gap of two or more points. So each of
+   I₁* − c (span 2ℓ₁ − 1) and I₂* − c (span 2ℓ₂ − 1) lies in one piece. The pieces are the two parts of Ã₁ and
+   the arc Ã₂ of 2ℓ₂ points.
+5. Both parts of Ã₁ are shorter than 2ℓ₁ − 1, so I₁* − c ⊆ Ã₂. This forces ℓ₁ ≤ ℓ₂.
+6. If I₂* − c lies in a part of Ã₁, then 2ℓ₂ − 1 ≤ 2ℓ₁ − 2, so ℓ₂ < ℓ₁. Contradiction.
+7. If I₂* − c also lies in Ã₂, then W* lies in a window of 2ℓ₂ points. Then Ã₁ ∪ Ã₂ lies in a window of
+   2ℓ₂ + 1 < 2ℓ₁ + 2ℓ₂ points, so the two arcs overlap. This contradicts the separation. ∎
+
+In the remaining *overlapping case*, Ã₁ and Ã₂ meet or come within one point of each other. This happens exactly
+when W has two points at distance δ − 1, δ or δ + 1. It is the majority of configurations: at k = 41 the class H
+is hard in 19,380 separated and 28,500 overlapping cases (`caseA`). The data say H has no option there either, but
+the argument above does not cover it. It needs the interleaving of I₁* and I₂* inside one solid arc.
+
+*Consequences once the two-run lemma is proved* [proof, conditional on it]. Prime k, r ≥ 2.
+- r = 2. Here T − F = (T ∪ (T − e)) − y₁, and its size is m + ρ_e, where ρ_e is the number of e-runs of W. Two
+  runs are excluded, so ρ_e ≥ 3 and |R_φ| ≥ m + 3.
+- r ≥ 3. Suppose |T − F| = m + r and 7 ≤ m + r ≤ k − 4. The Hamidoune–Rødseth theorem puts T inside a
+  progression of length m + 1 with unit step. Then W is an arc of n − 1 points plus one point, which has at most
+  two runs, and T has no freeable point. So |T − F| ≥ m + r + 1.
+- Together: r ≤ max(2, |R_φ| − m − 1), and r ≥ 2 needs |R_φ| ≥ m + 3.
+
+Among the T with a freeable point, σ ≤ 2 already holds at:
+- k = 19: 36/36;
+- k = 23: 132/154 (`bdist`).
+
+So the two-run lemma would settle (F1) for all of these by proof alone, against 18/36 and 66/154 today.
+
+**Where this leaves (F1).** The proved bounds are:
+
+  r ≤ |R_φ| − m + 1, and r ≤ |R_φ| − m once r ≥ 2 (prime k).
+
+In the data (k ≤ 29), freeable W have at least three runs in every direction. So equality-type inverse theorems
+(Vosper, Hamidoune–Rødseth) can push the bound down by one step each, but not to r ≤ 1. What is missing is an inequality
+of the form
+
+  |R_φ| ≤ m + (something forced by the option sets),
+
+that is, a bound on the non-basin set in terms of T. The data say it should be sharp: no T with |T| > k/2
+(k ≤ 31) has two compatible free points.

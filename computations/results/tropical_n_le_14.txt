@@ -160,3 +160,11 @@ freeable pairs: gcd(y2 - y1, k) = 5, 7, 5, 9 (k = 15, 21, 25, 27); separating cl
 Thm 13.40 coverage (b <= m - H + 1) among T with a freeable point: 16/16 (17), 18/36 (19), 66/154 (23), 504/1456 (29)
 free_near (prime k, all pairs in W): min failing classes 2; k=13 hist 2:18 3:270 4:1236 5:1416 6:432; k=17 2:40 ...; k=19 2:63 ...; two-class failures always {lambda e, (lambda+1) e}
 arccheck.py: arc lemma, odd k <= 31, all m > k/2: 0 violations
+
+== notes 13.19: two-run lemma, excess sigma ==
+tworun_check: every odd k <= 81, every two-run W (unit step), every y in W: some class in {n, i+1, l-i, H} is hard with no option ("none" count 0)
+  e.g. k=61 (332,630 points): first killer n 210,544, i+1 64,440, l-i 56,570, H 1,076; k=81 (1,055,340 points): n 675,590, i+1 197,474, l-i 179,036, H 3,240
+tworun_hard (hard / hard-with-option): k=61: n 212660/2116, i+1 157280/476, l-i 157280/476, H 251720/0; no point with none of the four hard (k = 11, 21, 31, 41, 61)
+sigma_dist over all T / over T with a freeable point: k=17 max 6 / {1:16}; k=19 max 7 / {0:18, 2:18}; k=23 max 9 / {0:66, 2:66, 4:22}
+B-covered points (all hard classes in B) per T: k=17 up to 8, k=19 up to 9; freeable among them: at most 1
+k = 33 (free_sep, 534 s): 130,150,587 T; 5,430 with 1 freeable, 390 with 2; compatible 0; all 390 pairs e = 11, separated only by class 11; |T| in {17, 18}
