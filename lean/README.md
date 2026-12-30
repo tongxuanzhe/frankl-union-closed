@@ -1,5 +1,9 @@
 # Lean 4 sources
 
+The [stable-families modules](stable-families/) use Lean 4 v4.36.0-rc1 and a pinned Mathlib checkout. See the [replay instructions](stable-families/README.md) and [coverage table](../papers/stable-families/stable-families.pdf).
+
+## Standalone files
+
 Toolchain pinned to **Lean 4 v4.36.0**. Every file is standalone (no Mathlib
 dependency unless stated) and must compile with bare `lean <file>.lean`
 exiting 0, with no `sorry`/`admit` and `#print axioms` reporting only

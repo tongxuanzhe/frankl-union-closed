@@ -1,0 +1,8 @@
+ratio test 2 9793362037/100000000000 sign 1
+ratio test 2 4896681019/50000000000 sign -1
+ratio test 7 235927927/800000000 sign 1
+ratio test 7 7372747719/25000000000 sign -1
+quarter estimates and mask information passed
+rational grid 200 50 10000000000 nodes 202 checks 816
+minimum certified slack and (1000t, 50z, 2000tau, 1000lambda) (Fraction(678497192249, 800000000000000), 470, 21, 2940, 84)
+all scalar certificates passed

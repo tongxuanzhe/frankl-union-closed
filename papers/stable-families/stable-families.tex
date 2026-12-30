@@ -1,0 +1,1810 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=28mm,headheight=14pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\usepackage{fancyhdr}
+\usepackage[unicode,bookmarksnumbered=true]{hyperref}
+\definecolor{petrol}{RGB}{10,76,83}
+\definecolor{ink}{RGB}{23,43,64}
+\hypersetup{colorlinks=true,linkcolor=petrol,citecolor=petrol,urlcolor=petrol,
+ pdftitle={Stable families and entropy growth in the union-closed sets problem},
+ pdfauthor={Xuanzhe Tong},pdfsubject={Extremal set theory and discrete entropy},
+ pdfkeywords={Frankl conjecture, union-closed sets, stable families, entropy, Lean 4}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\scshape Stable families and entropy growth}
+\fancyhead[R]{\small X. Tong}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{1pt}
+\setlength{\emergencystretch}{1.5em}
+\setcounter{tocdepth}{1}
+\raggedbottom
+\clubpenalty=8000 \widowpenalty=8000
+\allowdisplaybreaks[1]
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\F}{\mathcal F}
+\newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\D}{\mathcal D}
+\newcommand{\V}{\mathcal V}
+\newcommand{\W}{\mathcal W}
+\newcommand{\C}{\mathcal C}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\bb}{\overline}
+\newcommand{\st}{\mathbin{\star}}
+\newcommand{\comp}[1]{\overline{#1}}
+\newcommand{\ph}{\varphi}
+\newcommand{\longref}[2]{\href{https://github.com/long-mathematics/frankl-union-closed-sets/blob/015c273b971ed0a51c577d5409a70694ca3b2e44/research/full-conjecture/union-products/#1.md}{#2}}
+\newcommand{\repo}{\href{https://github.com/tongxuanzhe/frankl-union-closed}{\texttt{tongxuanzhe/frankl-union-closed}}}
+\begin{document}
+\begin{center}
+{\small\scshape\color{petrol} Research manuscript \quad $\cdot$ \quad 31 December 2026}\\[13pt]
+{\huge\bfseries\color{ink} Stable families and entropy growth\\[4pt] in the union-closed sets problem\par}
+\vspace{11pt}
+{\large Xuanzhe Tong}\\[2pt]
+{\small Independent researcher}
+\end{center}
+\thispagestyle{plain}
+\begin{abstract}
+A local approach to Frankl's conjecture compares a union-closed family with random families stable under adjoining its members. We disprove Long's one-sample comparison on 98 points. Every auxiliary family is union-closed, and all the pointwise inequalities are strict. For the same example the mean logarithmic size of the product of two independent auxiliary families is at least 35 bits, whereas the reference family has logarithmic size less than 21.
+
+We study restrictions obtained by taking complements of unions of whole blocks indexed by a down-set. Adding the label entropy restores the comparison for at most two nonfree nonsingleton blocks. Three can already prevent it. We prove a second half-frequency criterion for blocks of maximal retention probability. When every nonsingleton block has retention probability at most one quarter, we prove a quantitative increase in mean log size under the two-sample product. The proof yields a truncated form of Reimer's inequality in which all frequencies up to $0.09793$ can be omitted, or up to $0.29490$ when no frequency exceeds one half. The general conjecture remains open.
+\end{abstract}
+\noindent{\small\textbf{Keywords.} Union-closed families, entropy, stable restrictions, compression, formal verification.\\
+\textbf{2020 Mathematics Subject Classification.} 05D05, 05D40, 94A17.}
+
+\begingroup
+\small
+\renewcommand{\contentsname}{Contents}
+\makeatletter
+\renewcommand*\l@section{\vspace{1.4pt}\@dottedtocline{1}{0pt}{1.85em}}
+\makeatother
+\tableofcontents
+\endgroup
+\vspace{9pt}
+\noindent{\small\textit{Reproducibility.} The attached source archive includes the Lean proofs and exact checks.}
+\clearpage
+\section{Introduction}\label{s:intro}
+A finite family $\F$ of distinct subsets of a finite ground set is \emph{union-closed} if $X\cup Y\in\F$ whenever $X,Y\in\F$. Write $p_i(\F)$ for the proportion of its members containing $i$. Frankl's conjecture asserts that if $\bigcup\F\ne\varnothing$, some $p_i(\F)\ge 1/2$. We call such an element abundant. All families from which we sample are nonempty. We use $\log=\log_2$ and $\ln$ for the natural logarithm. Entropies are in bits unless specified otherwise. Write $h$ for binary entropy and put $0\log 0=0$.
+
+For families on the same ground set put
+\[
+ \A\vee\B=\{a\cup b:a\in\A,\ b\in\B\},\qquad
+ \A\wedge\B=\{a\cap b:a\in\A,\ b\in\B\}.
+\]
+These are sets of distinct outputs. A family $\W$ is stable under $\A$ if $\W\vee\A\subseteq\W$. Suppose that $\A$ is union-closed, contains $\varnothing$, and has union $U\ne\varnothing$. Let $\W$ be a random union-closed family on $U$ stable under $\A$. Long \cite{transfer} asked whether
+\begin{equation}\label{eq:one}
+ p_i(\A)+\E p_i(\W)<1\quad(i\in U)
+ \quad\Longrightarrow\quad
+ \E\log|\W|>\log|\A|.
+\end{equation}
+The outer expectation can be any finite mixture. The frequencies inside a realized family use the uniform law on its distinct members.
+
+For comparison, if $\W'$ is an independent copy, the assertion
+\begin{equation}\label{eq:two}
+ p_i(\A)+\E p_i(\W)<1\quad(i\in U)
+ \quad\Longrightarrow\quad
+ \E\log|\W\vee\W'|>\log|\A|
+\end{equation}
+for all such families is equivalent to Frankl's conjecture by the product formulation of Long \cite{equiv}. The distinction matters because a restriction interacts with every exterior fibre, and two exterior fibres must also interact with each other. Here and below, a fibre consists of the members having a specified trace outside a given subground.
+
+\begin{thm}\label{thm:98}
+Implication \eqref{eq:one} fails on $98$ points. There is a family $\A$ of size $1\,310\,721$ and a uniform choice among $72$ auxiliary families, each of size $1\,180\,672$, satisfying the strict hypothesis. Any two nonempty members of $\A$ intersect. For this example
+\[
+ \E\log|\W\vee\W'|\ge35>\log|\A|.
+\]
+\end{thm}
+
+We give the construction and three variations in Section~\ref{s:examples}. Sections~\ref{s:masks} and~\ref{s:high} establish two half-frequency criteria. Sections~\ref{s:product} and~\ref{s:growth} give a two-sample estimate and apply it to actual exterior fibres. In Section~\ref{s:optional} the same change in label mass governs a second class of sections. Sections~\ref{s:weights} and~\ref{s:label} compare restrictions using point weights and side information. In particular, a separate constant-weight question of Long has optimal coefficient one (Theorem~\ref{thm:fixed}). Appendices~\ref{app:del}--\ref{app:sharp} supply the coupling proofs, the finite certificate, and sharp or asymptotic forms of the entropy estimates. Appendix~\ref{app:lean} describes the formal proofs and reproduction files.
+
+The recent entropy approach to Frankl's problem began with Gilmer \cite{gilmer}. We use the binary entropy inequalities of \cite{ahs,boppana,ho}, the rising procedure of Reimer \cite{reimer} and its block version \cite{rising}, and Aguilera's ordering and its subsequent use in decoding \cite{agu,decode}. The one-sample question, the product equivalence, and earlier examples without closure of the auxiliary families are distinguished in \cite{transfer,equiv,shadows}. The counterexample below retains that closure. The local questions are quoted in their uniform-within-family form. The entropy-rate variant in \cite{rate} also motivates keeping entire input laws in several of our couplings.
+
+\section{A stable counterexample}\label{s:examples}
+For any family $\A$ on $U$ write $\comp{\A}=\{U\setminus X:X\in\A\}$. Put $\HH=\comp{\A}$ and $\V=\comp{\W}$. We work with intersection-closed families. Stability now means $\V\wedge\HH\subseteq\V$. For the left side of \eqref{eq:one}, the required inequality is
+\begin{equation}\label{eq:side}
+ p_i(\HH)+\E p_i(\V)>1.
+\end{equation}
+
+\subsection{The construction}
+Let $C=\mathbb Z/18\mathbb Z$ and let $B_1,\ldots,B_4$ be disjoint sets, also disjoint from $C$. Each $B_r$ consists of four labelled rows of five points each. Call these rows \emph{slots}, to distinguish them from members of families. The ground set $U=C\sqcup\bigsqcup_r B_r$ has size $98$. Define
+\[
+ \HH=\{S\cup B:S\subseteq C,\ B\in\{\varnothing,B_1,\ldots,B_4\}\}
+       \cup\{U\}.
+\]
+Choose independently a uniform cyclic interval $I$ of ten consecutive points of $C$ and a uniform slot index $j\in\{1,2,3,4\}$. In each $B_r$ let $\mathcal P_r(j)$ consist of all sets containing the fifteen points outside slot $j$, with an arbitrary subset inside that slot. Define
+\begin{align*}
+ \V^+&=\{I\cup P_1\cup\cdots\cup P_4:P_r\in\mathcal P_r(j)\},\\
+ \V^-&=\{S:S\subseteq I\}
+  \ \cup\ \bigcup_{r=1}^4\{S\cup P:S\subseteq I,\ P\in\mathcal P_r(j)\},\\
+ \V&=\V^+\cup\V^- .
+\end{align*}
+Thus the upper part stores twenty independent bits. The lower part records the restrictions to at most one block.
+
+\begin{proof}[Proof of Theorem~\ref{thm:98}]
+Each pattern family $\mathcal P_r(j)$ is closed under intersections. The intersection of two upper members is upper, and intersection with a lower member leaves at most one nonempty block. Intersecting with a member of $\HH$ other than $U$ gives a lower member. This proves both closure and stability. Closure of $\HH$ follows directly from its definition. Every nonempty member of $\A$ contains at least three of the four blocks. In particular the intersection graph on the nonempty union-irreducible members is connected.
+
+The two parts are disjoint since every allowed pattern is nonempty. Their sizes and the reference size are
+\[
+ P=32^4,\qquad D=2^{10}(1+4\cdot32),\qquad
+ P+D=1\,180\,672<5\cdot2^{18}+1=|\HH|.
+\]
+Every draw has the same size, giving the strict reverse of the proposed logarithmic conclusion. The degrees in the following table are in the complemented families. The last column counts pairs consisting of a draw and one of its members.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+ & $\HH$ & all labelled copies of $\V$\\
+\midrule
+A specified point of $C$ & $655\,361$ & $44\,584\,960$\\
+A specified point of $B_r$ & $262\,145$ & $68\,124\,672$\\
+Total members & $1\,310\,721$ & $85\,008\,384$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A point of $C$ lies in ten of the eighteen intervals. Its degree in the last column is $4\cdot10(P+D/2)$. A point of $B_r$ is fixed in three slot choices and free in the fourth. Its degree is $18(3+1/2)(P+2^{15})$. In the reference family the respective counts are $5\cdot2^{17}+1$ and $2^{18}+1$. Clearing the common denominator $1\,310\,721\cdot85\,008\,384$ in \eqref{eq:side}, the two surpluses are
+\[
+  2\,727\,348\,817\,920\quad\text{and}\quad154\,686\,947\,328.
+\]
+Both are positive.
+
+For independent draws with different slot indices, each free bit on one side is fixed to one on the other side. Consequently their intersection determines all forty bits of the two upper members. Equal slot indices still give at least $2^{20}$ distinct intersections, by taking identical slot patterns. Taking complements and averaging gives
+\[
+ \E\log|\W\vee\W'|\ge \tfrac34\cdot40+\tfrac14\cdot20=35 .
+ \qedhere
+\]
+\end{proof}
+
+\subsection{Three blocks suffice}
+Use $70$ ordinary points, split into seven consecutive segments of ten, and three blocks of seven slots of $23$ points each. Choose a single uniform index among seven. Use it both to start an interval $I$ of four consecutive segments and to select the varying slot in each block. Keep the preceding definitions, with three blocks in place of four. Their closure proofs use only that a pattern is nonempty, is closed under intersection within each block, and that the lower part retains at most one block. Here
+\[
+ |\HH|=4\cdot2^{70}+1,\qquad P=2^{69},\qquad
+ D=2^{40}(1+3\cdot 2^{23}),\qquad 20D<P.
+\]
+In particular $7(P+D)<|\HH|$. Using only the upper members, the expected frequencies in the auxiliary complement are at least
+\[
+ \frac47\frac{P}{P+D}>\frac{80}{147}>\frac12,\qquad
+ \frac{13}{14}\frac{P}{P+D}>\frac{130}{147}>\frac34 .
+\]
+The reference frequencies exceed $1/2$ and $1/4$, respectively. These stronger bounds will also show sharpness in Theorem~\ref{thm:two}. Distinct indices give at least $2^{138}$ distinct intersections.
+
+\subsection{Even blocks of size two suffice}
+Take $72$ ordinary points and $400$ two-point blocks, divided into four classes of $100$. A reference member may contain any ordinary subset and any collection of whole blocks from a single class. Add $U$. Thus $|\HH|=2^{72}(4\cdot2^{100}-3)+1$. The subtraction corrects for the four copies of the empty collection. Reference frequencies exceed $1/2$ on ordinary points and $1/8$ on block points.
+
+Choose a uniform ordinary $37$-set $I$ and independently a uniform $43$-set of active blocks in each class. In each active block choose one varying point fairly and independently. The upper part contains exactly $I$ in the ordinary coordinates, all fixed block points, and an arbitrary subset of the $172$ varying points. The lower part consists of all intersections of upper members with reference members other than $U$. Both the upper part and the proper reference family are intersection-closed. Any intersection involving a lower member is an upper member intersected with a proper reference member. Thus $\V=\V^+\cup\V^-$ is intersection-closed and stable.
+
+In the lower part, a retained class has three choices per active block (empty, fixed point, both points) and two per inactive block. We obtain
+\[
+ P=2^{172},\qquad D=2^{37}(4\cdot3^{43}2^{57}-3),
+ \qquad 200D<P,\qquad P+D+872<|\HH|.
+\]
+In an upper member a given block point is absent with probability $(43/100)(1/2)(1/2)$. Thus the expected frequencies are at least $(37/72)(200/201)>1/2$ and $(357/400)(200/201)>7/8$. This proves \eqref{eq:side}. One may also add every singleton to each of $\HH$ and $\V$. Both already contain the empty set, so the two closure properties and stability persist. Each new denominator increases by at most $872$. Even with unchanged numerators, the two frequency sums remain greater than one, as is checked by
+\[
+ \frac{(|\HH|+1)/2}{|\HH|+872}+\frac{37P}{72(P+D+872)}>1,\quad
+ \frac{2^{171}+1}{|\HH|+872}+\frac{357P}{400(P+D+872)}>1.
+\]
+The resulting families separate every pair of points.
+
+\subsection{Why checking the labels alone is insufficient}\label{s:chainexample}
+To make the obstruction explicit, let $C$ have $32$ cyclic points and take five blocks of $23$ cyclic points each. Use the reference family with at most one block as before. Use $23$ nonempty exterior labels $T_j$, the first $j+1$ elements of a fixed ordered set of $23$ new points, for $0\le j<23$. These labels form a chain. At $T_j$ use a cyclic interval of $17$ ordinary points starting at $\lfloor32j/23\rfloor$ and six consecutive varying points in every block starting at $j$. The upper and lower parts have sizes
+\[
+ P=2^{30},\qquad D=2^{17}(1+5\cdot64),\qquad w=P+D.
+\]
+Use $\A$ at the empty label and $\comp{\V_j}$ at $T_j$, adjoining the label itself. There are $M=A+23w$ rows, where $A=6\cdot2^{32}+1>23w$.
+
+Every ordinary point lies in at least $\lfloor17\cdot23/32\rfloor=12$ intervals. Indeed the starting indices in any $17$-point arc correspond, on periodic extension, to the integers in a half-open interval of length $17\cdot23/32$. Each block point varies at six labels. In the union convention the three degree bounds and the resulting deficits are
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Type & upper bound $d$ & $M-2d$\\
+\midrule
+Ordinary & $(A-1)/2+23w-12(P+D/2)$ & $610\,926\,593$\\
+Block & $5\cdot2^{32}+23w-20(P+2^{23})$ & $441\,581\,569$\\
+Exterior & $23w$ & $106\,037\,249$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus none reaches half. All fibres are union-closed, all are stable under the empty-label family, and the set of labels is union-closed. For two different nonempty labels, the varying intervals cover at least seven positions per block. Every bit on their union can be prescribed in the intersection, including bits in their overlap. This gives at least $2^{35}>w$ different internal products. The larger label cannot receive them. This calculation isolates the failed closure condition in the displayed list.
+
+\section{Restrictions determined by blocks}\label{s:masks}
+
+Let $U=B_1\sqcup\cdots\sqcup B_n$, where $n\ge1$ and all blocks are nonempty. For $m\subseteq[n]$ write $L_m=\bigcup_{i\in m} B_i$. A nonempty down-set $\D\subseteq2^{[n]}$ specifies the allowed masks. Put
+\[
+ \ell=|\D|,\quad L=\log\ell,\quad M\sim\mathrm{Unif}(\D),
+ \quad q_i=\Prob(i\in M),\quad Q=\max_i q_i .
+\]
+Deleting $i$ injects the masks containing it into those omitting it, so $q_i\le1/2$. Equality means that membership of $i$ may be toggled in every mask. We call $i$ free in this case. Choose one representative $b_i\in B_i$ in advance.
+
+Let $T$ be a finite random label. For each label of positive mass, let $V_T$ be nonempty and intersection-closed, with
+\begin{equation}\label{eq:stable}
+ x\cap L_m\in V_T \qquad(x\in V_T,\ m\in\D).
+\end{equation}
+Given $T$, choose $X$ uniformly in $V_T$. Denote $X_i=X\cap B_i$, $s_i=\Prob(b_i\notin X)$ and $K=H(X\mid T)=\E\log|V_T|$. We ask when
+\begin{equation}\label{eq:reduced}
+ \bigl[s_i\le q_i\ \text{for every }i\bigr]\quad\Longrightarrow\quad K>L.
+\end{equation}
+This comparison counts only the masks in $\D$. The full reference complement $\HH$ also contains $U$. The distinction between $\ell$ and $\ell+1$ is relevant to the integer reduction below.
+
+\begin{thm}\label{thm:two}
+Let $\D$ be a proper down-set. Suppose $s_i\le q_i$ for all $i$.
+\begin{enumerate}
+\item If at most two indices satisfy $|B_i|>1$ and $q_i<1/2$, then $H(T)+K>L$.
+\item If every index with $|B_i|>1$ has $q_i=Q$, then $K>L$.
+\end{enumerate}
+The threshold of two in the first assertion is best possible. With three such indices the comparison can fail even if $s_i<q_i$ for every point in its block.
+\end{thm}
+
+\begin{cor}\label{cor:half}
+Suppose $\F$ is union-closed and
+\begin{equation}\label{eq:section}
+ \F\cap2^U=\A=\{\varnothing\}\cup\{U\setminus L_m:m\in\D\},
+ \qquad 2|\A|\ge|\F|.
+\end{equation}
+If the block sizes and retention probabilities satisfy either of the two structural conditions in Theorem~\ref{thm:two}, at least one prescribed representative is abundant in $\F$. This also holds for $\D=2^{[n]}$.
+\end{cor}
+
+\subsection{Reduction to arbitrary labels}
+We record two counts. If a family $V$ is closed under clearing any whole block, a uniform member $Y$ satisfies
+\begin{equation}\label{eq:clear}
+ \log|V|\ge\sum_i H(Y_i\mid Y_{-i})\ge2\sum_i\Prob(Y_i\ne\varnothing).
+\end{equation}
+The first inequality follows by the chain rule. Given all other blocks there are $d\ge1$ equiprobable patterns, exactly one of which is empty. The second inequality follows from $\log d\ge2(1-1/d)$ for integers $d\ge1$, by equality at $1,2$ and differentiation for $d\ge2$. Also
+\begin{equation}\label{eq:down}
+ L\ge2\sum_iq_i.
+\end{equation}
+Indeed the conditional retention probability given any prefix is at most $1/2$, and $h(p)\ge2p$ there. Equality, by placing each index first, forces every $q_i$ to be $0$ or $1/2$. Thus \eqref{eq:down} is strict for a proper down-set in which every index occurs.
+
+\begin{proof}[Proof of Corollary~\ref{cor:half} from Theorem~\ref{thm:two}]
+Write each exterior member $F\not\subseteq U$ as $(t,x)$, with $t=F\setminus U$ and $x=U\setminus F$. For each nonempty label $t$ that occurs, let $V_t$ be its set of internal complements. Union closure gives intersection closure within $V_t$ and \eqref{eq:stable}. Let $w=\sum_t|V_t|$, and let $r_i$ count pairs $(t,x)$ with $b_i\notin x$. For the full cube of masks the representatives have frequency exactly $1/2$ in $\A$. If $w>0$, \eqref{eq:clear} averaged with weights $|V_t|/w$ and $\log w\le n$ gives an exterior representative of frequency at least $1/2$ in the original convention. The case $w=0$ is immediate.
+
+Assume henceforth that $\D$ is proper. Then $|\A|=\ell+1$ and $w\le\ell+1$. Put $a_i=\ell q_i$. If all representatives were deficient, integrality would give
+\begin{equation}\label{eq:integer}
+ 2(\ell-a_i+r_i)<\ell+1+w,\qquad 2r_i\le2a_i+w-\ell.
+\end{equation}
+When $w=0$ this forces all $q_i=1/2$, contradicting properness. For $1\le w\le\ell$, \eqref{eq:integer} and $2a_i\le\ell$ imply $r_i/w\le q_i$. For $w=\ell+1$ they give $r_i\le a_i$. In this last case remove a maximal member of one $V_t$ and discard the label if it becomes empty. No intersection or restriction of remaining members can recreate that maximal member. The numbers $r_i$ do not increase. In every case left to consider, the reduced exterior list has size at most $\ell$ and satisfies $s_i\le q_i$ under the uniform distribution on the list. Then $H(T)+K\le\log\ell$ contradicts either conclusion.
+\end{proof}
+
+The same proof permits extra members of the restriction. If it contains all $U\setminus L_m$, has size $N$, and has representative degrees $c_i$, it suffices, when $w>0$, that
+\[
+ \left\lfloor\frac{N+w-1}{2}\right\rfloor-c_i
+       \le\min(w,\ell)q_i\quad\text{for all }i .
+\]
+Repeated maximal deletions leave at most $\ell$ exterior rows and cannot increase the counts. In particular, adding new complementary pairs to the restriction leaves the test unchanged when the exterior rows are fixed.
+
+\subsection{Clearing blocks and restricting the available masks}
+
+For an intersection-closed family $V$ let $D(V)$ consist of the results of clearing any set of blocks in any member of $V$. We give the part of Long's block rising bound \cite{rising} needed here.
+\begin{lem}\label{lem:rise}
+For $Y$ uniform in $V$,
+\[
+ \log|D(V)|\ge\tfrac12\log|V|+\sum_i\Prob(Y_i\ne\varnothing).
+\]
+\end{lem}
+\begin{proof}
+For $s\in D(V)$ let $c(s)$ be the intersection of all members of $V$ containing $s$. This belongs to $V$ and agrees with $s$ in every nonempty block of $s$, since a witness for $s\in D(V)$ agrees there. From $y\in V$, scan the blocks in order and clear a block whenever the closure remains $y$. Write $\phi(y)$ for the final set and $b(y)$ for the number of nonempty blocks removed. Closure recovers $y$. The $2^{b(y)}$ choices of intermediate sets obtained by restoring some cleared blocks also have closure $y$, whence $\E b(Y)\le\log(|D(V)|/|V|)$.
+
+The image of $\phi$ is closed under clearing blocks. Indeed, clear some blocks of $\phi(y)$ to give $s$, and run the scan from $y'=c(s)\subseteq y$. Inductively, already scanned blocks agree with $s$. A block empty in $s$ may be cleared since the resulting set still contains $s$. For a nonempty block $i$ of $s$, the original scan could not clear it. Some $z\in V$ contained the attempted result but failed to contain $y$. This $z$ misses a point of $y_i$, for otherwise it would contain the state before the attempt, of closure $y$. The new attempted result is contained in the old one, and $y'_i=s_i=y_i$ (here subscripts denote patterns). Thus $z$ obstructs the new attempt too. This proves $\phi(y')=s$. Apply \eqref{eq:clear} to the image, which has size $|V|$, and add the bound on $\E b(Y)$.
+\end{proof}
+
+Partition the indices into $R$ and $O$, with each index of $O$ either a singleton block or free. Put
+\[
+ \D_j=\{v\subseteq O:v\cup j\in\D\},\qquad
+ t_j=|\D_j|/\ell\quad(j\subseteq R),\qquad E=H(M\cap R).
+\]
+Use only $j$ with $t_j>0$. Write $u=H(X_O\mid T,X_R)$, $\sigma=\sum_{i\in O}s_i$. Applying \eqref{eq:down} within each slice gives
+\begin{equation}\label{eq:sigma}
+ 2\sigma\le 2\sum_{i\in O}q_i\le L-E
+\end{equation}
+under the hypothesis of \eqref{eq:reduced}.
+
+Given $Y=(T,X_R)=y$, the possible ordinary parts $X_O$ form an intersection-closed family $V_y$ with the uniform law. Applying a mask from $\D_j$ to an ordinary member yields exactly those elements of $D(V_y)$ whose nonempty blocks form a set in $\D_j$. One implication uses downward closure, and the other uses the nonempty blocks themselves as the mask. Fix the full patterns on the nonsingleton blocks of $O$. The remaining possibilities in $D(V_y)$ form a down-set on the singleton coordinates. Since the nonsingleton blocks in $O$ are free, the fraction surviving is at least $|\D_j|/2^{|O|}$ by the Harris--Kleitman inequality. For completeness, two down-sets on $m$ bits have intersection of size at least their product of sizes divided by $2^m$. Splitting on the last bit reduces the induction to $(a_0-a_1)(b_0-b_1)\ge0$ for the two pairs of slice sizes.
+
+Keep the actual patterns on $j$, clear the other blocks of $R$, and select uniformly among the distinct attainable ordinary parts. Denote the resulting set by $Z_j$. By \eqref{eq:stable} it lies in $V_T$. It determines $X_j$ when $j$ is specified. Lemma~\ref{lem:rise} and the survival fraction give
+\begin{equation}\label{eq:output}
+ H(Z_j\mid T)\ge H(X_j\mid T)+\tfrac12 u+L+\log t_j-\sigma .
+\end{equation}
+Indeed the conditional ordinary entropy, given $Y=y$, is at least $\frac12\log|V_y|+L+\log t_j-\sum_{i\in O}\Prob(b_i\notin X\mid Y=y)$.
+
+For any output $Z$ in $V_T$ and any partition into cells $C$, let $a$ and $b$ be the unconditional cell laws of $Z$ and $X$. Comparing the law of $(T,Z)$ to the law of $(T,X)$ by relative entropy and then recording just the cell gives
+\begin{equation}\label{eq:cells}
+ H(Z\mid T)\le K-\KL(a\Vert b)= K+H(a)+\sum_c a_c\log b_c .
+\end{equation}
+In fact the relative entropy before recording the cell is exactly $K-H(Z\mid T)$, since the reference row is conditionally uniform. This permits arbitrary label probabilities throughout.
+
+\subsection{Complementary choices of masks}
+For complementary $j,j'$ in $R$, let $B_j^*$ denote the vector of representative presences in $j$. Since
+\[
+ H(X_j\mid T)+H(X_{j'}\mid T)
+ =H(X_R\mid T)+I(X_j;X_{j'}\mid T),
+\]
+if $K\le L$, summing \eqref{eq:output} gives
+\begin{equation}\label{eq:twoMasks}
+ H(Z_j\mid T)+H(Z_{j'}\mid T)
+ \ge K+L+E+\log(t_jt_{j'})+I(B_j^*;B_{j'}^*\mid T).
+\end{equation}
+In particular, for two nonempty complementary parts the hypothesis on the left in \eqref{eq:reduced} forces $K>L$ if
+\[
+ 2^E t_jt_{j'}>\min_{i\in j}q_i\,\min_{i\in j'}q_i ,
+\]
+by applying \eqref{eq:cells} to an omitted representative on each side.
+
+
+\begin{proof}[Proof of Theorem~\ref{thm:two}, part 1]
+Assume $H(T)+K\le L$. The slack $L-K$ in \eqref{eq:twoMasks} is at least $H(T)$. Since $I(B;B')\le I(B;B'\mid T)+H(T)$ by the chain rule, we have
+\begin{equation}\label{eq:list}
+ H(Z_j\mid T)+H(Z_{j'}\mid T)\ge
+ 2K+E+\log(t_jt_{j'})+I(B_j^*;B_{j'}^*).
+\end{equation}
+Each $V_T$ contains $\varnothing$, so $0<s_i\le q_i$. This excludes the proper one-block case. Choose $R=\{1,2\}$ to include the nonfree nonsingleton blocks, supplementing them if necessary. In the order $\varnothing,\{1\},\{2\},R$, write
+\[
+ (a,b,c,d)=(t_j)_j,\qquad
+ (p,x,z,y)=\mathcal L(\{i\in R:b_i\notin X\}).
+\]
+Here $\mathcal L$ denotes the probability vector. Then $a\ge b,c\ge d$, $abc>0$, and
+\begin{equation}\label{eq:four}
+ x+y=s_1\le b+d,\qquad z+y=s_2\le c+d .
+\end{equation}
+The empty member gives $y>0$. Each representative occurs with positive probability, and a mask can retain its block alone among the two. Hence $x,z>0$.
+
+Use $\{1\},\{2\}$ in \eqref{eq:list}. Each output misses the opposite representative. By \eqref{eq:cells}, dropping the mutual information for now,
+\begin{equation}\label{eq:bc}
+ E+\log(bc)\le\log((b+d)(c+d)).
+\end{equation}
+If $d>0$, use $\varnothing,R$. The first output lies in the fourth cell, so
+\begin{equation}\label{eq:ad}
+ E+\log(ad)\le\log y .
+\end{equation}
+First suppose $ad\le bc$. Since
+\[
+ bc-a(b+d)(c+d)=(1-a)(bc-ad)
+\]
+and $E\ge-\log a$, \eqref{eq:bc} requires equality in both comparisons. If $d=0$ the first is strict. Otherwise equality forces $a=b=c=d=1/4$. The four down-set slices are nested along inclusions of masks and equal in size, so all coincide. Their common down-set is proper and every ordinary index occurs. Thus \eqref{eq:sigma} is strict by \eqref{eq:down}. This makes \eqref{eq:bc} strict, a contradiction.
+
+Now suppose $ad>bc$. Then $0<d<a$ and $E>-\log a$, so \eqref{eq:ad} gives $y>d$. In \eqref{eq:cells} the first one-block output has probabilities $s_1,1-s_1$ on the cells of masses $y,z$, and the second has $s_2,1-s_2$ on those of masses $y,x$. Subtract
+\[
+ I(B_{\{1\}}^*;B_{\{2\}}^*)=h(s_1)+h(s_2)-H(p,x,z,y)
+\]
+in \eqref{eq:list}. The two binary entropies cancel, giving
+\begin{align}
+ E+\log(bc)&\le H(p,x,z,y)+(s_1+s_2)\log y
+                 +(1-s_1)\log z+(1-s_2)\log x \notag\\
+ &= p\log(xz/p)+(1-p)\log y=:C(p,x,z,y). \label{eq:cost}
+\end{align}
+Indeed $x<b,\ z<c$ and $p>a$ by \eqref{eq:four}. A direct expansion gives
+\[
+ E+\log(bc)-C(a,b,c,d)=(c+d)\log(b/d)+(b+d)\log(c/d)\ge0 .
+\]
+Put $v=y-d>0$. Each of $b-x,c-z,p-a$ is at least $v$. Using $\ln t\le t-1$ on the ratios $x/b,z/c,a/p,y/d$ gives
+\begin{align*}
+ (\ln2)\,[C(p,x,z,y)-C(a,b,c,d)]
+ &\le(p-a)\ln\frac{bc}{ad}
+    +p\frac{x-b}{b}+p\frac{z-c}{c}+a-p+(1-p)\frac{y-d}{d}\\
+ &\le(p-a)\ln\frac{bc}{ad}
+    +v\left(\frac{1-a}{d}-1-\frac ab-\frac ac\right)<0.
+\end{align*}
+The parenthesis is nonpositive because $bc\le ad$, and the logarithmic term is strictly negative. This contradicts \eqref{eq:cost}.
+
+For sharpness, the three-block construction has $\ell=4\cdot2^{70}$, $q_i=1/4$ on the blocks and $q_i=1/2$ on the ordinary coordinates. Its estimates give $s_i<q_i$ even for every possible choice of representatives, and $7(P+D)<\ell$. With the uniform seven-valued label, $H(T)+K=\log(7(P+D))<L$.
+\end{proof}
+
+A related simultaneous constraint can be useful even when no complementary split is available. Let $\pi_T(y)$ be the conditional probability of $X_R=y$ given $T$ and write $y_j$ for the result of clearing $R\setminus j$. For each realized $T,y$, the fibre at $y_j$ contains all the ordinary outputs used in \eqref{eq:output}. Thus with $c_{T,y}=\sum_{i\in O}\Prob(b_i\notin X\mid T,X_R=y)$,
+\[
+ \log(|V_T|\pi_T(y_j))\ge
+ \tfrac12\log(|V_T|\pi_T(y))+L+\log t_j-c_{T,y}.
+\]
+Taking a maximum before averaging and using \eqref{eq:sigma} yields
+\[
+ \E\max_{j:t_j>0}\log\frac{t_j}{\pi_T((X_R)_j)}
+ \le \tfrac12\{H(X_R\mid T)-E+K-L\}.
+\]
+
+\section{Blocks of maximum retention probability}\label{s:high}
+We now allow an arbitrary number of nonsingleton blocks. The proof separates the entropy carried by the row from that carried by the mask. For this purpose it is useful to prescribe both input laws, even though the application only asks for a count.
+
+Let $Y$ have law $\mu$ on an intersection-closed support $V$. Assume $\mu(y)\ge\mu(y')$ for comparable $y\subseteq y'$ in $V$. Let the mask law $\nu$ be decreasing on the entire cube, including zeros off its support. Write $q_i=\Prob(i\in M)$ and
+$f_i=H(M_i\mid M_{<i})$, where $M_i=\ind_{\{i\in M\}}$. In any given order $f_i\ge2q_i$. Write
+\[
+ \mathcal J(\mu,\nu)=\max H(Y\cap L_M),
+\]
+where the maximum runs over couplings with the specified marginals. Thus $\mathcal J$ is bounded above by the logarithm of the number of distinct intersections.
+
+\begin{thm}\label{thm:dual}
+There are weights $w$ determined by $\mu$, the blocks, the representatives and a fixed order, such that
+\begin{align}
+ &\sum_iw_i=H(Y),\quad 0\le\sum_{i\in A}w_i\le H(Y_A)
+       \quad(A\subseteq[n]),\qquad
+ w_i\le2\Prob(b_i\notin Y)\quad (|B_i|=1),\label{eq:base}\\
+ &\mathcal J(\mu,\nu)\ge
+       \sum_i[q_iw_i+f_i\Prob(b_i\in Y)] .\label{eq:correlated}
+\end{align}
+The weights work simultaneously for all decreasing $\nu$, with the $f_i$ computed in nonincreasing order of $q_i$. If $\nu$ is a product law, there is also the bound, in that order,
+\begin{equation}\label{eq:indmask}
+ \mathcal J(\mu,\nu)\ge
+ \sum_i[q_i H(Y_i\mid Y_{>i})+h(q_i)\Prob(Y_i\ne\varnothing)] .
+\end{equation}
+\end{thm}
+In \eqref{eq:indmask} every nonempty pattern contributes, irrespective of its representative. Its proof uses a separate truncation argument in Appendix~\ref{app:clip}. For $q_i=1/2$ it recovers the count in Lemma~\ref{lem:rise} while keeping both input distributions fixed.
+
+\begin{proof}[Proof of Theorem~\ref{thm:two}, part 2, assuming Theorem~\ref{thm:dual}]
+Apply \eqref{eq:correlated} to each uniform $V_T$ and the uniform mask on $\D$. Denote the averaged weights again by $w_i$. Let $Z$ be the mean log number of distinct outputs. Stability gives
+\[
+ K\ge Z\ge\sum_i[q_iw_i+f_i(1-s_i)]\ge
+               \sum_i[q_iw_i+f_i(1-q_i)].
+\]
+If $q_i<Q$, the block is a singleton and $w_i\le2s_i\le2q_i\le f_i$. Hence
+\[
+ q_iw_i+f_i(1-q_i)-Qw_i-f_i(1-Q)=(Q-q_i)(f_i-w_i)\ge0 .
+\]
+Summing gives $K\ge Z\ge QK+(1-Q)L$. If $K\le L$, we must have $K=Z=L$. In each positive-mass fibre every member is then an output. Its set of occupied blocks lies in $\D$, so \eqref{eq:stable} allows arbitrary clearing from that member. By \eqref{eq:clear},
+$L=K\ge2\sum_i(1-s_i)\ge n$, impossible for a proper down-set.
+\end{proof}
+
+\subsection{A dual formula and the order of the mask weights}
+Suppose that inputs $y,m$ of positive mass have a nonempty finite set $\Gamma(y,m)$ of permitted outputs. For positive functions $F,G$ on their supports put
+\[
+ D(z)=\max_{y,m:\ z\in\Gamma(y,m)}F(y)G(m).
+\]
+The largest possible output entropy is
+\begin{equation}\label{eq:transport}
+ \inf_{F,G>0}\left[\log\sum_z D(z)-\E\log F(Y)-\E\log G(M)\right].
+\end{equation}
+Indeed cross entropy against $D/\sum D$ gives the upper bound. By compactness an optimum exists. Its output law $\rho$ is positive at all attainable outputs, since mixing in mass $\varepsilon$ from independent inputs with uniform choices of outputs gains a positive multiple of $\varepsilon\log(1/\varepsilon)$ at any zeros and costs only $O(\varepsilon)$ elsewhere. Differentiating entropy towards any feasible law shows that the optimum also maximizes the linear reward $-\log\rho(z)$. Finite linear programming duality supplies $u(y)+v(m)\ge-\log\rho(z)$ on each permitted triple, with $\E u+\E v=H(\rho)$. Set $F=2^{-u}$ and $G=2^{-v}$. Then $D\le\rho$, proving \eqref{eq:transport}.
+
+Write $z\preceq y$ when each block is either cleared or unchanged, and $A(z)=\{i:z_i\ne\varnothing\}$. For actual intersections the infimum can be restricted to decreasing $G$. Extend functions by zero outside their supports. Sort each pair on a mask coordinate, larger value at zero. This does not decrease $\E\log G(M)$. For fixed other input coordinates write $a_\alpha$ for the row weights at the different patterns and $c,d$ for the mask weights at $0,1$. They supply the candidate maxima
+\[
+ k_0=\max(c\max_\alpha a_\alpha,d a_0),\qquad
+ k_\alpha=d a_\alpha\quad(\alpha\ne0).
+\]
+After sorting, $k'_0$ is the old maximum over all patterns and $k'_\alpha\le\min(k_0,k_\alpha)$. These comparisons persist on taking maxima over all inputs with the same exterior output. Any increase at zero is covered by the decrease at a previous maximizer. Thus $\sum D$ cannot increase. Sorting another coordinate preserves earlier orders by monotonicity of maximum and minimum.
+
+For decreasing $G$, a mask can be reduced to $A(z)$ at no loss. Consequently
+\begin{equation}\label{eq:dualproduct}
+ D(z)=\widehat F(z)G(A(z)),\qquad
+ \widehat F(z)=\max_{y:\ z\preceq y}F(y)
+\end{equation}
+with empty maximum zero. The same expression applies if extra clearing is permitted after intersection. Since this relaxation can only increase the primal optimum, the two maximum entropies coincide. The maximizing couplings may differ.
+
+\subsection{Compression and a recoverable random deletion}
+Compress every nonrepresentative point in turn. In each pair differing only at that point put the larger mass at zero. For support slices $V_0,V_1$ the new slices are $V_0\cup V_1$ and $V_0\cap V_1$. The former is the projection of $V$, and the latter is closed under intersection. Mixed intersections belong to the former. In the new zero slice the least available bit, as a function of the other coordinates, is increasing on the projected support. Otherwise intersecting a smaller row with bit one and a larger one with bit zero fills the missing zero. Thus the mass in the zero slice remains decreasing. The one slice keeps the old one mass where both were present. This also proves the required comparison across slices.
+
+This operation cannot increase $\mathcal J$. In \eqref{eq:transport} sort $F$ on the same pairs. The log expectation with the sorted mass cannot decrease. For a fixed other output, retaining the block sends the two values to their respective outputs, and clearing it sends only their maximum to zero. The sorted zero maximum equals the larger old maximum, and the one maximum is at most the smaller. This proves the assertion by taking infima. In the compressed problem we may sort $F$ on all these coordinates without further changing the row law. The resulting $\widehat F$ is nonincreasing under adding a nonrepresentative point, by deleting that point from any witness. It is also nonincreasing under adding an occupied block to an empty position.
+
+Write $\widetilde Y$ for the compressed row and $e_i^*=\{b_i\}$. Its entropy and representative frequencies are unchanged. For a set contained in a support member let $c$ denote the least such member. Starting at $\widetilde Y$, scan the blocks in a fixed order. At $i$, if the pattern is $e_i^*$ and clearing it preserves closure $\widetilde Y$, call the step optional and toss a fair coin to clear or keep it. Copy all other patterns. Denote the output by $S$ and the probability of an optional step by $v_i$. Then
+\begin{equation}\label{eq:seed}
+ c(S)=\widetilde Y,\qquad H(S)=H(Y)+\sum_i v_i,\qquad
+ \Prob(S_i\ne0)=\Prob(\widetilde Y_i\ne0)-v_i/2 .
+\end{equation}
+These identities follow by conditioning on the starting row and the preceding coin outcomes.
+
+We need the following conditional comparison. Given any fixed partial observation of other output blocks, write $x_\alpha=\Prob(S_i=\alpha\mid\text{observation})$. Then
+\begin{equation}\label{eq:order}
+ x_0\ge x_\alpha\qquad
+   (\alpha=e_i^*\ \text{or}\ b_i\notin\alpha).
+\end{equation}
+To prove it, a reachable $s$ differs from $c(s)$ only at empty blocks where $c(s)$ has the sole representative. Conversely, under this condition all required deletions are possible since every test set for them contains $s$. The probability is the starting mass at $c(s)$ times $2^{-d(s)}$, with $d(s)$ the number of optional steps on this path.
+
+Fix all other output patterns and change $\alpha$ to zero. Closure can only decrease. The new closure adds no nonrepresentative there, since all such points can be removed from a compressed support member. The new row is reachable. Compare paths from the smaller output to the larger one. At another block a formerly optional step with zero output is still optional, since its test set contains the larger output and the nonrepresentatives there are unchanged. For a kept representative the enlarged test set still recovers it by monotonicity of closure. Adding it to the test set restores the state before the step, so recovering it suffices. At $i$ the same reasoning works for $\alpha=e_i^*$, while for $b_i\notin\alpha$ the smaller closure was empty there. Hence the larger path has at least as many coin factors and no greater starting mass. Summing over unobserved patterns proves \eqref{eq:order}.
+
+\subsection{Projection estimates}
+For any collection $A$ of blocks we have
+\begin{equation}\label{eq:proj}
+ H(S_A)\le H(Y_A)+\sum_{i\in A}v_i .
+\end{equation}
+Compression outside $A$ leaves the projection unchanged. Inside $A$, sorting before summing over the missing coordinates makes each projected pair at least as unequal, so entropy does not increase. Consider now a deletion step in $A$, fixing all other current blocks. The mass at zero dominates the mass at a nonoptional sole representative. Indeed, deleting such a representative leaves the closure empty there, since recovering it would make deletion optional. The unprocessed blocks are unchanged, and the preceding coin factors compare as in \eqref{eq:order}, with the scan stopped just before this step. Sum over the omitted coordinates. The resulting masses $a,b,c$ at zero, a nonoptional representative and an optional representative satisfy $a\ge b$. Only $(a,b+c)$ changes, to $(a+c/2,b+c/2)$. Write $\chi(x,y)=(x+y)\log(x+y)-x\log x-y\log y$. The entropy change is
+\[
+ c+\chi(b,c)-\chi(a,c/2)-\chi(b,c/2)\le c ,
+\]
+by monotonicity in the first argument and concavity in the second. Summing proves \eqref{eq:proj}.
+
+Choose any fixed reading order and put $w_i=H(S_i\mid S_{<i})-v_i$ in that order. The chain rule, \eqref{eq:seed} and \eqref{eq:proj} give the upper bounds and total in \eqref{eq:base}. Applying the upper bound to the complement gives nonnegativity. For a singleton \eqref{eq:order} gives $\Prob(b_i\in Y)-v_i/2\le1/2$, so $w_i\le1-v_i\le2\Prob(b_i\notin Y)$. If the reading order is changed to decreasing $q_i$ and $a_i=H(S_i\mid S_{<i})$ in this new order, then
+\[
+ \sum_i q_i(a_i-v_i)\ge\sum_i q_i w_i .
+\]
+Indeed on each new prefix the sum of the $a_i$ is its entropy and hence at least the sum of the old conditional entropies there. Multiply these inequalities by the successive differences of the $q_i$.
+
+\subsection{A local entropy comparison on two prefixes}
+Use the last reading order. For prefixes $\sigma,\eta$ of equal length of $S,M$, define
+\[
+ Z(\sigma,\eta)=\sum_\rho\widehat F(\sigma,\rho)G(\eta,A(\rho)),
+\]
+where $\rho$ runs through all remaining patterns. The root value is $\sum D$ and the leaf value is $\widehat F(S)G(M)$. Each occurring pair of prefixes has positive value, as witnessed by the empty suffix. For the next patterns $\alpha,j$ write $Z_{\alpha j}$ for the child values. Then
+\[
+ Z=Z_{00}+\sum_{\alpha\ne0}Z_{\alpha1},\qquad
+ Z_{\alpha0}+Z_{01}\le Z_{00}+Z_{\alpha1}.
+\]
+For the second inequality subtract the two sides suffix by suffix. The difference is the product of the nonnegative differences of $\widehat F$ and $G$ between the empty and occupied states.
+
+Condition on the two prefixes independently. Let $x$ be the next pattern distribution, $b=x_0$, $s=1-b$, and $p\le1/2$ the conditional retention probability. Write $q=1-p$. The numbers $\pi_\alpha=Z_{\alpha1}/Z$ and $\pi_*=(Z_{00}-Z_{01})/Z$ sum to one. The expected drop in $\log Z$ is at least
+\[
+ D_0=-\sum_\alpha x_\alpha[p\log\pi_\alpha+q\log(\pi_*+\pi_\alpha)] .
+\]
+For $p=0$ the drop is nonnegative by $Z_{\alpha0}\le Z_{00}\le Z$. Otherwise $\pi_\alpha>0$ whenever $x_\alpha>0$. Also $\pi_0\ge\pi_\alpha$ and
+\begin{equation}\label{eq:pair}
+ \alpha\ne0\quad\Longrightarrow\quad
+ \exists j\ne0\quad \pi_j\ge\pi_\alpha,\quad x_j\le b.
+\end{equation}
+Use $j=\alpha$ when the representative is absent and $j=e_i^*$ otherwise, by \eqref{eq:order} and the sorting of $F$.
+
+We claim
+\begin{equation}\label{eq:node}
+ D_0\ge pH(x)+s h(p)+\min(b,s)[h(p)-2p].
+\end{equation}
+First take $s\le1/2$. Put $a=\pi_0$, $c=\sum_{\alpha\ne0}\pi_\alpha$. Separate the relative entropy on the nonzero patterns, and use $\pi_*+\pi_\alpha\le1-a$ there. Binary cross entropy gives
+\begin{align*}
+ D_0-p[H(x)-h(s)]
+ &\ge-pb\log a-qs\log(1-a)-ps\log c-qb\log(1-c)\\
+ &\ge\chi(pb,qs)+\chi(ps,qb)=h(s)+h(p)-h(p+(1-2p)s).
+\end{align*}
+For $\lambda=1-2p$, the function $\lambda h(s)-h(p+\lambda s)$ is concave. Its second derivative times $\ln2$ equals
+$-\lambda/[s(1-s)]+\lambda^2/[(p+\lambda s)(1-p-\lambda s)]\le0$.
+The chord from $0$ to $1/2$ yields
+\[
+ \lambda h(s)+h(p)-h(p+\lambda s)\ge2s[h(p)-2p].
+\]
+Using $h(s)\ge2s$ on the remaining $p h(s)$ proves \eqref{eq:node}. Degenerate terms follow by continuity.
+
+Now take $b\le1/2$. Put $r=\sum_\alpha\pi_\alpha$, $u_\alpha=\pi_\alpha/r$, retaining all positive $\pi_\alpha$, including those with $x_\alpha=0$. Among nonempty upper level sets of $u$ choose $C$ maximizing $m=x(C)/|C|$. Include all ties in a level. Then $0\in C$ and $0<m\le1/2$, since a singleton must be the zero pattern. We have
+\begin{equation}\label{eq:pool}
+ \sum_\alpha x_\alpha u_\alpha\le m,\qquad
+ \KL(x\Vert u)\ge\sum_{\alpha\in C}x_\alpha\log(x_\alpha/m).
+\end{equation}
+The first follows by writing $u$ as a sum of nonnegative multiples of upper level indicators. For the second, replacing $x$ on $C$ by $m$ cannot increase its cross entropy against $u$. Indeed $\sum_C(x_\alpha-m)\log u_\alpha\le0$ by the same decomposition after subtracting the minimum log value on $C$. The cross entropy of the replacement dominates its entropy, proving \eqref{eq:pool}.
+
+We next show $\KL(x\Vert u)+2b\ge-\log(1-m)$. For a singleton this is the chord bound $-\log(1-b)\le2b$. If $k=|C|\ge2$, \eqref{eq:pair} supplies a nonzero $j\in C$ with $x_j\le b$. Merge it with zero at an entropy cost at most $b+x_j\le2b$. Convexity of $t\log t$ for the remaining $k-1$ entries of total mass $km$ gives
+\[
+ \sum_{\alpha\in C}x_\alpha\log(x_\alpha/m)+2b
+ \ge km\log(k/(k-1))\ge-\log(1-m).
+\]
+The last chord runs from $0$ to $1/k$. Finally, Jensen's inequality followed by binary cross entropy at $r(1-m)$ gives
+\begin{align*}
+ D_0-pH(x)&\ge p\KL(x\Vert u)-p\log r-q\log(1-r+rm)\\
+ &\ge p\KL(x\Vert u)+h(p)+p\log(1-m)\ge h(p)-2pb .
+\end{align*}
+This is \eqref{eq:node} for $b\le1/2$. The ordering really matters. Without \eqref{eq:pair}, take $p=1/2$, $x=(1,1,2)/4$, $(\pi_0,\pi_1,\pi_2,\pi_*)=(3,2,3,3)/11$. Then $2^{8D_0}=214358881/58320<4096=2^{8[pH(x)+s h(p)]}$.
+
+\begin{proof}[Completion of the proof of \eqref{eq:correlated}]
+Average \eqref{eq:node} over independent prefixes. Since $\min(b,s)\ge x_{e_i^*}$ and $\Prob(S_i=e_i^*)\ge v_i/2$, the contribution at level $i$ is at least
+\[
+ q_i a_i+f_i[\Prob(\widetilde Y_i\ne0)-v_i/2]+(f_i-2q_i)v_i/2
+ \ge q_i(a_i-v_i)+f_i\Prob(b_i\in Y).
+\]
+Here independence separates the two prefix averages. The drops telescope. The expected leaf logarithm is at least $\E\log F(\widetilde Y)+\E\log G(M)$ because $S\preceq\widetilde Y$. Use \eqref{eq:transport}, the prefix comparison following \eqref{eq:proj}, and the compression inequality. This proves the desired bound. Independence was only used to estimate each dual expression.
+\end{proof}
+
+\section{Products and truncated average size}\label{s:product}
+We turn to interactions between the fibres. Throughout this section $V_T$ is any finite mixture of nonempty intersection-closed families, without a stability assumption. Given $T$, draw $X$ uniformly in $V_T$. Let $T'$ be independent with the same law. Define
+\[
+ K=\E\log |V_T|,\qquad J=\E\log |V_T\wedge V_{T'}|,
+ \qquad a_i=\Prob(i\notin X).
+\]
+Here $i$ ranges over individual points. The following estimate compares the product deficit with the slack in an average-size bound. The proof is given in Appendices~\ref{app:del} and~\ref{app:scalar}.
+
+\begin{lem}\label{lem:charge}
+For any finite mixture,
+\begin{align}
+ K+2(K-J)&\le2\sum_i a_i,\label{eq:k2}\\
+ K+7(K-J)&\le2\sum_i a_i+5\sum_i(2a_i-1)_+ .\label{eq:k7}
+\end{align}
+In particular $K+k(K-J)\le2\sum_i a_i$ for $k=2$ without restrictions and for $k=7$ if every $a_i\le1/2$.
+\end{lem}
+
+\subsection{Independent intersection on selected coordinates}
+Put $\theta=(\sqrt5-1)/2$. For $\theta\le q<1$ define $R(q)=h(q^2)/h(q)$ and $R(1)=2$ by continuity. We include a proof of the independent binary bound used below, in the line of \cite{gilmer,ahs,boppana,ho}. The variables in it represent conditional probabilities.
+
+\begin{lem}\label{lem:binary}
+Let $A,B$ be independent copies of a finitely supported $[0,1]$-valued random variable with mean $q\ge\theta$. Then
+\begin{equation}\label{eq:binary}
+ \E h(AB)\ge R(q)\E h(A).
+\end{equation}
+On $[\theta,1]$ the function $R(x)/x$ is nondecreasing and $R(x)$ is strictly increasing.
+\end{lem}
+\begin{proof}
+Use natural logarithms in this proof, scaling entropy by $\ln2$. Write $e(x)=-\ln(1-x)$ and $g(x)=h(x)/x$ for $x>0$. Then $g'(x)=-e(x)/x^2$. For $0<a\le1$ the derivative of $g(ax)$ with respect to $g(x)$ is $e(ax)/(a e(x))$. It decreases with $x$ because
+$(1-ax)e(ax)\ge a(1-x)e(x)$ by concavity of $(1-x)e(x)$. Thus $g(ax)$ is convex as a function of $g(x)$.
+
+Write $m=\E h(A)$. If $m=0$ the assertion is immediate. Otherwise $m\le h(q)$, so there is $z\in[q,1)$ with $m=qg(z)$. Apply Jensen's inequality with weights proportional to $A$ on the positive atoms. Their mean of $g(A)$ is $g(z)$, hence
+$\E h(aA)\ge(aq)g(az)=(q/z)h(az)$, also valid at $a=0$. Apply this first given $B$, then with $a=z$, obtaining
+\[
+ \E h(AB)\ge(q/z)^2 h(z^2).
+\]
+To compare the right side with $m$, let $\rho(x)=g(x^2)/g(x)=R(x)/x$. The sign of $\rho'(x)$ is the sign of
+\[
+ e(x)h(x^2)-2e(x^2)h(x),
+\]
+or equivalently of $D(x^2)-D(x)$, where
+\[
+ D(x)=\frac{h(x)}{e(x)(-\ln x)}
+     =\frac{x}{e(x)}+\frac{1-x}{e(1-x)}.
+\]
+This is symmetric and concave since $x/e(x)=\int_0^1(1-x)^t\,dt$. For $x\ge\theta$, $1-x\le x^2\le x$, whence $D(x^2)\ge D(x)$. It follows that $\rho$ is nondecreasing. Since $R>0$, $R$ is strictly increasing. Finally $(q/z)^2 h(z^2)=q\rho(z)m\ge R(q)m$. The endpoint value follows from $h(u)\sim-u\ln u$ as $u\downarrow0$.
+\end{proof}
+
+Choose an ordered subset $B$ of points with $a_i\le1-\theta$, and write $O$ for its complement. Define $e_i=H(X_i\mid T,X_{B,<i})$ using the membership bits, $b=\sum_{i\in B}e_i$ and $u=K-b$.
+\begin{thm}\label{thm:split}
+For $k=2$, or for $k=7$ when $a_i\le1/2$ on $O$, we have
+\begin{align}
+ k(J-K)&\ge\sum_{i\in B}k[R(1-a_i)-1]e_i+u-2\sum_{i\in O}a_i,\label{eq:gain}\\
+ K+k(K-J)&\le 2\sum_{i\in O}a_i+
+              \sum_{i\in B}[k+1-kR(1-a_i)]e_i .\label{eq:split}
+\end{align}
+For arbitrary $a_i$ and $k=7$, subtract $5\sum_{i\in O}(2a_i-1)_+$ on the right in \eqref{eq:gain}, or add it in \eqref{eq:split}.
+\end{thm}
+\begin{proof}
+Sample $T,X_B$ and $T',X'_B$ independently. Output their actual intersection on $B$. For each pair of traces choose the remaining output uniformly among distinct intersections of the two remaining fibres. Each such fibre is intersection-closed, and conditioning on the trace preserves uniformity. The combined output belongs to $V_T\wedge V_{T'}$.
+
+Given $T,T'$, use the chain rule on the intersection bits, conditioning on both input prefixes instead of just their intersection. The two conditional one probabilities are independent copies with mean $1-a_i$, and the conditional one probability of the output is their product. Thus \eqref{eq:binary} gives a total of at least $\sum_{i\in B}R(1-a_i)e_i$ after averaging. For the rest, further condition on both full traces. The entropy is exactly the mean log product size $J_O$ of the mixture indexed by $(T,X_B)$. Its mean log size is $u$, with absence probabilities $a_i$ on $O$. Lemma~\ref{lem:charge} gives $k(J_O-u)\ge u-2\sum_{i\in O}a_i$ in the indicated regimes. Since $J$ bounds the entropy of the combined output given the original labels, adding the estimates proves \eqref{eq:gain}. Rearrangement yields \eqref{eq:split}. The penalty follows directly from \eqref{eq:k7}.
+\end{proof}
+
+\subsection{Consequences for a single union-closed family}
+For $k=2,7$ let $\tau_k$ be the unique root in $(0,1-\theta)$ of
+\[
+ k h(\tau_k(2-\tau_k))=(k+1)h(\tau_k).
+\]
+Existence and uniqueness follow from Lemma~\ref{lem:binary}, $R(\theta)=1$ and $R(1)=2$. Exact interval arithmetic as in Appendix~\ref{app:scalar} gives
+\begin{equation}\label{eq:roots}
+ \begin{split}
+ 0.09793362037&<\tau_2<0.09793362038,\\
+ 0.29490990875&<\tau_7<0.29490990876 .
+ \end{split}
+\end{equation}
+Define a cost on $[0,1]$ by
+\[
+ c_k(p)=
+ \begin{cases}
+ \min\{2p,[(k+1)h(p)-k h(p(2-p))]_+\},&p\le1-\theta,\\
+ 2p,&p>1-\theta.
+ \end{cases}
+\]
+\begin{cor}\label{cor:truncated}
+For a nonempty union-closed $\F$ with point frequencies $p_i$,
+\begin{equation}\label{eq:truncated}
+ \log|\F|\le\sum_i c_k(p_i)\le 2\sum_{p_i>\tau_k}p_i
+\end{equation}
+for $k=2$ in general and $k=7$ if $\max_i p_i\le1/2$.
+\end{cor}
+\begin{proof}
+Use the single family of complements. Now $J=K=\log|\F|$ and $a_i=p_i$. Put into $B$ precisely the points at which the entropy expression improves the bound $2p_i$. For a nonpositive coefficient in \eqref{eq:split} drop the term. For a positive coefficient use $e_i\le h(p_i)$. This proves the first inequality simultaneously for all points. The cost vanishes up to $\tau_k$ and never exceeds $2p$, giving the second.
+\end{proof}
+
+In particular, the usual average-size inequality of Reimer follows by including all points in the final sum. The omission of small frequencies is a statement about their aggregate contribution. For instance a universal cutoff of $1/3$ with the same strict summation convention fails on $\{\varnothing,\{1\},\{1,2\}\}$, where only the frequency $2/3$ would be counted and $4/3<\log3$.
+
+A further version keeps a trace. Let $T$ be the trace of a uniform member of $\F$ on any fixed subset, with law $\pi$, and let $\nu$ be the law of $T\cup T'$ for independent labels. Write $V_t$ for the family of complements on the remaining points. Then
+\[
+ V_t\wedge V_{t'}\subseteq V_{t\cup t'},\qquad
+ K=\log|\F|-H(T),\qquad
+ J\le K-\sum_t(\pi_t-\nu_t)\log\pi_t .
+\]
+The last inequality follows from $|V_t|=|\F|\pi_t$ and closure of the trace support. Applying \eqref{eq:split} to the remaining points gives, in the same regimes on those points,
+\begin{equation}\label{eq:trace}
+ \log|\F|\le H(T)-k\sum_t(\pi_t-\nu_t)\log\pi_t
+                     +\sum_{i\text{ remaining}} c_k(p_i).
+\end{equation}
+This form records the change in fibre sizes forced by a union of labels.
+
+\section{Growth under a second sample}\label{s:growth}
+Return to \eqref{eq:stable}. In this section $R$ is the set of \emph{all} nonsingleton blocks, $O$ the singleton blocks, and $E=H(M\cap R)$. Use $K,J$ for the row entropy and product count of Section~\ref{s:product}. We strengthen the representative condition to a condition on every point of a nonsingleton block.
+\begin{thm}\label{thm:quarter}
+Suppose $R\ne\varnothing$ and
+\[
+ q_i\le1/4\quad(i\in R),\qquad
+ \Prob(v\notin X)\le q_i\quad(v\in B_i,\ i\in[n]).
+\]
+Then, with $b=H(X_R\mid T)$,
+\begin{equation}\label{eq:quarter}
+ 7(J-K)\ge1.08\,E+0.03\,b>0 .
+\end{equation}
+\end{thm}
+\begin{proof}
+Order the blocks of $R$ arbitrarily. Put $d_i=H(X_i\mid T,X_{R,<i})$, so $\sum_R d_i=b$. Set $u=K-b$ and $\sigma=\sum_O s_i$. Independently of $T,X$ draw $A=M\cap R$ and output $Z=Z_A$ by the rule of \eqref{eq:output}. Averaging that inequality gives
+\begin{equation}\label{eq:average}
+ H(Z\mid T,A)\ge\sum_{i\in R}q_i d_i+\tfrac12u+L-E-\sigma.
+\end{equation}
+Indeed for a fixed $j$, $H(X_j\mid T)\ge\sum_{i\in j}d_i$ by revealing fewer earlier blocks, and $\sum_j t_j\log t_j=-E$.
+
+We recover part of $E$ by observing $Z$ itself. Given the earlier mask bits, let $p$ be the conditional probability of retaining $i$. Then $p\le1/2$. In the output, the representative of $i$ is present precisely when $i$ is retained and the original representative is present. The latter event is independent of the mask and has probability at least $3/4$. By independently thinning the ones, the channel can be changed to one with success probability exactly $3/4$ given retention. Thus its mutual information with the current mask bit is at least
+\[
+ h(3p/4)-p h(3/4)\ge0.54 h(p).
+\]
+For the last step subtract the right side. The difference is concave on $[0,1/2]$ since $(3/4)(1-p)\ge0.54(1-3p/4)$. It vanishes at zero and is positive at $1/2$ by the certified bound $h(3/8)-h(1/4)/2>0.54$. In applying this channel estimate we first discard $T$ from the observation $(Z,T)$, so only unconditional representative frequencies are required. The chain rule now yields
+\[
+ I(A;Z\mid T)=I(A;Z,T)\ge0.54E .
+\]
+As $Z\in V_T$, combine this with \eqref{eq:average} to get
+$K\ge\sum_R q_i d_i+u/2+L-\sigma-0.46E$.
+Using $K=b+u$ and $L\ge2\sigma+E$ from \eqref{eq:sigma} gives
+\begin{equation}\label{eq:ordinary}
+ u-2\sigma\ge1.08E-2\sum_{i\in R}(1-q_i)d_i.
+\end{equation}
+
+Use \eqref{eq:gain} with $k=7$ on all points in the blocks of $R$, ordered consecutively within each block. Their individual conditional entropies sum to $d_i$ on block $i$. Since the function $R(x)$ in Lemma~\ref{lem:binary} is increasing, substitution of \eqref{eq:ordinary} yields
+\[
+ 7(J-K)\ge1.08E+\sum_{i\in R}
+             [7R(1-q_i)-9+2q_i]d_i .
+\]
+For $x\ge3/4$ we have $R(x)=x\rho(x)$ with $\rho$ nondecreasing and at least one, so $7R(x)-7-2x$ is increasing. Its value at $3/4$ is $7h(7/16)/h(1/4)-8.5>0.03$ by the rational bounds of Appendix~\ref{app:scalar}. Finally $\varnothing\in V_t$ for every label, hence $q_i>0$. The empty mask also occurs, so $E>0$.
+\end{proof}
+
+\begin{cor}\label{cor:drift}
+In \eqref{eq:section} assume $R\ne\varnothing$ and $q_i\le1/4$ on $R$. If no point of $U$ is abundant, there are exterior members, and their label law $\pi_t=|V_t|/w$ satisfies
+\begin{equation}\label{eq:drift}
+ \E\log\frac{\pi_{T\cup T'}}{\pi_T}
+ \ge\frac{1.08E+0.03 H(X_R\mid T)}7 .
+\end{equation}
+In particular, an abundant point exists in $U$ if the exterior fibre sizes are nonincreasing under inclusion of the labels, including when all sizes coincide.
+\end{cor}
+\begin{proof}
+Apply \eqref{eq:integer} to every point. If $w=0$, a representative of a block in $R$ is abundant. Otherwise the original list already has all absence probabilities at most $q_i$, including when $w=\ell+1$, since then $r_i\le a_i$. Keep the list intact to preserve
+$V_t\wedge V_{t'}\subseteq V_{t\cup t'}$. Thus
+$J-K\le\E\log(\pi_{T\cup T'}/\pi_T)$. Apply Theorem~\ref{thm:quarter}.
+\end{proof}
+
+There is also a useful bound for a mixture with a small entropy deficit. Under the hypotheses of Theorem~\ref{thm:quarter}, $J>L$ whenever
+$7(L-K)<1.08E+0.03b$. This is precisely where the size of the gain matters. If $K$ is much smaller than $L$, strict growth by itself leaves room for $J\le L$. In the original comparison \eqref{eq:two} the reference size for a proper down-set is $\ell+1$, and the corresponding target is $\log(\ell+1)$.
+
+\section{Intersections with overlapping optional coordinates}\label{s:optional}
+The label drift in \eqref{eq:drift} also arises when each fibre allows certain individual points to be chosen freely. This section treats two fibres whose rules may differ, a situation related to the optional-point construction in \cite{optional}. We will need the entropy of an actual intersection with both row marginals preserved.
+
+\subsection{A coupling for two arbitrary binary vectors}
+\begin{lem}\label{lem:match}
+Read two arbitrary finite binary vectors $L,N$ in the same coordinate order and write $e_i=H(L_i\mid L_{<i})$, $f_i=H(N_i\mid N_{<i})$. There is a coupling of the two laws with
+\[
+ H(L\cap N)\ge\sum_i e_i f_i .
+\]
+\end{lem}
+\begin{proof}
+First, independent bits $P,Q$ satisfy $H(P\mid P\oplus Q)\ge H(P)H(Q)$. Indeed for $d(x)=1-h((1-x)/2)$,
+\[
+ d(x)=\sum_{k\ge1}\frac{x^{2k}}{2k(2k-1)\ln2}.
+\]
+Integrate the logarithmic series and use continuity at one. The coefficients sum to one. The sequences $x^{2k},y^{2k}$ decrease together for $x,y\in[0,1]$, hence their covariance under these weights is nonnegative. Thus $d(xy)\ge d(x)d(y)$. Apply this to the absolute biases of the bits, noting that the absolute bias of their exclusive or is the product. The asserted inequality follows by expanding $H(P,Q)-H(P\oplus Q)$.
+
+For a cardinality bound, prescribe an exclusive-or bit at every pair of equal-length strict prefixes of the two row trees. Keep the pairs of leaves that follow all prescriptions. They form a partial matching since either row determines its partner recursively. The two trees restricted to matched leaves are isomorphic up to swapping children at individual nodes. Compress the matched supports on both sides one coordinate at a time in reverse reading order, replacing the two slices by their union and intersection. The count of distinct intersections cannot increase. The projection off that coordinate is unchanged, and any projected output with a new one has witnesses with both bit values on both sides before compression. It therefore had two outputs before compression. From the leaves upwards the two compressed supports become identical, since union and intersection ignore a swap of children. Formally, after processing a suffix, the compressed suffix sets at corresponding retained prefixes coincide by induction. Each final row intersects itself. The matching size is therefore at most the original count of distinct intersections.
+
+Independently prescribe each bit using its conditional exclusive-or law under independent rows, choosing arbitrarily at null prefixes. Write $K(x,y)$ for the probability a pair is retained, and $p(x,y)$ for its independent mass. The expected matching size is $\sum_{x,y}K(x,y)$. Jensen gives
+\begin{align*}
+ \log|\supp L\wedge\supp N|
+ &\ge \E\log[K(L,N)/p(L,N)]\\
+ &=\sum_i H(L_i,N_i\mid L_{<i},N_{<i},L_i\oplus N_i)\ge\sum_i e_i f_i .
+\end{align*}
+The equality expands the two products of conditional probabilities. In the last step the prefixes are independent, so the average of the two entropy factors separates.
+
+For rational laws, take words of length $m$ with exactly the specified counts of each row on each side, for multiples of a common denominator. Uniform words on these two type classes have entropies $mH(L)+O(\log m)$ and $mH(N)+O(\log m)$ by the multinomial formula. Read word positions successively, using the same coordinate order inside each row. The extra conditioning reduces the corresponding single-row entropies by a total $O(\log m)$ on each side. Since all bits cost at most one, the loss in the sum of products is also $O(\log m)$. The count just proved yields at least $2^{m\sum_i e_i f_i-O(\log m)}$ distinct intersection words. Choose one uniformly, select one fixed input pair for it, and then choose a uniform position independently. Each marginal is exact by the prescribed counts. The output entropy is at least the word entropy divided by $m$ by concavity and subadditivity. Take a converging subsequence of couplings, then approximate arbitrary laws by rational ones using continuity and compactness.
+\end{proof}
+
+\subsection{Completing a decreasing law to fair bits}
+Let a binary vector $Y$ have conditional one probabilities $p_i\le1/2$ in a given order. Let $S$ be independent of $Y$, choose a set $N=N(S)$ of coordinates and let $v_i=\Prob(i\notin N)$. Another variable $O$ may depend on both inputs. With independent fresh randomness keep the ones of $Y$ and turn its zeros into ones with probabilities $\tau_i=(1/2-p_i)/(1-p_i)$, forming $\widehat Y$. Its bits are independent fair bits, independently of $S$, since each conditional success probability given the original prefix and prior fresh coins is $1/2$. Set $K=Y\cup(\widehat Y\cap N)$. We claim
+\begin{equation}\label{eq:complete}
+ H(O,K)\ge H(O\mid Y)+\sum_i[1-v_i(1-2\Prob(Y_i=1))].
+\end{equation}
+Indeed, expand $H(O,K)=H(O\mid Y)+H(Y)+H(K\mid O,Y)-H(Y\mid O,K)$. For the positive conditional term further condition on $S$. For the negative one keep only $Y_{<i},K_i$ at bit $i$. Given the prefix, $K_i=1$ with probability $r=p+(1-v)(1/2-p)$ and contains every one of $Y_i$. The contribution beyond $H(O\mid Y)$ is thus bounded below by the sum of the expectations of
+\[
+ h(p)+(1-v)(1-p)h(\tau)-r h(p/r).
+\]
+A zero mass contributes zero. Write $d=1/2-p$ and $\chi(a,b)=(a+b)h(a/(a+b))$. At $v=0$ the expression equals one, so in general it is
+$1-v\chi(d,1/2)+\chi(p,d)-\chi(p,(1-v)d)$.
+For $d>0$, the tangent in the second argument of $\chi$ at $d$ bounds the last difference below by $vd\log((p+d)/d)$. This gives $1-v(1-p)\log(2(1-p))\ge 1-v(1-2p)$ by the chord for $x\log(2x)$ on $[1/2,1]$. Continuity covers $d=0$. This proves \eqref{eq:complete}, also conditionally when its hypotheses hold in each stratum.
+
+\subsection{Two different partitions into ordinary and optional points}
+Partition the ground as $C\sqcup E$. Take a nonempty down-set $\D$ on $C$, an increasing map $F:\D\to2^E$ and a positive law $\lambda$ on $\D$ such that $\lambda(s)2^{|F(s)|}$ is nonincreasing in $s$. Draw $S\sim\lambda$ and, given $S$, take a uniform subset $L$ of $E\setminus F(S)$. Set $X=S\cup(E\setminus L)$. The support is intersection-closed and the law of $(S,L)$ decreases on the full cube, including zeros. The uniform law on the support of $X$ is included, since then $\lambda(s)$ is proportional to $2^{-|F(s)|}$. The rules forcing different optional points may involve the same ordinary points.
+
+Put $q_i=\Prob(i\in X)$, $v_i=\Prob(i\in F(S))$ on $E$, and take any $a$ with $a(C)=H(S)$ and $a(A)\le H(S_A)$ for $A\subseteq C$. Define $w_i=a_i$ on $C$ and $w_i=1-v_i$ on $E$. Then $w(V)=H(X)$ on the whole ground $V$ and $w(A)\le H(X_A)$ by conditioning optional bits on the whole $S$. For $i\in C$ the complement constraint gives $a_i\ge H(S_i\mid S_{C\setminus\{i\}})\ge2q_i$ by decrease of the mass. On $E$, $q_i=(1+v_i)/2$. Use primed symbols for a second law on the same ground with an arbitrary second partition, writing $T$ for its ordinary set.
+
+\begin{thm}\label{thm:optional}
+For these two laws there is a coupling with
+\begin{equation}\label{eq:optional}
+ H(X\cap X')\ge\sum_i(w_i q'_i+w'_i q_i).
+\end{equation}
+In particular, for independent choices of two laws from one finite mixture, the mean of the maximum attainable intersection entropy is at least $2\sum_i\bar w_i\bar q_i$, where bars denote averages over the mixture.
+\end{thm}
+\begin{proof}
+Write $G=C\cap C'$, $P=E\cap C'$, $Q=C\cap E'$ and $D=E\cap E'$. Put $Y=L'_D$. Sample $S_Q$ independently of $(T_P,Y)$ with their correct respective laws. Given these values couple $S_G,T_G$ by Lemma~\ref{lem:match} using their laws given $S_Q$ and $(T_P,Y)$ respectively. Write $Z=S_G\cap T_G$. Since each conditional marginal uses only its own data,
+\[
+ S\ \text{is independent of }(T_P,Y),\qquad
+ S_Q\ \text{is independent of }(T,Y).
+\]
+Complete $Y$ to $\widehat Y$ given $T_P$, and complete $T_P,S_Q$ separately using their marginal laws. These completions are possible by decrease of the joint laws of the ordinary and missing bits, which persists under projection and conditioning on other bits. Use independent fresh coins in each completion. Set
+\[
+ L_D=\widehat Y\setminus F(S),\quad
+ L_P=(P\setminus\widehat T_P)\setminus F(S),\quad
+ L'_Q=(Q\setminus\widehat S_Q)\setminus F'(T).
+\]
+Given $S,T_P$, the completed $\widehat Y$ is uniform and independent of the fresh coins used for $T_P$. Also $\widehat T_P$ is independent of $S$. Thus $L_D,L_P$ together have the correct independent fair bits conditional on $S$ at unforced positions. Likewise $\widehat S_Q$ is independent of $(T,Y)$, giving the correct second law. As the completions contain their starting sets, the intersection on the four parts is precisely
+\[
+ (Z,\ T_P,\ S_Q,\ D\setminus K),\qquad
+ K=Y\cup(\widehat Y\cap (D\setminus F(S))).
+\]
+Apply \eqref{eq:complete} conditionally on $T_P$, with $O=(S_Q,Z)$ and $N=D\setminus F(S)$. The independence just proved and $\Prob(Y_i=1)=(1-v'_i)/2$ give
+\begin{align*}
+ H(X\cap X')\ge{}& H(T_P)+H(S_Q)+H(Z\mid S_Q,T_P,Y)\\
+ &+\sum_{i\in D}(1-v_i v'_i).
+\end{align*}
+
+Read $G$ by decreasing $q'_i$. Put $e_i=H(S_i\mid S_Q,S_{G,<i})$ and $f_i=H(T_i\mid T_P,Y,T_{G,<i})$. Lemma~\ref{lem:match}, independence of the conditioning data and the chord bound for the decreasing second law give
+$H(Z\mid S_Q,T_P,Y)\ge\sum_G e_if_i\ge2\sum_G e_i q'_i$.
+For every prefix $A$ in $G$, $a(A)+a(Q)\le H(S_Q)+\sum_{i\in A}e_i$. Integrate over prefixes $\{i\in G:2q'_i>t\}$ for $0\le t\le1$. Thus $H(S_Q)+2\sum_G e_iq'_i\ge a(Q)+2\sum_G a_iq'_i$. Also $H(T_P)\ge a'(P)$. Interchanging the two laws gives a second coupling with the last sum replaced by $2\sum_G a'_i q_i$. The larger bound dominates their mean. On $D$ the required summand equals $1-v_i v'_i$. On $Q$ it is $a_i(1+v'_i)/2+q_i(1-v'_i)\le a_i$, and on $P$ the interchanged bound is $a'_i$. This proves \eqref{eq:optional}. Average over independent labels for the last assertion.
+\end{proof}
+
+\subsection{A one-coordinate section and an obstruction for two}
+Let $X$ have a decreasing law $\mu$ on an intersection-closed support, with decrease required only on that support. Suppose the conditional laws after revealing coordinates $P$ have the form of Theorem~\ref{thm:optional}. Let $L=X_P$ have law $\pi$ and take $L'$ independent. Conditional on $l,m$, the intersection on the other coordinates, say $Z$, lies in the section $z=l\cap m$. Comparison with its reference conditional law gives
+\[
+ H(Z\mid l,m)\le\E[-\log\mu(z\cup Z)\mid l,m]+\log\pi_z
+ \le H(X\mid L=l)+\log(\pi_z/\pi_l),
+\]
+where $\mu$ is evaluated at the output. The second step uses that the output is contained in the first input. Subtract the average input entropy in \eqref{eq:optional} to obtain
+\begin{equation}\label{eq:optdrift}
+ \sum_{i\notin P}\bar w_i(2q_i-1)
+       \le\E\log\frac{\pi_{L\cap L'}}{\pi_L}.
+\end{equation}
+If $P$ has one point of frequency $1/2<p<1$, the right side equals $p(1-p)\log((1-p)/p)<0$. Some remaining point therefore has frequency strictly less than one half in this intersection convention. This proves Frankl for the corresponding uniform families with the empty member in the intersection convention, since that member ensures $p<1$.
+
+For two label bits the right side can be positive even if both frequencies exceed half. On six other points take a three-set $D$ and points $a,b,c$ outside it. At labels $00,10,01,11$ use respectively
+\[
+ 2^{D\cup\{a\}},\quad 2^D,\quad 2^D,\quad
+ 2^{D\cup\{b\}}\cup\{\{c\}\}.
+\]
+All sections are down-sets, and intersections across labels lie in the required section by inspection of the common points. The sizes are $16,8,8,17$ and both label frequencies are $25/49$. Relative to the first label, the intersection label gains $656$ ordered pairs at $00$ and loses $544$ at $11$. The other cells have equal sizes. Thus $49^2$ times the right side of \eqref{eq:optdrift} is $112-544\log(17/16)>0$, since $(17/16)^5<2$. The sign of the label term alone cannot settle this case.
+
+\subsection{A consequence for unrestricted intersection-closed families}\label{s:variance}
+The optional-coordinate construction applies to the record of the deletion procedure for \emph{any} uniform intersection-closed family. Use the strings $Y,S$ of Appendix~\ref{app:del} from a uniform original member $X$ on $n$ coordinates. Let $L$ be the bitwise complement of $S$ and $v_i=\Prob(i\in F(Y))$. The doubled row $(Y,S)$ is uniform on the pairs with $Y$ in the deletion down-set and $S\supseteq F(Y)$. This is exactly the model of Theorem~\ref{thm:optional} with ordinary bits $Y$ and optional bits $S$. Its entropy is $H(X)+n$. Put
+\[
+ q_i=\Prob(i\in X),\qquad u_i=2\Prob(Y_i=1)=2q_i-v_i .
+\]
+Here $v_i\le u_i\le1$ by the coin rule and downward monotonicity. For any entropy allocation $a$ of $Y$ as in Theorem~\ref{thm:optional},
+\begin{equation}\label{eq:variance}
+ \sum_i v_i(1-v_i)\le\sum_i a_i(1-u_i).
+\end{equation}
+Indeed the intersection of any two doubled rows lies in the same support, so its entropy is at most $H(X)+n$. Coupling the doubled law with itself gives at least $\sum_i[a_i u_i+1-v_i^2]$. Now $\sum_i a_i=H(Y)=H(X)+\sum_i v_i$. Subtract to obtain \eqref{eq:variance}.
+
+For a sharper version choose any order of $Y$ and any order of $L$. Put
+\[
+ a_i=H(Y_i\mid Y_{<i}),\quad b_i=H(Y_i\mid Y_{<i},L),\quad
+ p_i=\Prob(L_i=1\mid L_{<i}),\quad I_i=a_i-b_i .
+\]
+The full mass of $(Y,L)$ decreases on the cube, so $a_i\ge b_i\ge u_i$ and $p_i\le1/2$ at each prefix. In the proof of Theorem~\ref{thm:optional} both partitions now coincide. Use Lemma~\ref{lem:match} on the ordinary coordinates with the second input conditioned on its missing optional bits. Its contribution is at least $\sum_i a_i b_i$. In \eqref{eq:complete} retain the first lower bound before applying the chord. Thus with
+\[
+ D_1=\sum_i v_i\,\E[1-2p_i-(1-p_i)\log(2(1-p_i))]\ge0
+\]
+we obtain
+\[
+ \sum_i a_i(1-b_i)\ge\sum_i v_i(1-v_i)+D_1.
+\]
+This gives an explicit test in the original frequencies. With $w_i=a_i-v_i\ge0$ and $\sum_i w_i=H(X)$,
+\begin{equation}\label{eq:MItest}
+ \sum_i w_i(2q_i-1)
+ \le\sum_i v_i I_i-\sum_i w_i(b_i-u_i)-D_1.
+\end{equation}
+To check this expand $a(1-b)-v(1-v)=v(a-b)-(a-v)(b-u)-(a-v)(u+v-1)$.
+
+If $H(X)>0$ and all $q_i>1/2$, then $b_i\ge u_i\ge v_i$ and $u_i+v_i>1$, so $b_i>1/2$. Expanding instead as
+\[
+ a(1-b)-v(1-v)=(1-b)(a-b)-(b-v)(b-u)-(b-v)(u+v-1)
+\]
+yields the necessary strict inequality
+\begin{equation}\label{eq:MIstrict}
+ D_1+\sum_i(b_i-v_i)(b_i-u_i)<\tfrac12 I(Y;L).
+\end{equation}
+Indeed $\sum_i I_i=I(Y;L)$, and some $a_i>v_i$. At that index either $a_i>b_i$, giving strict loss in replacing $1-b_i$ by $1/2$, or $b_i>v_i$, giving strict loss when dropping the last term. This inequality is required for every choice of the three orders of deletion and reading. It locates the remaining information that a proof by this coupling would have to control.
+
+\section{Weighted average size and upper subfamilies}\label{s:weights}
+There is a different way to retain information about a stable family. A nonempty subfamily $\W\subseteq\F$ is \emph{upper} if $x\in\W$, $x\subseteq y\in\F$ imply $y\in\W$. For union-closed $\F$ this is exactly stability under $\F$. We first vary the probability of each point and then ask how much can be done by one fixed system of point weights. Work in nats throughout this section. For related results on biased cubes and upper subfamilies see \cite{gendler,phan,nistal,upper}.
+
+\subsection{A relative average-size inequality}
+Let $\F$ be union-closed on a nonempty finite set $V$. Fix positive $a_i$ and put
+\[
+ a^x=\prod_{i\in x}a_i,\quad Z=\sum_{x\in\F}a^x,\quad
+ M=\prod_i(1+a_i),\qquad G(x)=a^x/Z\quad(x\in\F).
+\]
+Let $P$ be the product measure with probabilities $p_i=a_i/(1+a_i)$, so $G=P(\,\cdot\mid\F)$. Define
+\[
+ q_i=1-p_i,\quad s_i=-\ln q_i,\quad b_i=-\ln p_i,\quad
+ L_i=s_i/p_i,\quad \rho_i=s_i q_i/(p_i b_i),\quad
+ \kappa=\min_i\rho_i .
+\]
+Here $b_i$ is a scalar. Let $\theta$ be nonnegative, increasing in the weak sense on $\F$, and not identically zero. Take $\mu(x)=a^x\theta(x)/Z_\theta$ with the normalizing sum $Z_\theta$. Write $X\sim\mu$, $d_i=\Prob(i\in X)$, and $D_X=\KL(\mu\Vert G)$.
+
+\begin{thm}\label{thm:weighted}
+With this notation
+\begin{equation}\label{eq:weighted}
+ \sum_i L_i d_i\ge\ln Z+\kappa D_X,\qquad
+ \sum_i \frac{h(p_i)}{p_i}d_i\ge H(X)+(1+\kappa)D_X .
+\end{equation}
+The two inequalities are equivalent. Equality holds precisely if $\F=2^U$ for $U=\bigcup\F$ and $\theta(x)=c\ind_{\{A\subseteq x\}}$ for some $c>0$ and $A\subseteq U$ with $\rho_i=\kappa$ on $A$. In particular the factor $\kappa$ is optimal for these point weights.
+\end{thm}
+\begin{proof}
+The identities $D_X=\ln Z-H(X)-\sum_i d_i\ln a_i$ and $h(p_i)/p_i=L_i-\ln a_i$ give equivalence. We may assume $\varnothing\in\F$, since adjoining it with tilt zero increases both $\ln Z$ and $D_X$ by the same positive amount.
+
+For $B\subseteq V$ let $\iota(B)$ be the largest member of $\F$ in $B$, obtained by taking the union of all such members. For $x\in\F$ put
+\[
+ K_x=\{R\subseteq V\setminus x:\iota(x\cup R)=x\},\qquad
+ g_x=\sum_{R\in K_x}a^R .
+\]
+Each $K_x$ is a down-set. If $x\subseteq z$ in $\F$ then $K_z\subseteq K_x$, since for $R\in K_z$ the member $\iota(x\cup R)$ lies in $z\cap(x\cup R)=x$. The sets $x\cup K_x$, meaning the collections of all $x\cup R$, partition the cube.
+
+Given $X=x$ draw $R$ in $K_x$ proportionally to $a^R$ and set $B=X\cup R$, with law $\nu$. Then $X=\iota(B)$ and
+\[
+ \frac{\nu(B)}{P(B)}=\frac{M}{Z_\theta}\,
+               \frac{\theta(\iota(B))}{g_{\iota(B)}} .
+\]
+This ratio is increasing. Comparing paired configurations at any bit after any prefix, its conditional success probability is at least $p_i$. Within $K_x$ the downward property gives the reverse bound for the added bit when $i\notin x$.
+
+Under $P$ the mass of the cell $x$ is $a^xg_x/M$. The two laws agree conditionally in each cell of positive $\nu$-mass. Thus $D_c=\KL(\nu\Vert P)$ satisfies
+\[
+ D_c-D_X=\ln(M/Z)-\E_\mu\ln g_X\ge0 .
+\]
+For the inequality apply product positive association to the increasing functions $\theta\circ\iota$ and $1/g_{\iota(\cdot)}$. The respective means are $(Z_\theta/M)\E_\mu g_X$ and $Z/M$, and the product has mean $Z_\theta/M$. Thus $\E_\mu g_X\le M/Z$, and Jensen gives the claim. The induction used for down-sets in Section~\ref{s:masks} applies here by replacing the final covariance by $p_i q_i$ times the product of the two increments.
+
+Fix a reading order and write $r_i=\Prob(i\in B)$, $u_i=\Prob(i\in B\mid B_{<i})$, $v_i=H(B_i\mid B_{<i})$, $f_i=H(B_i\mid X,B_{<i})$, $e_i=v_i-f_i$. Define
+\[
+ C_i=\E\KL(\mathrm{Bern}(u_i)\Vert\mathrm{Bern}(p_i))
+       =s_i-r_i\ln a_i-v_i,\qquad
+ J_i=f_i-(r_i-d_i)h(p_i)/p_i .
+\]
+Then $\sum_i C_i=D_c$ and $\sum_i e_i=H(X)$ by recovery. The chord bound for entropy on $[0,p_i]$ gives $J_i\ge0$ by conditioning on $X$ and the prefix. The chord bound for binary divergence on $[p_i,1]$ gives
+\[
+ C_i\le(r_i-p_i)b_i/q_i,\qquad
+ L_i(r_i-p_i)\ge\rho_i C_i.
+\]
+Substitution yields $h(p_i)d_i/p_i-e_i=C_i+J_i+L_i(r_i-p_i)$. Hence the exact slack is
+\begin{equation}\label{eq:wslack}
+ \sum_i L_i d_i-\ln Z-\kappa D_X
+ =(1+\kappa)(D_c-D_X)+\sum_i[J_i+L_i(r_i-p_i)-\kappa C_i]\ge0 .
+\end{equation}
+
+At equality, strict concavity of $\ln$ gives $g_X=M/Z$ on the support. Since $U$ occurs and $K_U=2^{V\setminus U}$, necessarily $Z=\prod_{i\in U}(1+a_i)$. All weights are positive, so $\F=2^U$. Place each bit first in turn. Strict convexity of binary divergence forces $r_i=p_i$ or $1$. The latter requires $\rho_i=\kappa$ and $i\in U$. In the former case all paired differences of the density are nonnegative and sum with positive weights to zero, so it is independent of that bit. This proves the stated form of $\theta$. Conversely forcing a bit of minimum ratio costs $b_i$ in divergence and adds $L_iq_i=\kappa b_i$ on the left. Products give equality, and even one forced minimizer on the full cube proves optimality.
+\end{proof}
+
+Taking $\theta=\ind_\W$ gives $D_X=\ln(Z/Z_\W)$. With all weights one, this yields the upper-subfamily estimate $\E_\W|X|\ge\log_2|\F|-\frac12\log_2|\W|$ of Nistal \cite[Lemma 4]{nistal}. When $\W=\F$ this is Reimer's inequality. Also, if $\W$ and $\A$ are union-closed and $\W\vee\A\subseteq\W$, then $\W$ is upper in $\F=\W\cup\A\cup\{\varnothing\}$.
+
+One can keep the separate ratios. Set $\beta_i=\rho_i/(1+\rho_i)$ and $R_i=L_i(r_i-p_i)-\rho_i C_i$. In the construction with the empty set present, solving the one-coordinate identity for $C_i$ and using $(1-\beta_i)h(p_i)/p_i=b_i$ gives
+\[
+ \ln Z=\sum_i s_i d_i+\sum_i\beta_i e_i-(D_c-D_X)
+                 -\sum_i(1-\beta_i)(J_i+R_i).
+\]
+Read in increasing order of $\beta_i$, put $S_j=\{j,\ldots,n\}$, $\beta_0=0$. Since $X=\iota((B\setminus S_j)\cup(X\cap S_j))$, the sum $\sum_{i\ge j}e_i=H(X\cap S_j\mid B_{<j})$. Summation by parts gives
+\[
+ \ln Z\le\sum_i s_i d_i+
+       \sum_j(\beta_j-\beta_{j-1})H(X\cap S_j\mid B_{<j}).
+\]
+
+\subsection{Continuous time}
+Give point $i$ a positive rate $\lambda_i$ and put $p_i(t)=1-e^{-t\lambda_i}$,
+$a_i(t)=e^{t\lambda_i}-1$. Let $P_t,G_t,Z(t)$ denote the corresponding laws and partition sum. Write $Q_t=P_t(\F)$, $f(t)=\ln Z(t)$.
+\begin{cor}\label{cor:time}
+For $0<u\le v$, $Q_v\ge Q_u^{v/u}$. If $v>u$, equality is equivalent to $\F=2^{\bigcup\F}$. More generally, for $t\ge1$, put $p_*(t)=\min_i p_i(t)$ and $\alpha(t)=\ln p_*(t)/\ln p_*(1)$. Then
+\begin{equation}\label{eq:dilation}
+ \E_{P_t}[\ind_\F\theta^{\alpha(t)}]\ge
+            (\E_{P_1}[\ind_\F\theta])^{\alpha(t)}Q_1^{\,t-\alpha(t)} .
+\end{equation}
+Both statements apply to unions of fixed sets triggered by independent exponential clocks.
+\end{cor}
+\begin{proof}
+Differentiation gives $tf'(t)=\E_{G_t}\sum_{i\in X}L_i(t)\ge f(t)$ by Theorem~\ref{thm:weighted}. Thus $f(t)/t$ is nondecreasing and $\ln Q_t=f(t)-t\sum_i\lambda_i$. The equality case follows from the theorem.
+
+As a function of $p$, $\rho=sq/(pb)$ increases, since
+$pq(\ln\rho)'=p/s+q/b-1>0$ by $s<p/q$ and $b<q/p$. The slowest coordinate minimizes $\rho$ for every $t$, so $t\alpha'/\alpha=-\kappa(t)$. Put $g(t)=\ln\sum_{x\in\F}a(t)^x\theta(x)^{\alpha(t)}$ and let $\mu_t$ be the normalized law of these summands. On positive summands,
+\begin{align*}
+ \KL(\mu_t\Vert G_t)&=\alpha\E_{\mu_t}\ln\theta-g+f,\\
+ tg'&=\E_{\mu_t}\sum_{i\in X}L_i(t)+t\alpha'\E_{\mu_t}\ln\theta
+       \ge (1+\kappa)f-\kappa g .
+\end{align*}
+The log tilt cancels. Hence $(g/\alpha)'\ge(t/\alpha)'f(t)/t\ge(t/\alpha)' f(1)$ for $t\ge1$. Integration gives $g(t)\ge\alpha(t)g(1)+(t-\alpha(t))f(1)$, which is \eqref{eq:dilation}. For triggered sets, take the preimage of $\F$ under the map sending a set of clock indices to the union of the corresponding fixed sets. This map preserves inclusion and unions, so the hypotheses pass to the preimage. An empty preimage gives zero on both sides.
+\end{proof}
+
+For any law $\mu$ on $\F$, there consequently exists a law $\nu$ assigning at least as much mass as $\mu$ to every upper subfamily, with
+\[
+ \KL(\nu\Vert G_t)\le \alpha(t)\KL(\mu\Vert G_1)+f(t)-tf(1).
+\]
+Indeed insert $\theta=\exp(v/\alpha)$ for an increasing function $v$ into \eqref{eq:dilation}. The variational identity $\ln\E_G e^v=\max_\eta[\E_\eta v-\KL(\eta\Vert G)]$ follows by comparison to the normalized exponential tilt. Apply it on both sides, testing $\mu$ on the right. This lower bounds $\max_\nu[\E_\nu v-\E_\mu v-\KL(\nu\Vert G_t)]$ by $-\alpha\KL(\mu\Vert G_1)+tf(1)-f(t)$. Take the infimum over increasing $v$. The finite-dimensional minimax theorem \cite{sion} applies by compactness of the probability simplex, concavity in $\nu$ and linearity in $v$. After interchange, scaling an upper indicator excludes every nondominating law, while $v=0$ minimizes for every dominating law.
+
+\subsection{One weight vector for all upper subfamilies}
+Assume $\bigcup\F=V$ and $m=|\F|\ge2$. Can one choose $w_i\ge0$, $\sum_i w_i=1$, so that every nonempty upper $\W$ satisfies
+\begin{equation}\label{eq:fixed}
+ \sum_i w_i(1-p_i(\W))\le C\,\frac{\ln|\W|}{\ln m}?
+\end{equation}
+The constant-function case in \cite[eq.~(3)]{upper} asks for $C=1/2$. The choice $\W=\F$ would then imply Frankl's conjecture.
+
+\begin{thm}\label{thm:fixed}
+The optimal universal constant in \eqref{eq:fixed} is $1$. Already on $36$ points a single upper subfamily excludes $C=1/2$ for every choice of $w$.
+\end{thm}
+\begin{proof}
+Take complements to obtain an intersection-closed family $\D$ and a lower subfamily $\mathcal E$. The left side now averages point presences in $\mathcal E$. For $X$ uniform on $\D$ set $w_i=H(X_i\mid X_{<i})/\ln m$ in any fixed order. These weights sum to one. For every $y\in\mathcal E$,
+\[
+ (\ln m)\sum_{i\in y}w_i\le H(X\cap y)\le\ln|\mathcal E|,
+\]
+by the chain rule and lower closure inside $\D$. Average over $y$.
+
+For the converse take six disjoint sets $A_1,A_2,A_3,B_1,B_2,B_3$, with $|A_j|=k$, $|B_j|=l$. Put $U=\bigcup_j A_j$, $W=\bigcup_j B_j$, $V=U\cup W$ and
+\[
+ \mathcal R_j=\{A_j\cup R:R\subseteq W\setminus B_j\},\qquad
+ \mathcal E=\bigcup_j(2^{A_j}\cup2^{B_j}\cup\mathcal R_j),\qquad
+ \D=2^U\cup\mathcal E\cup\{V\}.
+\]
+Intersections between two different branches $\mathcal R_i,\mathcal R_j$ lie in the power set of the third $B$ block. All other intersections are immediate within one branch, within a power set or with the top element. Each member of $\mathcal E$ meets $U$ in a subset of one $A_j$, so $\mathcal E$ is lower. Write $H_0=|\mathcal E|$. Then
+\[
+ m\ge 2^{3k},\qquad H_0\le3(2^k+2^l+2^{2l}).
+\]
+Every point occurs at least $2^{2l}$ times in $\mathcal E$, from one whole branch for an $A$ point or two half branches for a $B$ point. At $k=7,l=5$ we get $H_0\le3552<2^{12}$ and $m\ge2^{21}$. Since $2\cdot1024\cdot21=43008>42624=3552\cdot12$, no weights work at $1/2$.
+
+Finally take $k=2n^2+n$ and $l=n^2+n$. Then $2l=k+n$, so $H_0\le(3+o(1))2^{2l}$ and $\ln H_0\le(2l+O(1))\ln 2$. Hence \eqref{eq:fixed} requires $C\ge (1/3-o(1))3k/(2l+O(1))\to1$.
+\end{proof}
+
+There is an exact statement about the two sizes alone. Let $b_*$ be the supremum of the minimum point frequency over intersection-closed families containing $\varnothing$ on a nonempty ground. Equivalently $b_*$ is one minus the infimum of the largest frequency in Frankl's problem. The full cube gives $b_*\ge1/2$. For $0\le s\le1$ let $Q(s)$ be the supremum of $\min_i(1-p_i(\W))$ over the families in \eqref{eq:fixed} with $\ln|\W|/\ln m\le s$. Then
+\begin{equation}\label{eq:profile}
+ Q(s)=\min(s,b_*).
+\end{equation}
+The upper bound follows from Theorem~\ref{thm:fixed} and the fact that the complement of an upper subfamily is intersection-closed and contains the empty member. Here the complement is taken member by member.
+
+For the reverse inequality choose $0<u<\min(s,b_*)$ and an intersection-closed family $\HH$ containing the empty set, with $m_0\ge2$ members and minimum frequency $b>u$. Choose integers $r>a\ge1$ and a real $\sigma$ so that $(1-1/r)b>u$ and $u<a/r<\sigma<s$. Take $r$ ordinary blocks of size $N$ with union $U$, and $r$ auxiliary regions each carrying
+$t=\lfloor\sigma rN/((r-1)\log_2m_0)\rfloor$ disjoint copies of $\HH$. Branch $j$ takes the $a$ consecutive ordinary blocks starting at $j$ cyclically, leaves region $j$ empty, and varies all other copies independently. Each branch has $P=m_0^{(r-1)t}$ rows.
+
+Generate $\D$ under intersection from the branches, $2^U$ and the top element. Let $\mathcal E$ consist of intersections using at least one branch. This is lower, since intersecting with any smaller member returns that smaller member. With one ordinary power-set factor there are at most $r2^{aN}$ such intersections. With at least two different branches and no such factor there are at most $2^r m_0^{(r-2)t}$. Both are $o(P)$ as $N\to\infty$ with other parameters fixed. Distinct branches have different ordinary parts, so $|\mathcal E|=rP+o(P)$ and $|\D|=2^{rN}(1+o(1))$. The log ratio tends to $\sigma$, and the point frequencies are at least $\min(a/r,(1-1/r)b)-o(1)>u$. This proves \eqref{eq:profile} by taking $u$ up to the claimed value. At $s=0$ only the top member is available. The formula retains the unknown constant $b_*$ for large $s$.
+
+\subsection{A single cutoff in the weight function}
+The fixed-weight obstruction persists for a larger class of comparisons. Work with the intersection-closed $\D$ on $V$ containing $\varnothing$. For a lower subfamily $\mathcal C$ let $z=\ln|\mathcal C|/\ln|\D|$, and let $q_w(\mathcal C)$ denote its uniform weighted mean presence. In the variable-function formulation of \cite{upper}, the right side of \eqref{eq:fixed} is replaced by
+\[
+ \Phi_g(z)=\int_0^z g(t)\,dt-\frac z2\int_0^1 g(t)^2\,dt ,
+\]
+where $g$ is nonnegative, nonincreasing, square integrable and has integral one. At $z>0$ this is $\frac12-\frac z2\|g-\ind_{[0,z]}/z\|_2^2$. In particular a feasible $w,g$ gives an average at most half on the full family. For $g=\ind_{[0,r]}/r$ with $0<r\le1$ the expression is $\min(z/(2r),1-z/(2r))$.
+
+\begin{prop}\label{prop:cut}
+There is a family on $65$ points for which no single cutoff $r$ works with any weights, yet one function having two positive levels works for all lower subfamilies.
+\end{prop}
+\begin{proof}
+Take five ordinary blocks $A_i$ of size ten and five auxiliary blocks $B_i$ of size three, all disjoint, with unions $U,W$ respectively. Let $\mathcal E$ consist of all subsets of one $A_i$, all auxiliary sets meeting at most three auxiliary blocks, and the mixed rows $A_i\cup R$ with $\varnothing\ne R\subseteq W\setminus B_i$. Put $\D=2^U\cup\mathcal E\cup\{U\cup W\}$. Two different mixed branches intersect in at most three auxiliary blocks. The other intersections are within one branch or one of the pure parts. Hence $\D$ is intersection-closed, and both $\mathcal E$ and $\B=2^U$ are lower.
+
+The pure ordinary count is $1+5(2^{10}-1)=5116$. The pure auxiliary count is $1+5\cdot7+10\cdot7^2+10\cdot7^3=3956$. Subtract their common empty row and add $5(2^{12}-1)$ mixed rows to obtain $|\mathcal E|=29546$ and $M=|\D|=2^{50}+29546-5116+1$. Ordinary and auxiliary incidences in $\mathcal E$ are respectively $512+4095=4607$ and $4\cdot2048+4(1+4\cdot7+6\cdot7^2)=9484$. Put $u=4607/29546$, $v=9484/29546$. If $x$ is the total ordinary weight then $q_w(\B)=x/2$ and $q_w(\mathcal E)=ux+v(1-x)$.
+
+Write $a=\ln|\mathcal E|$, $b=50\ln2$ and $R=r\ln M$. We have $a/b<15/50<\min(2u,v)$. A one-cutoff comparison for $\B$ requires $x/2\le1-b/(2R)$, whereas the one for $\mathcal E$ requires
+\[
+ ux+v(1-x)\le a/(2R)\le (a/b)(1-x/2)<ux+v(1-x),
+\]
+a contradiction.
+
+Give each ordinary point weight $1/80$ and each auxiliary point $1/40$. These sum to one. Use $g=2$ on $[0,1/4]$ and $g=2/3$ on $(1/4,1]$, so $\Phi_g(z)=\min(4z/3,1/3)$. Let $m=|\mathcal C|$, $\ell=\log_2 m$ and $L=\log_2 M\in(50,51)$. Measure cost in units of $1/80$. A row costs $|x\cap U|+2|x\cap W|$. In a down-set in a Boolean cube, mean cardinality is at most half the base-two log size by \eqref{eq:down}.
+
+If $m<1024$ there are no mixed or top rows, since even one mixed row forces $2^{A_i}$. Thus $\mathcal C$ is a down-set and its average cost is at most $\ell$. Otherwise split into pure ordinary, nonempty pure auxiliary and the five mixed branches, setting the top row aside. The ordinary part is a down-set. Adding the empty row to the auxiliary part and to each nonempty mixed branch after removing its fixed $A_i$ also gives down-sets of size at most $m$. For $\ell\le L/4$ the top is absent, and the mean cost is at most $10+\ell+6\ell/m\le(2+6/1024)\ell<80\cdot4\ell/(3L)$. Here the extra six terms pay for the inserted empty rows in the estimates of the variable bits. For $\ell\ge L/4$, coordinatewise bounds of one half in the down-sets give costs at most $25,15,22$ respectively after completion. Correcting for at most six additions and the top row gives mean cost at most $25+(15+5\cdot12+80)/1024<80/3$. This proves feasibility for every $\mathcal C$.
+\end{proof}
+
+\section{Labels, projections and a common coupling}\label{s:label}
+A final issue is the cost of revealing a label before coupling two rows. The following bounds work without closure. We return to bits and to the union convention. Let $X$ be a random subset of a finite set $V$, and let $B$ be any finite signal jointly distributed with it. Write
+\[
+ f(S)=H(X_S\mid B),\qquad L=f(V),\qquad r_i=\Prob(i\notin X).
+\]
+At label $b$ put $d_i(b)=1$ only if $i$ is absent almost surely at that label. All other marks are zero. Set $c_i=\E d_i(B)$. A random table $(W_b)_b$ has prescribed row laws $\mathcal L(W_b)=\mathcal L(X\mid B=b)$. Draw $B,C$ independently with the signal law, independently of the table, and write $J_0=H(W_B\cup W_C\mid B,C)$. Equal labels use the same row.
+
+\begin{thm}\label{thm:table}
+Let $a_i\ge0$ satisfy $a(S)=\sum_{i\in S}a_i\le f(S)+\varepsilon$ for all $S$, with $\varepsilon\ge0$. There is one table serving all label pairs for which
+\begin{equation}\label{eq:table}
+ J_0\ge\sum_i(a_i^2+2c_i a_i)-2\varepsilon\max_i(a_i+c_i).
+\end{equation}
+For an empty ground set the error term is zero.
+\end{thm}
+\begin{proof}
+Use one common order. For each coordinate choose an independent uniform number $U_i$ shared by all rows. In row $b$, declare $i$ absent if $U_i$ is below its conditional absence probability $p_{bi}$ given that row's own history. Each row has its prescribed law by the chain rule. Given both labels and earlier uniform numbers, absence in the union has probability $\min(p_{Bi},p_{Ci})$. This conditioning also specifies the output prefix.
+
+For absence probabilities $p,q$ with valid marks $u,v$ we have
+\[
+ h(\min(p,q))\ge h(p)h(q)+u h(q)+v h(p).
+\]
+With a mark there is equality. Otherwise the left side is one of two numbers in $[0,1]$ and bounds their product. Given the earlier table put $m_i=\E_B h(p_{Bi})$. The labels remain independent, so after averaging the lower bound is $\E[m_i^2+2c_i m_i]\ge y_i^2+2c_i y_i$, where $y_i=\E m_i=H(X_i\mid X_{<i},B)$. Summing gives the claim with $y$ in place of $a$ and no error.
+
+Now order by decreasing $t_i=a_i+c_i$, with $t_{n+1}=0$ and prefix $S_j=[j]$ in this order. The comparison is exact,
+\[
+ \sum_i(y_i^2+2c_i y_i-a_i^2-2c_i a_i)
+ =\sum_i(y_i-a_i)^2+2\sum_j(t_j-t_{j+1})[f(S_j)-a(S_j)] .
+\]
+The last sum with its factor two is at least $-2t_1\varepsilon$.
+\end{proof}
+
+A related test uses only a nested family of projections. For a target $R$ choose $q_i\ge2(R-c_i)$, set $\lambda_i=\min(1,\max(0,q_i))$ and $S_t=\{i:\lambda_i>t\}$. In decreasing order of $\lambda_i$, the above table satisfies
+\begin{equation}\label{eq:levelsTest}
+ J_0\ge2RL+\int_0^1\left[f(S_t)-\sum_{i\in S_t}q_i\right]dt .
+\end{equation}
+Indeed $y_i^2+2c_i y_i-2Ry_i\ge y_i(y_i-q_i)\ge\lambda_i(y_i-q_i)$, since $\lambda_i$ is the nearest point to $q_i$ in $[0,1]$. Integrate the level indicators. There are at most $|V|$ nonempty sets to check.
+
+\subsection{Adaptive questions and approximation by mixtures}
+At each label use any deterministic decision tree reading each bit once on every path. The next question may depend on all earlier answers. At a node $v$ let $i(v)$ be the coordinate, $w_v$ the reach probability including the label, $p_v$ its conditional absence probability, and $u_v$ the label mark of that coordinate. Include deterministic questions. Define
+\[
+ C_0=\sum_v w_v[2(p_v-u_v)-h(p_v)]_+^2,\qquad
+ D_0=\sum_{v:\ u_v=0,\ p_v>1/2} w_v[1-h(p_v)] .
+\]
+\begin{prop}\label{prop:adaptive}
+If $r_i\ge R$ on $V$, a table exists with
+\[
+ 2RL\le J_0+\sqrt{LC_0}\le J_0+2\sqrt{LD_0}.
+\]
+Let $X$ be a projection of a uniform member of a union-closed family $\F$, with $L_0=\log|\F|>0$ and maximum point frequency at most $1/2-\eta$, $\eta\ge0$. Then every such signal and tree satisfy
+\begin{equation}\label{eq:tree}
+ L_0-L+D_0\ge\eta^2L_0.
+\end{equation}
+\end{prop}
+\begin{proof}
+Allocate $a_i=\sum_{v:i(v)=i}w_v h(p_v)$. Clearly $a(V)=L$. To see $a(S)\le f(S)$, expand the mutual information of the complete answer sequence with $X_S$ given the label. Once the prefix is known, the next question is fixed. Every question in $S$ contributes its entire conditional entropy and every other contribution is nonnegative. Each coordinate is queried once, so $a_i\le1$ and, with $e_i$ the weighted sum of the positive parts at its nodes,
+$2(r_i-c_i)\le a_i+e_i$ and $\sum_i e_i^2\le C_0$ by Jensen. Theorem~\ref{thm:table} and Cauchy--Schwarz give
+\[
+ 2RL\le2\sum_i r_i a_i\le J_0+\sum_i a_i e_i\le J_0+\sqrt{LC_0}.
+\]
+
+For $0<t\le1/2$, the derivative of $(h(t)-2\sqrt{2t})/t$ is $(\log_2(1-t)+\sqrt{2t})/t^2\ge0$, since $\log_2(1-t)\ge-2t$. Comparison at $1/2$ gives $h(t)+2t\le2\sqrt{2t}$, including zero. Squaring at $t=1-p$ yields $(2p-h(p))^2\le4(1-h(p))$ for $p\ge1/2$. Other unmarked nodes contribute zero by $h(p)\ge2p$ on $[0,1/2]$, and marked nodes also contribute zero. Thus $C_0\le4D_0$.
+
+For a projection, the union is a projection of a member of $\F$, so $J_0\le L_0$. Take $R=1/2+\eta$ and set $K_0=L_0-L$. We have $2\eta L\le K_0+2\sqrt{LD_0}$. Hence
+$\eta L_0\le K_0+\sqrt{LD_0}\le\sqrt{L_0(K_0+D_0)}$, proving \eqref{eq:tree}.
+\end{proof}
+
+One can retain the precise binary curve. Put $\delta(b)=1-h((1+b)/2)$ for $0\le b\le1$ and $\phi(x)=x+\delta^{-1}(x)$. This is increasing and concave. At a node set $z_v=1-h(p_v)$ if it contributes to $D_0$, and zero otherwise. The positive part defining $C_0$ is $\phi(z_v)$. Thus for $d_i=\sum_{v:i(v)=i}w_vz_v$ we have $e_i\le\phi(d_i)$, $a_i+d_i\le1$. On $a_i>0$ put $u_i=d_i/(1-d_i)$, so $a_i u_i\le d_i$. Jensen for the concave function $\phi(u/(1+u))$ with weights $a_i/L$ gives, for $L>0$,
+\[
+ 2RL\le J_0+L\phi(D_0/(L+D_0)).
+\]
+For $0<\eta\le1/4$ let $\phi(x_\eta)=2\eta$. Then
+\begin{equation}\label{eq:phi}
+ (K_0+D_0)/L_0\ge x_\eta/(1-x_\eta).
+\end{equation}
+Indeed $\delta(1/3)<1/6<\delta(1/2)$ by $3^2>2^3$ and $3^9>2^{14}$, so $x_\eta<1/6$. On $[0,1/6]$ all slopes of $\phi$ are at least two, since $\delta'(b)=\frac12\log_2((1+b)/(1-b))<1$ for $b\le1/2$. If \eqref{eq:phi} failed, set $k=K_0/L_0$, $c=(K_0+D_0)/L_0<1/5$, $y=c/(1+c)<x_\eta$ and $x=(c-k)/(1+c-2k)$. Then
+\[
+ y-x=\frac{k(1-c)}{(1+c)(1+c-2k)}\ge \frac{k}{2(1-k)}
+\]
+by $1-4c-c^2+4ck>0$. This contradicts $2\eta\le k/(1-k)+\phi(x)\le\phi(y)<2\eta$. The right side of \eqref{eq:phi} is $(2/\ln2)\eta^2+O(\eta^3)$ as $\eta\downarrow0$ by Taylor expansion.
+
+Suppose now that a reference law $Q=\sum_{b=1}^m\pi_b\nu_b$ is a mixture in which each component admits a tree with conditional presence at least half at every unmarked node and all marks valid. For example, after removing always absent columns, a density increasing on the entire cube permits every order by pairwise comparison. Let $\mu=\mathcal L(X)$. Then
+\[
+ L_0-H(X)+\log m+\KL(\mu\Vert Q)\ge\eta^2 L_0,
+\]
+also with the coefficient in \eqref{eq:phi} in its stated range. For finite divergence draw $B$ by the posterior $\pi_b\nu_b(x)/Q(x)$ at $X=x$. The joint divergence relative to the reference mixture with labels equals $\KL(\mu\Vert Q)$. Splitting first by label and then along the reference trees shows it dominates $D_0$. Indeed at an unmarked node of actual absence $p>1/2$ the reference has absence $q\le1/2$, so the binary divergence is at least $1-h(p)$, its value at $q=1/2$. Marks remain valid by absolute continuity. Finally $L=H(X)-I(X;B)\ge H(X)-\log m$.
+
+\subsection{What independent products can change}
+For a fixed finite row law $\mu$ and $\tau\ge0$ define
+\begin{align*}
+ G_\tau(\mu)&=\sup\left\{\sum_i(a_i^2+2c_i a_i)-\tau I(X;B)\right\},\\
+ T_\tau(\mu)&=\inf\{H(X)-H(X_S\mid B)+\tau D_0\}.
+\end{align*}
+The first optimization permits all finite signals, valid marks and allocations satisfying Theorem~\ref{thm:table} at $\varepsilon=0$. The second permits fixed projections $S$, including the empty one, signals, marks and complete adaptive trees on $S$.
+
+\begin{prop}\label{prop:tensor}
+Both functionals are additive on independent products of finite row laws on disjoint sets of coordinates. The second assertion also holds with $C_0$ in place of $D_0$.
+\end{prop}
+\begin{proof}
+For $G_\tau$, restrict any joint scheme to each block. Marks and constraints remain valid, and independence and conditional subadditivity give $I((X^{(j)})_j;B)\ge\sum_j I(X^{(j)};B)$. This gives the upper bound. Independent nearly optimal schemes give the reverse, since their conditional projection entropies add.
+
+For $T_\tau$, condition on the joint signal and pre-sample independent answer bits for all possible nodes, with the specified conditional probabilities. Follow the tree using a bit only on reaching its node. This generates the stipulated law on the projection. For a given block enlarge the signal by all pre-sampled bits at nodes asking questions outside that block, including unvisited nodes. The other questions may now be traversed deterministically. At a visited node within the block the answer bit is still fresh, since reaching it has used only other bits. Hence the original marks remain valid and the conditional entropy and cost of the restricted scheme are precisely the sums of the corresponding node contributions within the block. Unprojected bits of that block may be filled in by their original conditional law given the projection. Summing over blocks counts every visited node once, and the unconditional entropies add by independence. This proves the lower bound. Conversely execute independent nearly optimal trees in sequence. The proof is unchanged for $C_0$.
+\end{proof}
+
+The same restriction argument permits overlapping blocks. Put $V_\tau(S)=H(X_S)-T_\tau(\mathcal L(X_S))$. If $S_j$ are subsets with nonnegative coefficients satisfying $\sum_{j:i\in S_j}\alpha_j\ge1$ at every point, then $V_\tau(V)\le\sum_j\alpha_j V_\tau(S_j)$. Indeed for a fixed scheme assign to each coordinate its total conditional entropy minus its node costs multiplied by $\tau$. In $S_j$ keep only coordinates with positive contributions and fix the other node coins as above. This bounds their sum by $V_\tau(S_j)$. Multiply by $\alpha_j$, add and take the supremum.
+
+\section{The remaining comparison}\label{s:end}
+The example of Theorem~\ref{thm:98} separates stability under a fixed restriction from closure across different exterior labels. Even a chain of labels can fail the latter test, as in Section~\ref{s:chainexample}. This is why the product count in \eqref{eq:two} matters. A bound that examines one label at a time must also control where the unions of \emph{different} fibres can go.
+
+The two criteria of Theorem~\ref{thm:two} use different features of the restriction. Complementary projections use the entropy of the label once to remove a conditioning from a mutual information. The second argument assigns entropy to individual blocks and needs no control on the internal patterns of the blocks with largest retention probability. The three-block example violates the first comparison outside its range. It also illustrates why a block of low retention probability can carry substantial internal entropy.
+
+There is a precise quantitative gap. In the setting of Theorem~\ref{thm:quarter}, a failure of the two-sample conclusion with the original reference size would require
+\[
+ 7(\log(\ell+1)-K)\ge1.08 H(M\cap R)+0.03H(X_R\mid T).
+\]
+For exterior fibres of a union-closed family, \eqref{eq:drift} imposes the additional requirement that a union of labels lead on average to larger fibres on the logarithmic scale. Equation~\eqref{eq:optdrift} shows how a similar term can change sign even on two label bits. None of these arguments bounds that gain for general exterior laws by a quantity incompatible with the required product size. In the general encoding, \eqref{eq:MIstrict} would have to fail for some choice of orders to yield a contradiction by that test. Beyond the block model, there is also no general representation of the restriction in the displayed form. The unrestricted Frankl conjecture is left unresolved.
+
+\paragraph{Research and verification statement.}
+This manuscript was developed with substantial assistance from OpenAI Codex in proof search, calculations, Lean implementation, checking and writing. It is a research preprint for independent review. The references distinguish prior formulations from the arguments presented here. No assertion of priority rests on a literature search. Formal coverage is specified in Appendix~\ref{app:lean}.
+
+\appendix
+\section{Two couplings of random fibres}\label{app:del}
+We prove Lemma~\ref{lem:charge}. We include the encoding, the two couplings and their distinct uses of the column parameters. The method draws on ordered decoding and coupled resampling \cite{decode,resample}. We use bits again. Let $D=K-J$, $g=n-K$, $\gamma_i=1-2a_i$, $\Gamma=\sum_i\gamma_i$, and
+\[
+ d(x)=1-h((1-x)/2)\qquad(0\le x\le1).
+\]
+
+\subsection{Two strings coding one member}
+Fix a deletion order common to all labels. Work first with one label $t$. On the down-set of sets contained in some member of $V_t$, let $\phi(y)$ be the least member containing $y$. Starting at $X$, scan the bits, tossing a fair coin to delete or keep a present bit whenever its deletion preserves closure $X$. Copy all other bits. Write $Y$ for the resulting string and $F(y)$ for the set of positions where coins were tossed on the path to $y$. Every $y$ in the down-set is reachable from $\phi(y)$, because the sets tested for required deletions contain $y$. A position $i$ belongs to $F(y)$ precisely if the closure of
+$y_{<i}\cup\phi(y)_{>i}$ contains $i$. Indeed adjoining $i$ when present restores the current state and therefore its closure. In particular $F$ is increasing, and
+\[
+ \Prob(Y=y\mid t)=|V_t|^{-1}2^{-|F(y)|}.
+\]
+Generate a second string $S$ by forcing ones on $F(Y)$ and tossing independent fair coins elsewhere. Each admissible $(y,s)$ with $s\supseteq F(y)$ has mass $2^{-n}/|V_t|$ given $t$. Its mass cannot decrease on deleting a bit of $y$ with $s$ fixed. This last property permits resampling a bit after seeing all later bits.
+
+Set $f_i=\Prob(i\in F(Y))$ and $b_i=1-2\Prob(Y_i=1)$. In a specified reading order write $p=\Prob(Y_i=1\mid T,Y_{<i})$, $x=1-2p$, $c_i=\E d(x)$. The reading order may differ from the deletion order where indicated. We have
+\begin{equation}\label{eq:pars}
+ \begin{gathered}
+ 0\le c_i\le b_i=\E x,\qquad f_i+b_i\le1,\qquad
+ \gamma_i=f_i-b_i,\\
+ g=\sum_i(f_i+c_i),\qquad 2\sum_i a_i-K=g-\Gamma=\sum_i(b_i+c_i).
+ \end{gathered}
+\end{equation}
+Indeed $p\le1/2$ by the paired mass comparison, and $d(x)\le x$ by convexity. An optional bit is kept with probability one half, so $f_i/2\le\Prob(Y_i=1)=\Prob(X_i=1)-f_i/2$. Finally $H(Y\mid T)=K+\sum_i f_i$ by recovery.
+
+For a pair of labels the product family $V_t\wedge V_{t'}$ is intersection-closed. Use the same order in its closure $\phi_\wedge$ and optional set $F_\wedge$. For any coupling of the two strings, put
+\[
+ W=Y\cap Y',\qquad Z=\phi_\wedge(W).
+\]
+Then $Z\subseteq X\cap X'$ and
+\begin{equation}\label{eq:decode}
+ F_\wedge(W)\subseteq F(Y)\cap F(Y').
+\end{equation}
+If $i\notin F(Y)$, a member of $V_t$ covers $Y_{<i}\cup X_{>i}$ and misses $i$. Intersect it with $X'$ to cover $W_{<i}\cup Z_{>i}$ while still missing $i$. Interchanging inputs proves the claim. For each product member $z$,
+\begin{equation}\label{eq:kraft}
+ \sum_{w:\phi_\wedge(w)=z}2^{-|F_\wedge(w)|}=1
+\end{equation}
+by running the deletion procedure from $z$. We will use both a cardinality and a cross-entropy consequence of this identity.
+
+\subsection{Resampling after the suffix}
+Fix labels and original prefixes on both sides. The current bit probabilities are $p,q\le1/2$. Let $x_i(s),y_i(t)$ here denote the joint masses of the current bit $i=0,1$ and the entire suffix, including the second string on each side. Thus $x_1\le x_0$ and $y_1\le y_0$ pointwise. Draw the original bits independently, with branch $E_0$. Given the branch, recursively couple the suffixes according to their conditional marginals. Keep the resulting suffixes and modify the current bits by the table below, using disjoint choices in each row. Unassigned probability leaves the branch unchanged. Zero denominators on null events have value zero.
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+Original & change to $11$ & change to $00$\\
+\midrule
+$01$ & $x_1(s)/(2x_0(s))$ & $q/(2(1-q))$\\
+$10$ & $y_1(t)/(2y_0(t))$ & $p/(2(1-p))$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both entries in a row are at most $1/2$. At fixed $s$ the flow from $01$ to $11$ and the reverse change of the first bit from $10$ to $00$ both have mass $q x_1(s)/2$. At fixed $t$ the corresponding masses are $p y_1(t)/2$. Thus the full marginal law of each record is preserved, including its suffix.
+
+Write $R$ for the new intersection bit, with probability $2pq$ of being one. Let $Z_0$ be the intersection of the suffixes $U,V$. The chain rule gives
+\begin{align*}
+ H(R,Z_0)-H(Z_0\mid E_0)
+ &=H(R)+I(Z_0;E_0\mid R)-I(Z_0;R\mid E_0)\\
+ &\ge H(R)-H(R\mid E_0)+H(R\mid E_0,U,V).
+\end{align*}
+On branch $01$ the conditional probability of $R=1$ given the branch alone is $p/(2(1-p))$, and on branch $10$ it is $q/(2(1-q))$. Given the suffixes, use $h(v/2)\ge v$ for $0\le v\le1$. The two branches then contribute at least $pq$ each to the last conditional entropy. The resulting lower bound is
+\[
+ C(p,q)=h(2pq)+2pq-(1-p)q h\left(\frac p{2(1-p)}\right)
+                       -(1-q)p h\left(\frac q{2(1-q)}\right).
+\]
+
+Put $F_0(u)=h(u)/u$ for $u>0$, and define
+\begin{equation}\label{eq:G}
+ G(1-2p)=\frac{h(2p^2)}{2p}+p-(1-p)h\left(\frac p{2(1-p)}\right)-h(p),
+ \qquad G(1)=0 .
+\end{equation}
+Expanding gives
+\begin{align*}
+ C(p,q)&=q[h(p)+G(1-2p)]+p[h(q)+G(1-2q)]+pq Q_0,\\
+ Q_0&=2F_0(2pq)-F_0(2p^2)-F_0(2q^2)\ge0 .
+\end{align*}
+At $pq=0$ use continuity for the product $pq Q_0$. For positivity, expand
+$(\ln2)F_0(u)=1-\ln u-\sum_{k\ge1}u^k/[k(k+1)]$. This is concave in $\ln u$, giving the midpoint inequality. Keeping the first power separately even gives $Q_0\ge(p-q)^2/\ln2$ for positive $p,q$.
+
+We also have $G\ge0$. Write $l(r)=(1+r)\log(1+r)-r\log r$, $r=(1-p)/p$, $v=p/(2(1-p))$, $u=1/(1+r^2)$ and $\omega=2p(1-p)$. Then $\omega v+(1-\omega)u=2p^2$ and $F_0(p)=l(r)$. Concavity of $h$ gives $G(1-2p)/p\ge1+l(r^2)/2-l(r)\ge0$. The last step uses $l(1)=2$ and convexity of $l(e^s)$, whose second derivative times $\ln2$ is $e^s[\ln(1+e^{-s})-1/(1+e^s)]>0$.
+
+At the end of the recursion, after the original $Y$ strings have been generated, use shared independent fair coins for the two $S$ strings, forcing ones where required. Each bit of their intersection contributes one bit unless both positions are optional. Earlier modifications are made in reverse order. At each step suffix entropy is averaged over the \emph{original} independent branches. Consequently the expected terminal contribution is $\sum_i(1-f_i^2)$. Each level contributes at least $(1-b_i)(1-c_i+\overline G_i)$ by independence of the two original prefixes and labels, where $\overline G_i=\E G(x)$. Given $Z=z$ and both labels, the number of possible pairs $(W,S\cap S')$ is at most
+$\sum_{\phi_\wedge(w)=z}2^{n-|F_\wedge(w)|}=2^n$
+by \eqref{eq:decode}--\eqref{eq:kraft}. Hence $J\ge H(Z\mid T,T')\ge H(W,S\cap S'\mid T,T')-n$. Substitution of \eqref{eq:pars} yields
+\begin{equation}\label{eq:resample}
+ D+\Gamma\le\sum_i[f_i^2-b_ic_i-(1-b_i)\overline G_i].
+\end{equation}
+This estimate permits any reading order, keeping the deletion order fixed.
+
+\subsection{Shared thresholds}
+Now read in deletion order. For each position use the same independent uniform number in $[0,1]$ on both sides, declaring the bit one when this number is below its own conditional probability. Given the preceding common numbers, the two prefix parameters are independent copies because the labels are independent.
+
+Let $v$ be the conditional probability of an optional position given the label and prefix. Its coin is fair even under this conditioning, so $0\le v\le1-x$. Put $w=v/(1-x)$, zero at $x=1$. Given the current uniform number $t$, the posterior probability of being optional is
+\[
+ R_{x,v}(t)=
+ \begin{cases}
+ w,&t<(1-x)/2,\\
+ v/(1+x),&t\ge(1-x)/2.
+ \end{cases}
+\]
+Its integral is $v$. This is Bayes' rule, since the future uniform numbers are fresh and the current number affects future steps only through its bit. Denote the other parameters by $y,v',w'$. For this position set
+\begin{equation}\label{eq:I}
+ I_i=\E[d(\min(x,y))+(x-y)_+w'] .
+\end{equation}
+The probability of being optional on both sides is bounded by the expected integral of the smaller posterior. When $x\ge y$, that integral is at most $(1-x)w'/2+v/2$, using the second posterior before the first threshold and the first thereafter. Its deficit from $(v+v')/2$ is at least $(x-y)w'/2$. Exchange sides and average to get the upper bound $f_i-\E(x-y)_+ w'$ on simultaneous optionality.
+
+Conditioning on the two prefixes gives an intersection probability equal to the smaller threshold. Therefore
+$H(W\mid T,T')\ge\sum_i[1-2c_i+\E d(\min(x,y))]$.
+For $W$ given $Z$ and the labels, use the reference probabilities in \eqref{eq:kraft}. Cross entropy bounds the conditional entropy by $\E|F_\wedge(W)|$. Applying \eqref{eq:decode} and the simultaneous bound gives
+\begin{equation}\label{eq:threshold}
+ D\le\sum_i(c_i-I_i).
+\end{equation}
+Since $0\le I_i$ and $c_i\le b_i$, this already proves \eqref{eq:k2} by \eqref{eq:pars}.
+
+\subsection{Combining the estimates}
+For a single column omit the index and write $\gamma=f-b$. The required scalar inequality is
+\begin{equation}\label{eq:scalar}
+ 5[f^2-bc-(1-b)\overline G]+2[c-I+\gamma]
+ \le b+c+2\gamma+5\gamma_+ .
+\end{equation}
+For $b<1/5$ this follows from $f^2-b^2\le(f-b)_+$, as the remaining slack is at least $(1-5b)(b-c)+2I+5(1-b)\overline G$. Appendix~\ref{app:scalar} treats the remaining interval. Multiply \eqref{eq:resample} by five and \eqref{eq:threshold} with $\Gamma$ added to both sides by two. Then \eqref{eq:scalar} gives
+\[
+ 7D+7\Gamma\le g-\Gamma+2\Gamma+5\sum_i(\gamma_i)_+ .
+\]
+Since $\sum_i(\gamma_i)_+=\Gamma+\sum_i(-\gamma_i)_+$, this is exactly \eqref{eq:k7}. This completes the proof of Lemma~\ref{lem:charge} subject to the scalar calculation.
+
+\section{A finite certificate for the scalar comparison}\label{app:scalar}
+We prove \eqref{eq:scalar} for $1/5\le b\le1$. The only distributional hypotheses are that $(x,v),(y,v')$ are independent copies conditionally on a common variable, $0\le x\le1$ and $0\le v\le1-x$. The quantities $b,c,f,\overline G$ are expectations of $x,d(x),v,G(x)$, respectively, and $I$ is given by \eqref{eq:I}.
+
+\subsection{Supporting inequalities}
+For $1/5\le t\le1/2$ put $K_0=(5t-1)/2$. We will verify
+\begin{equation}\label{eq:plane}
+ I+K_0 c+\tfrac52(1-t)\overline G
+ \ge K_0 t+\tau(b-t)+\lambda(f-t)+1/1200
+\end{equation}
+using the following rational coefficients, with either row permitted at a common endpoint.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Lower $1000t$ & Upper $1000t$ & $2000\tau$ & $1000\lambda$\\
+\midrule
+200&300&900&25\\
+300&365&1450&35\\
+365&410&1950&48\\
+410&440&2400&62\\
+440&455&2600&70\\
+455&470&2765&77\\
+470&485&2940&84\\
+485&500&3120&92\\
+\bottomrule
+\end{tabular}
+\end{center}
+To deduce \eqref{eq:scalar}, write $T_0$ for its left side and take $t=\min(b,1/2)$. Subtract twice \eqref{eq:plane} in the expansion to obtain
+\begin{align*}
+ T_0+1/600-b-c
+ &\le 5(f^2-t^2)+2(1-\lambda)(f-t)\\
+ &\hspace{10mm}+(b-t)[5(\overline G-c)-3-2\tau].
+\end{align*}
+When $t=b$, the bound is at most $2\gamma+5\gamma_+$, since $5b\ge2\lambda$ for $f\le b$ and $f+b\le1$ for $f\ge b$. For $b>1/2$, use $\overline G-c\le1$ proved below and $\tau\ge1$ on the last interval. The first two terms equal $[5(f+t)+2(1-\lambda)](f-t)$. The factor in brackets is at least four, and $t-f\ge b-t$, giving the upper bound $2(f-b)$. Thus the certificate gives at least $1/600$ of additional slack per column in this range.
+
+\subsection{Eliminating the probability law}
+Fix the common variable. Represent $x$ by a nonincreasing quantile $r(s)$ on $0\le s\le1$. Replace $w$ by its conditional mean at ties. Then $\E d(\min(x,y))=\int_0^1 2s\,d(r(s))\,ds$. The coefficient of $w$ in $I-\lambda f$ at $x$ is $\E(y-x)_+-\lambda(1-x)$. Each ratio $(y-x)_+/(1-x)$ is nonincreasing in $x<1$, so the minimum over $0\le w\le1$ is attained by $w=1$ on $[0,z]$ and zero elsewhere for some $z\in[0,1]$. The coefficient at $x=1$ vanishes. The difference contribution is
+\[
+ \int_0^z\int_0^s(r(u)-r(s))\,du\,ds
+ =\int_0^z(z-2s)r(s)\,ds .
+\]
+Define
+\[
+ P(x)=\tau x-K_0 d(x)-\tfrac52(1-t)G(x),\qquad
+ R(x)=\begin{cases}0,&x\le3/5,\\
+ d(x)-x+3/5-d(3/5),&x>3/5.\end{cases}
+\]
+Since $d'(3/5)=1$ and $d$ is convex, $0\le R\le d$ and $d(x)-x-R(x)$ is nonincreasing. Its composition with $r(s)$ is nondecreasing and hence has nonpositive integral against $z-2s$ on $[0,z]$, by the opposite ordering and the zero mean of the latter. In particular we can replace $-(z-2s)r(s)$ by $-(z-2s)(d(r(s))-R(r(s)))$ in an upper bound after integration. Combining with $-2s d(r(s))$, substituting $s=zu$ on the first portion and maximizing pointwise, it suffices that
+\begin{align}
+ W(t,z)={}&\int_z^1\max_{0\le x\le1}\{P(x)-2s d(x)\}\,ds \notag\\
+ &+z\int_0^1\max_{0\le x\le1}
+ \{P(x)+\lambda(1-x)-z d(x)+z(1-2u)R(x)\}\,du \notag\\
+ \le{}&t(\tau+\lambda-K_0)-1/1200 .\label{eq:gridgoal}
+\end{align}
+This bound is uniform in the common variable, so it can be averaged to prove \eqref{eq:plane}.
+
+\subsection{Curvature and interpolation}
+Put $p=(1-x)/2$ and $U(p)=(\ln2)G(1-2p)$. Expansion of \eqref{eq:G} gives
+\begin{align*}
+ U(p)&=(p-1/(2p))\ln(1-2p^2)-p\ln p/2\\
+     &\quad +(1-3p/2)\ln(2-3p)+(p-1)\ln2,\\
+ U''(p)&=\frac{-\ln(1-2p^2)}{p^3}
+       -\frac4{p(1-2p^2)}+\frac3{p(2-3p)}
+       \le-\frac2p+\frac3{p(2-3p)}\le8 .
+\end{align*}
+The inequalities use $-\ln(1-u)\le u/(1-u)$ and $24p^2-10p-1\le0$ on $0<p\le1/2$. Since $U(1/2)=U'(1/2)=0$, we have $G''(x)\le2/\ln2<3$ and $G(x)\le3x^2/2$. Also $d''(x)=1/((1-x^2)\ln2)$ gives $d(x)\ge x^2/2$. This proves $\overline G-c\le1$.
+
+Use $M=200$ and nodes $1-j^2/M^2$ for $0\le j\le M$, augmented by $3/5$. A twice differentiable function with second derivative at most $C$ is bounded below by its chord minus $C l^2/8$ on an interval of length $l$, by subtracting a quadratic. Apply by continuity at endpoints. The downward error for $G$ is at most $3/(2M^2)$. For $d$, on the interval between $j$ and $j+1$ with $j\ge1$ the chord error is at most $(2j+1)^2/(8j^2M^2\ln2)<2/M^2$. At $j=0$ put $p_0=1/(2M^2)$. For $0\le u\le1$,
+\[
+ h(up_0)-u h(p_0)\le p_0(u\ln(1/u)+u)/\ln2\le p_0/\ln2
+\]
+by $-(1-v)\ln(1-v)\le v$. The same error bound holds for $R$ on each side of its added node. The absolute coefficients of $G,d,R$ in the maxima are bounded by $2,11/4,1$ respectively, and the coefficient of $G$ is nonpositive. Thus replacing a continuous maximum by the largest node value costs at most $12/M^2$.
+
+\subsection{The remaining finite calculation}
+On each tabulated interval $W(t,z)-t(\tau+\lambda-K_0)$ is convex in $t$, since the maximands are affine in $t$ and the subtracted term is concave. Check both endpoints. The first integral in \eqref{eq:gridgoal} is convex in $z$ because the integrand decreases with its variable. In the second integral pair $u$ and $1-u$ for $u\le1/2$. If the two maximizers are $x_1,x_2$, they can be ordered so that $R(x_1)\ge R(x_2)$, since exchanging them otherwise increases the paired sum. Including the outer $z$, the coefficient of $z^2$ in the average of any such pair is
+\[
+ -\tfrac12[d(x_1)+d(x_2)]
+       +\tfrac{1-2u}{2}[R(x_1)-R(x_2)]\ge-1 .
+\]
+Taking the supremum over the ordered pairs proves convexity of $W(t,z)+z^2$. Consequently a grid $z=j/N$, $N=50$, costs at most $1/(4N^2)$ in chord error. For a fixed grid point the integrands are convex in $s$ and $u$. The trapezoidal sums with steps $1/N$ and $1/4$ are upper bounds.
+
+For clarity, the arithmetic in \texttt{slope187.py} uses only integers and fractions. Write a positive integer as $2^k a$, $1\le a<2$, and put $v=(a-1)/(a+1)$. Sum
+\[
+ \ln a=\sum_{j=0}^{31}\frac{2v^{2j+1}}{2j+1}+\varepsilon,\qquad
+ 0\le\varepsilon\le\frac{2v^{65}}{65(1-v^2)} .
+\]
+The same series with $v=1/3$ bounds $\ln2$. The tail follows by summing a geometric series. All node entropy intervals have width below $10^{-29}$ as checked in the program. Positive $p$ is at least $1/(2M^2)$, so midpoint evaluation and rounding to denominator $10^{10}$ give error at most $10^{-10}$ for each of $d,G,R$. The nodes $x$ themselves are exact at that scale. Since the two integral weights sum to one, the program subtracts the trapezoidal bound and
+\[
+ 12/M^2+1/(4N^2)+6/10^{10}
+\]
+from $t(\tau+\lambda-K_0)$. Over $8\cdot2\cdot51=816$ checks the minimum remainder is
+\[
+ \frac{678497192249}{800000000000000}>\frac1{1200},
+ \quad (1000t,50z,2000\tau,1000\lambda)=(470,21,2940,84).
+\]
+This proves \eqref{eq:gridgoal}. The companion program \texttt{cutoffs.py} also uses the series bounds without rounding to test the two signs of $k h(p(2-p))-(k+1)h(p)$ at each pair of endpoints in \eqref{eq:roots}, and the two strict numerical comparisons in Theorem~\ref{thm:quarter}.
+
+\section{A density bound close to one half}\label{app:balance}
+The same scalar comparison controls the number of members in a family close to balanced. In the notation of Appendix~\ref{app:del} take a single uniform intersection-closed family $V$, so $D=0$ and $\gamma_i=2p_i(V)-1$.
+
+\begin{thm}\label{thm:balance}
+Fix any deletion order. For $0<\rho<1$ put $\beta=2/(1+\rho)$ and $e_\rho=h((1-\rho)/2)$. Then
+\begin{equation}\label{eq:finiteB}
+ 8\Gamma\le g+\sum_i\min\{7(\gamma_i)_++2e_\rho,\ 5f_i^2+2f_i^\beta\}.
+\end{equation}
+For a sequence with $\Gamma>0$ and $\max_i\gamma_i\to0$,
+\[
+ \liminf \frac{n-\log|V|}{\sum_i(2p_i(V)-1)}\ge8 .
+\]
+Individual $\gamma_i$ may be negative.
+\end{thm}
+
+\begin{proof}
+Partition the coordinates into $H,L$. Put $A=Y_H$ with law $p$, $K_a=\{u:(a,u)\in\supp Y\}$, $F_a(u)=F(a,u)$, and
+\[
+ f_i(a)=\Prob(i\in F(Y)\mid A=a),\qquad
+ N_a=\sum_{u\in K_a}2^{-|F_a(u)|}=|V|p(a).
+\]
+Fix possible $a,b$, let $w=a\cap b$, and take $y\in K_a$ and $S_0=F_a(y)$. The functions
+\[
+ J_a(u)=\ind_{K_a}(u)2^{-|F_a(u)\setminus S_0|},\qquad
+ P_b(u)=\ind_{K_b}(u)2^{-|F_b(u)\cap S_0|}
+\]
+are defined as zero off their supports. Both decrease, and their product sums to at most $N_w$ since $F_w(u)\subseteq F_a(u)\cap F_b(u)$ on the common support. Positive association on the cube gives
+$(\sum J_a)(\sum P_b)\le2^{|L|}N_w$.
+
+Taking the conditional law of $Y_L$ at $b$, Jensen gives
+$\log\sum P_b\ge\log N_b+\sum_{i\notin S_0} f_i(b)$.
+For the other factor take the second string $S$ of Appendix~\ref{app:del} given $(a,y)$. Then $\sum J_a$ is the conditional expected size of $\{u\in K_a:F_a(u)\subseteq S\}$. Given $a,S$, the string $Y_L$ is uniform on this down-set. Hence
+\[
+ \E_{y\mid a}\log\sum J_a\ge H(Y_L\mid A=a,S)
+                         \ge2\E(|Y_L|\mid A=a),
+\]
+where the last step uses $h(p)\ge2p$ for prefix probabilities at most one half.
+
+For any coupling $A,A'$ with this marginal write $W=A\cap A'$ and $m_i=\E f_i(A)f_i(A')$. Average the log product inequality. Since $\E\log[p(W)/p(A')]\le H(A)-H(W)$ by cross entropy, we get
+\[
+ 2\E|Y_L|+\sum_i(f_i-m_i)\le |L|+H(A)-H(W).
+\]
+Using \eqref{eq:pars} and adding the missing $\gamma_i$ terms, this becomes
+\begin{equation}\label{eq:noisy}
+ \Gamma\le H(A)-H(W)+\sum_{i\in H}(\gamma_i-f_i+m_i)+\sum_{i\in L}m_i .
+\end{equation}
+
+\emph{Noise on the thresholds.}
+Generate $A$ in the deletion order restricted to $H$ by thresholding fresh uniform numbers. For $A'$ use the binary expansions of the same numbers, independently replacing every bit by a fresh fair bit with probability $1-\rho$. Dyadic ambiguity is null. Equivalently obtain both strings from a third fair string, independently retaining each bit with probability $\sqrt\rho$. Conditional on the third string of preceding digits for earlier coordinates, the two prefix parameters are independent copies as required in \eqref{eq:scalar}.
+
+For $i\in L$ the Bonami--Beckner inequality gives $m_i\le f_i^\beta$. Here are details for this use. For $r=1+\rho$ and $|a|\le1$,
+\[
+ 1+(r-1)a^2\le\left(\frac{(1+a)^r+(1-a)^r}{2}\right)^{2/r}.
+\]
+The expression inside the power has second derivative at least $r(r-1)$ by convexity of $x^{r-2}$, and value one and derivative zero at zero. The tangent bound for the outer power proves the inequality. Scaling gives the one-bit norm bound from $L^r$ to $L^2$ for noise with retention $\sqrt\rho$. Iterating uses the mixed-norm inequality
+$\|u\|_{L^2_y L^r_x}\le\|u\|_{L^r_x L^2_y}$, which is Minkowski applied to $|u|^r$ with exponent $2/r$. This proves the finite-bit bound. Conditional expectations on finite digit prefixes converge in $L^2$, giving the countable-bit case. The common-source representation now bounds $\E k(U)k(U')$ by $\|k\|_r^2\le(\E k)^{2/r}$ for $0\le k\le1$. Apply this to $k=f_i(A)$.
+
+For $i\in H$ the intersection probability given both prefixes falls below the smaller threshold by at most $(1-\rho)/2$. A crossing of that threshold from below to above with first differing digit $j$ requires agreement with the first $j-1$ threshold digits and then a zero changing to a one. Its probability is at most $2^{1-j}(1-\rho)/4$. Sum over $j$. Hence the entropy loss per bit relative to the shared threshold is at most $e_\rho$ by $|h(u)-h(v)|\le h(|u-v|)$.
+
+Given $A,A'$ complete the remaining strings independently. The probability of simultaneous optionality is $m_i$. For $i\in H$, optionality is decided before its deletion coin, so the posterior comparison in Appendix~\ref{app:del} still holds when only the earlier bits in $H$ are specified. For any coupling of the two current uniform numbers, the expectation of the minimum of the two posterior functions cannot exceed that for identical numbers. Indeed the superlevel sets are initial intervals, and at each height the common number maximizes the probability of simultaneous membership. Integration over heights proves the assertion. Therefore $m_i\le f_i-\E(x-y)_+w'$ in the notation of \eqref{eq:I}. Reading $H$ first and using $H(A)=\sum_{i\in H}(1-c_i)$ and the entropy estimate for $W$, \eqref{eq:noisy} gives
+\[
+ \Gamma\le \sum_{i\in H}(c_i-I_i+\gamma_i+e_\rho)+\sum_{i\in L}f_i^\beta .
+\]
+
+Multiply this by two and \eqref{eq:resample} by five in the same reading order. On $H$ use \eqref{eq:scalar}. On $L$ keep only $5f_i^2+2 f_i^\beta$. Adding and using $\sum_i(b_i+c_i)=g-\Gamma$ yields
+\[
+ 8\Gamma\le g+\sum_{i\in H}[2\gamma_i+5(\gamma_i)_++2e_\rho]
+             +\sum_{i\in L}(5f_i^2+2f_i^\beta-b_i-c_i).
+\]
+Dropping negative contributions and choosing the smaller cost point by point proves \eqref{eq:finiteB}, since the $f_i$ are unchanged by reading order.
+
+For the limit, $g>0$ since $\Gamma>0$. Let $\delta=\max_i\gamma_i$ and consider the measures
+$\nu_V=g^{-1}\sum_i f_i\,\delta_{f_i}$ on $[0,1]$, where $\delta_t$ denotes point mass. Their masses are at most one by \eqref{eq:pars}. Along a subsequence realizing the upper limit of $\Gamma/g$, pass to a weak limit $\nu$. The error in \eqref{eq:finiteB} divided by $g$ is bounded by the integral against $\nu_V$ of
+\[
+ \min\{(7\delta+2e_\rho)/t,\ 5t+2t^{\beta-1}\},
+\]
+defined as zero at $t=0$. At fixed $\rho$ these functions converge uniformly as $\delta\to0$, by the second term near zero and the first away from zero. Pass to the weak limit first. Then let $\rho\uparrow1$. The limiting integrand vanishes pointwise and is bounded by seven. Dominated convergence gives $\limsup 8\Gamma/g\le1$.
+\end{proof}
+
+\section{Independent block masks}\label{app:clip}
+We complete Theorem~\ref{thm:dual} by proving \eqref{eq:indmask}. In this appendix $Y$ has the original law $\mu$ of Section~\ref{s:high}. No compression is needed. Order the blocks by nonincreasing $q_i$, initially positive. Starting from $Y$, at any nonempty block that can be cleared while preserving closure $Y$, clear with probability $q_i$ and keep with probability $1-q_i$. Write $S$ for the result, $v_i$ for the probability of an optional step, and $t_i=\Prob(Y_i\ne0)$.
+
+Every $s\preceq y$ for some $y$ is reachable from its closure $c(s)$. Indeed $c(s)$ agrees with all nonempty patterns of $s$, and each required deletion tests a set containing $s$. The probability of $s$ is $\mu(c(s))$ times the product of the coin probabilities along that path. Fix all other patterns and enlarge one pattern by inclusion. The product with the coin at that block omitted, including the starting mass, cannot increase. To see this, every previously optional zero elsewhere still has a nonempty closure pattern and passes its test because the test contains the new output. A previously optional nonzero pattern elsewhere is unchanged, and its enlarged test set still recovers that pattern by monotonicity. Other coin factors that are added are at most one. The starting mass cannot increase because the closure has increased.
+
+Fix a block and write $p=q_i$, $q=1-p$, $b$ for the mass of zero and $x_\alpha$ for a nonempty pattern's mass, at a common exterior configuration. Then
+\begin{equation}\label{eq:levels}
+ p x_\alpha\le b,\qquad
+ p x_\alpha\le q b+p\sum_{0<|\beta|<|\alpha|}x_\beta .
+\end{equation}
+Indeed for an attainable $\alpha$, let $\beta$ be the current block of the closure at zero. If $\beta=0$, the preceding comparison gives $x_\alpha\le b$. Otherwise $\beta\subseteq\alpha$. Restoring $\beta$ gives the same closure, and the current test at zero and at $\beta$ is the same. Thus $p x_\beta\le q b$. For $\beta=\alpha$ this suffices. For a proper nonempty $\beta$, comparison with both zero and $\beta$ gives $p x_\alpha\le b$ and $q x_\alpha\le x_\beta$. Hence $p x_\alpha-qb\le p^2 x_\alpha\le p x_\beta$. The two inequalities are linear, so they hold conditionally on any prefix of other blocks by summing out the suffix.
+
+\begin{lem}\label{lem:clip}
+Let $x=(b,x_1,\ldots,x_m)$ be a probability vector on zero and a finite list of nonzero patterns with integer levels satisfying \eqref{eq:levels}, the sum being over lower levels. Set $s=1-b$ and $0<p\le1/2$. Moving mass from nonzero patterns to zero gives a vector $y$ with
+\[
+ y_i\le x_i\ (i\ne0),\quad \sum_{i\ne0} y_i\le p,\qquad
+ H(y)\ge p H(x)+h(p)s .
+\]
+\end{lem}
+\begin{proof}
+Work in nats for this calculation. When $s\le p$, take $y=x$. Concavity gives $qH(x)\ge qh(s)\ge s h(p)$. Otherwise choose $L>0$ with $y_i=\min(x_i,pL)$ for $i\ne0$ and $\sum_{i\ne0}y_i=p$, possible by continuity. Let $R=\{i\ne0:x_i\ge pL\}$, $N$ its complement among the nonzero patterns and $k=|R|$. Put $w_i=y_i/p$ on nonzero patterns, so $H(y)=h(p)+pH(w)$. Write
+\[
+ a=b/L,\quad r_i=x_i/L\ (i\in R),\quad
+ u_i=x_i/(pL)\ (i\in N),\qquad T=\sum_N u_i .
+\]
+Then $L(k+T)=1$, $a+\sum_R r_i+pT=k+T$ and $p r_i\le a$. Choose $r$ from a least-level member of $R$. All lower levels lie in $N$, so $pr\le qa+p^2T$. Combining $\sum_R(a-pr_i)\ge a-pr$ with the total mass identity gives $k(a-p)\ge p(q-p)T\ge0$.
+
+Let $F(x)=x\ln x$, $K(x)=F(x)-x+1$ and $A(a)=pF(a)+(h(p)-p)a$. Substituting the masses and expanding $F(xy)=yF(x)+xF(y)$, the $\ln L$ terms cancel by normalization, giving
+\begin{equation}\label{eq:clipdiff}
+ \frac{p[H(w)-H(x)]+b h(p)}L
+ = A(a)+p\sum_R K(r_i)+pK(p)T-pq\sum_N F(u_i).
+\end{equation}
+Since $K$ is nonnegative and decreases on $[0,1]$, $K(p)\ge K(q)$. The tangent to $A$ at $p$ gives $A(a)\ge-pK(q)-q\ln q\,(a-p)$. For $T\ge1$ this proves nonnegativity of \eqref{eq:clipdiff}.
+
+For $T\le1$ put $d=q+pT\le1$. The tangent to $K$ and $pr\le qa+p^2T$ give
+\[
+ pK(r)\ge pK(d)+(pr-pd)\ln d\ge pK(d)+q(a-p)\ln d .
+\]
+Hence $A(a)+pK(r)\ge-pK(q)+pK(q+pT)$. Since $F(x+y)-F(x)-F(y)$ increases with $x$, comparison at $x=q,qT$ with $y=pT$ yields
+$K(q+pT)\ge(1-T)K(q)+pF(T)$. Also $\sum_N F(u_i)\le F(T)$ by $u_i\le T$. Thus \eqref{eq:clipdiff} is at least
+$pT[K(p)-K(q)]+p(p-q)F(T)\ge0$. This proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:indmask}]
+Return to bits. Given the prefix $S_{<i}$, apply Lemma~\ref{lem:clip} to the conditional pattern distribution at $i$. Assign joint mass $y_\alpha$ to $S_i=\alpha,M_i=1$ for nonzero $\alpha$, and assign the remaining $q_i-\sum_{\alpha\ne0}y_\alpha$ to $S_i=0,M_i=1$. This fits since in the truncated case there is no remainder and in the other case $q_i\le1$. Use a fresh random number to generate this mask bit given $S_{\le i}$. Earlier mask bits give no further information on $S_i$ given $S_{<i}$. Thus the mask bits have the required product law, as their conditional probabilities given both prefixes equal $q_i$.
+
+Set $U_i=S_i$ if $M_i=1$, and zero otherwise. The chain rule with both prefixes revealed, and the lemma, give
+\[
+ H(U)\ge\sum_i[q_i H(S_i\mid S_{<i})+
+                    h(q_i)(t_i-q_i v_i)] .
+\]
+This output uses extra clearing, which is allowed by the dual equivalence proved after \eqref{eq:dualproduct}. Write $w_i=H(S_i\mid S_{<i})-h(q_i)v_i=I(Y;S_i\mid S_{<i})$. For a prefix $P$, knowledge of $S_P$ and $Y_{\bar P}$ recovers $Y$ by closure. Hence
+\[
+ \sum_{i\in P}w_i=I(Y;S_P)\ge H(Y)-H(Y_{\bar P})
+                        =\sum_{i\in P}H(Y_i\mid Y_{>i}) .
+\]
+Sum with successive differences of the nonincreasing $q_i$. The coin terms cancel, proving \eqref{eq:indmask}. Zero probabilities follow by approximation and compactness of the finite coupling simplex. Coordinates always retained can instead be conditioned upon, with their joint entropy added on both sides.
+\end{proof}
+
+\section{The sharp curve for independent intersections}\label{app:sharp}
+We record a more general version of the binary calculation. It separates the amount of entropy in the input from its mean density. Use nats here, and put
+\[
+ F(x)=h(x)/x,\quad f=F^{-1},\quad B(x)=-\ln(1-x),\quad G(x)=x/B(x).
+\]
+The inverse $f$ is defined on $[0,\infty)$ with values in $(0,1]$. The separate convexity used in Lemma~\ref{lem:binary} is closely related to Pebody's reduction \cite[Lemmas 8 and 9]{pebody} and to the channel inequalities in \cite{xie}. The ratio minimum below agrees with the generalized binary entropy inequality \cite{ho}.
+
+For independent parameters $P_j\in[0,1]$ let $q_j=\E P_j>0$, $e_j=\E h(P_j)$ and $t_j=f(e_j/q_j)\ge q_j$. Then
+\begin{equation}\label{eq:params}
+ \E h\left(\prod_{j=1}^sP_j\right)\ge
+                 \left(\prod_{j=1}^s q_j\right)F\left(\prod_{j=1}^s t_j\right).
+\end{equation}
+Under independent changes of measure with densities $P_j/q_j$, the $P_j$ remain independent, their mean values of $F(P_j)$ become $e_j/q_j$, and the mean of $F(\prod P_j)$ becomes the left side divided by $\prod q_j$. Apply the convexity of $F(af(u))$ in $u$ from Lemma~\ref{lem:binary} one variable at a time. Equality is attained by independent choices taking $t_j$ with probability $q_j/t_j$ and zero otherwise. If a mean is zero the product vanishes almost surely.
+
+Fix an integer $s\ge2$ and let $r^s=1-r$, $r\in(1/2,1)$. Define
+\[
+ \Psi(a)=F(f(a)^s),\qquad R_s(x)=F(x^s)/F(x).
+\]
+For $q\in(0,1)$ put $t_0=\max(q,r)$. On $[0,F(q)]$ the greatest convex minorant of $\Psi$ is
+\begin{equation}\label{eq:envelope}
+ \Phi_q(a)=
+ \begin{cases}
+ R_s(t_0)a,&0\le a\le F(t_0),\\
+ \Psi(a),&F(t_0)\le a\le F(q).
+ \end{cases}
+\end{equation}
+
+\begin{proof}
+Since $G(x)=\int_0^1(1-x)^t\,dt$, it is decreasing and concave. Set $P(x)=(-\ln x)B(x)$, $A(x)=-P(x)G'(x)$ and $S(x)=h(x)/P(x)=G(x)+G(1-x)$. Differentiating $F$ gives $F'=-B(x)/x^2$. The chain and quotient rules give
+\begin{align*}
+ \Psi'(F(x))&=w_s(x)=sG(x)/G(x^s),\\
+ x(-\ln x)(\ln w_s(x))'&=A(x^s)-A(x),\\
+ x(-\ln x)(\ln R_s(x))'&=1/S(x)-1/S(x^s).
+\end{align*}
+The function $P$ is symmetric and increases up to $1/2$, since
+$x(1-x)P'(x)=-x\ln x+(1-x)\ln(1-x)$ vanishes at zero and $1/2$ and has nonpositive second derivative between them. For $x\le r$, $x^s\le\min(x,1-x)$, so both $P(x^s)\le P(x)$ and $-G'(x^s)\le-G'(x)$ hold. Hence $w_s$ is nonincreasing there and $\Psi$ is convex on $[F(r),\infty)$.
+
+Symmetry and concavity of $S$ show that $R_s$ decreases up to $r$ and increases thereafter. At $r$, $R_s(r)=r^{1-s}=w_s(r)$, using $B(r)=s B(r^s)$. The proposed line is below $\Psi$ because $f(a)\ge t_0$ there, and it joins the curved part tangentially whenever that part is nondegenerate. No convex minorant can exceed the chord between the two contact points of the line. This proves \eqref{eq:envelope}.
+\end{proof}
+
+\begin{thm}\label{thm:sharp}
+Let $X$ be any binary vector of length $n$, and $Z$ the intersection of $s$ independent copies. If every bit has mean $q\in(0,1)$, then
+\[
+ \frac{H(Z)}n\ge q^s\Phi_q\left(\frac{H(X)}{nq}\right).
+\]
+Every point of this curve is attained in the limit of increasing dimension at the prescribed mean. For arbitrary means $q_i$, let $\mathcal T(X)=\sum_i h(q_i)-H(X)$ denote total correlation. Then
+\[
+ \mathcal T(Z)\le\sum_i C_s(q_i)I(X_i;X_{<i}),\qquad
+ C_s(q)=
+ \begin{cases}
+ s B(q^s)/B(q),&q\le r,\\
+ h(q^s)/h(q),&q\ge r.
+ \end{cases}
+\]
+Deterministic bits contribute zero. The coefficient is best possible at each common mean.
+\end{thm}
+\begin{proof}
+Write $e_i=H(X_i\mid X_{<i})$. Reveal all input prefixes at each step of the output chain rule. The conditional probabilities on the $s$ copies are independent parameters of mean $q_i$ and mean binary entropy $e_i$. Hence \eqref{eq:params} gives $H(Z)\ge\sum_i q_i^s\Psi(e_i/q_i)$ for nondeterministic bits. Use \eqref{eq:envelope} and Jensen for the common-mean result. Alternatively take the supporting line at $F(q_i)$ for each bit. Its slope after scaling the argument and value is $q_i^{s-1}\Phi_{q_i}'(F(q_i)-)$, giving $C_s(q_i)$ as displayed. Since the endpoint value after scaling is $h(q_i^s)$, summation gives the correlation inequality.
+
+For equality in the limit take a block of $m$ bits. With probability $q/t$ enable it and use independent Bernoulli bits of mean $t\in[q,1]$. Otherwise set the whole block to zero. Conditioning on whether it is enabled gives $H(X)=mqF(t)+O(1)$ and $H(Z)=mq^s F(t^s)+O(1)$, since for the output all $s$ switches must be on. Each error lies in $[0,\ln2]$. Varying $t$ from $q$ to $t_0$ gives the curved portion. Concatenate independent blocks at $t=t_0$ with a block repeating a single mean-$q$ bit. The latter has vanishing entropy per bit, giving the line segment by varying the proportions. For $q<r$, let $m\to\infty$ first and then $t\downarrow q$ to attain the endpoint slope as a limit of ratios. For $q\ge r$ the repeated bit alone gives equality in the correlation bound at every dimension at least two.
+\end{proof}
+
+In particular, at $q=1/2$ and $s=2$ the sharp correlation factor is $2\ln(4/3)/\ln2$. For $q\le1/2$ it is an upper bound for all $s\ge2$. Indeed $B(q^s)/B(q)$ is increasing in $q$, since the ratio of the derivatives is $s q^{s-1}/(1+q+\cdots+q^{s-1})$, itself increasing. Also $(s+1)B(q^{s+1})/(sB(q^s))\le(1+1/s)q<1$ by convexity of $B$. These estimates concern independent inputs, whereas the couplings in Appendix~\ref{app:del} allow the two rows to depend on one another.
+
+\subsection{A product test on the original family}
+The curve gives a test that uses only expectations over the initial intersection-closed family. Let $U$ be its uniform law and write $X\sim U$, $q_i=\Prob(X_i=1)$ and $I_i=I(X_i;X_{<i})$. For a nondeterministic coordinate put
+\[
+ t_i=\frac{1-q_i^{s-1}}{1-q_i},\qquad
+ W_i=
+ \begin{cases}
+ (q_i-q_i^s)\ln\frac{q_i}{1-q_i}+(1-C_s(q_i)) I_i,& q_i\le r,\\[2pt]
+ \KL(\mathrm{Bern}(q_i^s)\Vert\mathrm{Bern}(q_i)),& q_i>r .
+ \end{cases}
+\]
+Omit deterministic coordinates. Then
+\begin{equation}\label{eq:producttest}
+ \ln\E_U\prod_i[1+t_i(q_i-X_i)]\ge\sum_i W_i .
+\end{equation}
+Indeed put $Z$ equal to the intersection of $s$ independent copies. Its law $\nu$ is supported on the same family, so $\KL(\nu\Vert U)=H(X)-H(Z)$. Each displayed factor is the likelihood ratio of a Bernoulli bit of mean $q_i^s$ against one of mean $q_i$. For their product $A$, Jensen gives
+\[
+ \ln\E_U A\ge\E_\nu\ln A-\KL(\nu\Vert U)
+ =\sum_i\KL(\mathrm{Bern}(q_i^s)\Vert\mathrm{Bern}(q_i))+H(Z)-H(X).
+\]
+For $q_i\le r$, use the endpoint tangent from Theorem~\ref{thm:sharp}. Its contribution to $H(Z)-H(X)$ is at least $h(q_i^s)-h(q_i)+(1-C_s(q_i))I_i$. Adding the binary divergence gives the first branch of $W_i$. For $q_i>r$, $1-q_i\le q_i^s\le q_i$ and $h(q_i^s)\ge h(q_i)$, so the linear part of \eqref{eq:envelope} already gives a nonnegative contribution. This proves \eqref{eq:producttest}.
+
+For $s=2$ all $t_i=1$. At common mean $1/2$ the right side is exactly $(1-2\ln(4/3)/\ln2)\mathcal T(X)$. If all means exceed one half and some coordinate is nondeterministic, the right side is positive since $C_s(q)\le C_s(r)=1$ for $q\le r$. Thus a family in that range must violate the upper bound one on the product expectation. For example, that upper bound would follow if every set of absence events had joint probability at most the product of the individual probabilities, by expanding the factors as $q_i+\ind_{\{X_i=0\}}$ when $s=2$.
+
+\clearpage
+\section{Formal verification and reproducibility}\label{app:lean}
+\begingroup\small
+The PDF contains one file attachment, \texttt{stable-families-source.zip}. It includes the manuscript source, the Lean modules, compilation records and exact Python checks. The same files are available by directory in \repo. Source files retain their numerical identifiers so that imports and declarations can be checked without renaming. The text and the code use different conventions in a few places. In particular, the Lean log comparisons use natural logarithms, which preserve the strict comparisons in Section~\ref{s:examples}.
+
+\subsection{The finite construction}
+The following is the complete final module \texttt{Example214.lean}. The imported modules define the ground, the finite index type, the families and the column counts. In this listing $H$ denotes the union-closed reference family $\A$, and $W$ denotes the union-closed auxiliary family. The definition of \texttt{joinStable} quantifies over all pairs of members. Applying it to a family twice asserts union closure. The typeset symbols stand for the corresponding Unicode tokens in the source.
+
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\begingroup\parindent=0pt\parskip=0pt\ttfamily\fontsize{8.7pt}{11.1pt}\selectfont\color{ink}
+\noindent\mbox{import~Strict214}\par
+\noindent\mbox{import~Freq214}\par
+\vspace{3pt}
+\noindent\mbox{noncomputable~section}\par
+\noindent\mbox{open~Finset}\par
+\noindent\mbox{namespace~Frankl214}\par
+\noindent\mbox{set\_option~maxHeartbeats~2500000}\par
+\noindent\mbox{set\_option~linter.unusedSectionVars~false}\par
+\vspace{3pt}
+\noindent\mbox{theorem~local\_counterexample~:~Violates~Base~Test~:=}\par
+\noindent\mbox{~~strict\_bad~Base~Test~both\_rows~setting~degree\_cases}\par
+\vspace{3pt}
+\noindent\mbox{theorem~counterexample\_on\_98\_points~:}\par
+\noindent\mbox{~~~~Fintype.card~Point~=~98~$\land$~Fintype.card~Draw~=~72~$\land$}\par
+\noindent\mbox{~~~~$\exists$~(H~:~Fam)~(W~:~Draw~$\to$~Fam),}\par
+\noindent\mbox{~~~~~~H.card~=~1310721~$\land$~($\forall$~d,~(W~d).card~=~1180672)~$\land$}\par
+\noindent\mbox{~~~~~~$\varnothing$~$\in$~H~$\land$~univ~$\in$~H~$\land$~joinStable~H~H~$\land$}\par
+\noindent\mbox{~~~~~~($\forall$~d,~(W~d).Nonempty~$\land$~joinStable~(W~d)~(W~d)~$\land$~joinStable~(W~d)~H)~$\land$}\par
+\noindent\mbox{~~~~~~($\forall$~i,~freq~H~i~+~average~(fun~d~=\textgreater{}~freq~(W~d)~i)~\textless{}~1)~$\land$}\par
+\noindent\mbox{~~~~~~average~(fun~d~=\textgreater{}~Real.log~(W~d).card)~\textless{}~Real.log~H.card~:=}\par
+\noindent\mbox{~~$\langle$code\_sizes.1,code\_sizes.2.1,~Base,~Test,~setting.1,}\par
+\noindent\mbox{~~~~fun~d~=\textgreater{}~(setting.2.2~d).1,~local\_counterexample$\rangle$}\par
+\vspace{3pt}
+\noindent\mbox{\#print~axioms~local\_counterexample}\par
+\noindent\mbox{\#print~axioms~counterexample\_on\_98\_points}\par
+\noindent\mbox{end~Frankl214}\par
+\endgroup\medskip
+
+\end{minipage}\par
+
+The point type and draw type are built in \texttt{Code214}. The subsequent files prove distinctness of the codes, the behaviour of intersection, and the counts of rows and incidences. The strict comparison uses these identities after taking complements. The formal conclusion covers the falsity of \eqref{eq:one}, including the point and draw counts. The pairwise intersection of nonempty reference members, the product lower bound of $35$ bits and the other examples in Section~\ref{s:examples} have their direct proofs in the text.
+
+\subsection{The independent entropy inequality}
+Here is the statement of \texttt{Frankl215.sharp\_independent} in \texttt{Binary215.lean}. The ambient type $\iota$ is finite. The weights specify a probability law, and the iterated sum evaluates two independent copies. The proof follows the support-line argument for $h(x)/x$ and the monotonicity of $\rho$ in Lemma~\ref{lem:binary}.
+\par\noindent\begin{minipage}{\linewidth}
+\par\medskip\begingroup\parindent=0pt\parskip=0pt\ttfamily\fontsize{8.7pt}{11.1pt}\selectfont\color{ink}
+\noindent\mbox{theorem~sharp\_independent~\{w~X~:~$\iota$~$\to$~$\mathbb R$\}~\{q~:~$\mathbb R$\}}\par
+\noindent\mbox{~~~~(hp~:~$\forall$~i,~0~$\le$~w~i)~(hn~:~$\scriptstyle\sum$~i,~w~i~=~1)}\par
+\noindent\mbox{~~~~(hx~:~$\forall$~i,~X~i~$\in$~Icc~(0:$\mathbb R$)~1)~(hm~:~$\scriptstyle\sum$~i,~w~i*X~i~=~q)}\par
+\noindent\mbox{~~~~(hq~:~q~$\in$~Ioo~(0:$\mathbb R$)~1)~(ht~:~1-q~$\le$~q*q)~:}\par
+\noindent\mbox{~~~~(binEntropy~(q*q)~/~binEntropy~q)~*~($\scriptstyle\sum$~i,~w~i~*~binEntropy~(X~i))~$\le$}\par
+\noindent\mbox{~~~~~~$\scriptstyle\sum$~i,~w~i*($\scriptstyle\sum$~j,~w~j~*~binEntropy~(X~i~*~X~j))}\par
+\endgroup\medskip
+
+\end{minipage}\par
+The source proves the displayed domain. At $q=1$ both sides vanish.
+
+\subsection{Scope of the formal results}
+The distribution contains 147 Lean source files. Across the supplied logs there are 699 reports from \texttt{\#print axioms}. These report only subsets of \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. They are checks of the listed declarations, and their count includes auxiliary results. 
+
+\begin{center}\small
+\begin{tabular}{@{}rrrp{.65\linewidth}@{}}
+\toprule
+Group & Files & Reports & Coverage\\
+\midrule
+187&4&20&Resampling flows, curvature and scalar inequalities.\\[2pt]
+192&11&66&Analytic and finite-parameter steps for Appendix~\ref{app:sharp}, plus deletion and divergence lemmas.\\[2pt]
+204&22&124&The common coupling, threshold test and quadratic bound for adaptive trees in Section~\ref{s:label}.\\[2pt]
+207&32&161&Weighted relative inequality and untilted dilation in Section~\ref{s:weights}, in the complement convention.\\[2pt]
+208&19&81&The 36-point obstruction, optimal constant in Theorem~\ref{thm:fixed}, and auxiliary estimates for variable weights.\\[2pt]
+211&15&63&Completion, posterior entropy, prefix summation and label inequalities for Section~\ref{s:optional}.\\[2pt]
+213&25&75&Pattern truncation, local entropy bounds and scalar implications of the block estimates.\\[2pt]
+214&17&83&The one-sample counterexample above and algebraic and counting steps for Theorem~\ref{thm:two}.\\[2pt]
+215&2&26&Binary comparison \eqref{eq:binary} for $\theta\le q<1$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For example, the weighted result appears as \texttt{Frankl207.corrected\_score} after multiplication by the normalizing factor, and \texttt{acceptance\_power} treats $Q_t\ge Q_1^t$. The upper-weight obstruction uses \texttt{every\_half\_weight\_fails}, \texttt{best\_upper} and \texttt{fails\_below}. Group 204 includes \texttt{lower\_bound}, \texttt{adaptive\_union} and \texttt{barrier}. The coupling arguments, limits, interpolation proof and the assembly of Theorems~\ref{thm:two}, \ref{thm:quarter} and~\ref{thm:balance} rely on the written proofs. The manuscript as a whole has not been formalized.
+
+\subsection{Reproduction}
+Use Python 3.10 or newer, with assertions enabled. From the root of the extracted archive the following commands reproduce the exact checks. For Lean, supply the path to a built Mathlib checkout at revision
+\texttt{0383cdfb1fadc615e95807a617506e0a4e8a4707}, using the Elan toolchain \texttt{leanprover/lean4:v4.36.0-rc1}. The script uses a fresh temporary directory and the module order in \texttt{modules.json}.
+\begin{verbatim}
+python -B oracles/stable-families/examples.py
+python -B oracles/stable-families/cutoffs.py
+python -B oracles/stable-families/sections.py
+python -B lean/stable-families/replay.py /path/to/mathlib4 214 215
+python -B lean/stable-families/replay.py /path/to/mathlib4
+\end{verbatim}
+The first script enumerates the two canonical families and checks all draw counts by symmetry, the other examples, 12,939 four-cell cases and 5,096 small families. The second checks the cutoff brackets and the 816 bounds. The third checks the local inequality example, the label counts and the 36- and 65-point constructions. Lean replay accepts selected groups or the entire collection. Groups 214 and 215 were rebuilt together for this edition. The other groups have archived clean-build logs. The archive includes a SHA-256 manifest.
+\endgroup
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}
+\bibitem{agu}
+A. Aguilera. \emph{Frankl's conjecture at cube density $5/48$ and with bounded numbers of generators}. \href{https://hexagonmath.org/2612.08211v1}{Hexagon 2612.08211v1}, 2026. See also the account in \cite{decode}.
+
+\bibitem{ahs}
+R. Alweiss, B. Huang and M. Sellke. \emph{Improved lower bound for Frankl's union-closed sets conjecture}. \href{https://arxiv.org/abs/2211.11731}{arXiv:2211.11731}, 2022.
+
+\bibitem{boppana}
+R. B. Boppana. \emph{A useful inequality for the binary entropy function}. \href{https://arxiv.org/abs/2301.09664}{arXiv:2301.09664}, 2023.
+
+\bibitem{gendler}
+G. Gendler. \emph{Partial results for union-closed conjectures on the weighted cube}. \href{https://arxiv.org/abs/2504.13347}{arXiv:2504.13347}, 2025.
+
+\bibitem{gilmer}
+J. Gilmer. \emph{A constant lower bound for the union-closed sets conjecture}. \href{https://arxiv.org/abs/2211.09055}{arXiv:2211.09055}, 2022.
+
+\bibitem{ho}
+B. S. Ho. \emph{A generalization of Boppana's entropy inequality}. \href{https://arxiv.org/abs/2601.19327}{arXiv:2601.19327}, 2026.
+
+\bibitem{resample}
+C. D. Long. \emph{Beyond two fifths in Frankl's union-closed sets conjecture via coupled resampling and ordered entropy projections}. \href{https://hexagonmath.org/pdf/2612.01607v1}{Hexagon 2612.01607v1}, 2026.
+
+\bibitem{transfer}
+C. D. Long. \longref{transfer}{\emph{Comparing a large restriction with the rest of the family}}. Research draft, 11 December 2026, Section 1, equation (1).
+
+\bibitem{equiv}
+C. D. Long. \longref{equivalence}{\emph{A two-family formulation equivalent to Frankl's conjecture}}. Research draft, 11 December 2026, Section 5, equation (10).
+
+\bibitem{shadows}
+C. D. Long. \longref{shadows}{\emph{A linear threshold using projections of words}}. Research draft, 11 December 2026, Section 5.
+
+\bibitem{rising}
+C. D. Long. \longref{rising}{\emph{Filling blocks in a union-closed family}}. Research draft, 11 December 2026.
+
+\bibitem{rate}
+C. D. Long. \longref{rate-equivalence}{\emph{Frankl as an inequality for optimized entropy rates}}. Research draft, December 2026.
+
+\bibitem{optional}
+C. D. Long. \longref{optional/README}{\emph{A cube with an optional point}}. Research draft, 12 December 2026.
+
+\bibitem{upper}
+C. D. Long. \longref{upper/README}{\emph{One weighting for every upper subfamily}}. Research draft, 12 December 2026.
+
+\bibitem{decode}
+C. D. Long. \href{https://github.com/long-mathematics/frankl-union-closed-sets/blob/015c273b971ed0a51c577d5409a70694ca3b2e44/research/full-conjecture/decoding/README.md}{\emph{Reading generators backwards}}. Research note, 28 December 2026.
+
+\bibitem{nistal}
+J. Nistal. \href{https://conjectures.nist.al/papers/all-m-uc-stability/paper.pdf}{\emph{Linear stability for union-closed size and dense Frankl-complete configurations}}. Manuscript, 4 December 2026, Lemma 4.
+
+\bibitem{pebody}
+L. Pebody. \emph{Extension of a method of Gilmer}. \href{https://arxiv.org/abs/2211.13139}{arXiv:2211.13139}, 2022.
+
+\bibitem{phan}
+V. Phan. \emph{Blow-up trick in combinatorics}. \href{https://arxiv.org/abs/2605.06725}{arXiv:2605.06725}, 2026.
+
+\bibitem{reimer}
+D. Reimer. \href{https://doi.org/10.1017/S0963548302005230}{An average set size theorem}. \emph{Combinatorics, Probability and Computing} \textbf{12} (2003), 89--93.
+
+\bibitem{sion}
+M. Sion. \href{https://doi.org/10.2140/pjm.1958.8.171}{On general minimax theorems}. \emph{Pacific Journal of Mathematics} \textbf{8} (1958), 171--176.
+
+\bibitem{xie}
+B. Xie, T. Courtade and R. D. Wesel. \emph{Optimal encoding schemes for several classes of discrete degraded broadcast channels}. \href{https://arxiv.org/abs/0811.4162}{arXiv:0811.4162}, 2008, revised 2011.
+\end{thebibliography}
+
+\end{document}

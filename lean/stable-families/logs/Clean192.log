@@ -1,0 +1,80 @@
+Mathlib commit 0383cdfb1fadc615e95807a617506e0a4e8a4707
+Starting in a fresh directory with 11 Lean sources and 0 compiled modules
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl192.tail_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.mean_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.slope_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.mon_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.log_trapezoid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.slope_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.slope_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl192.asym_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.prod_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.prod_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.speed_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.sym_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.sym_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl192.rate_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.scaled_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.diff_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.power_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.slope_deriv_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.ratio_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl192.slope_decreasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.ratio_increasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.tangent_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.tangent_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.threshold_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.support' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl192.channel_decreasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.channel_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.channel_tangent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.channel_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl192.Data.one_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.Data.joint_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.Data.sharp_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.Data.correlation_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.Data.ratio_upper_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl192.root_over' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.limited_intercept' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.Data.ent_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.Data.joint_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.Data.pick_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.Data.contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.Data.expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl192.encode_twice' depends on axioms: [propext]
+'Frankl192.encode_allowed' depends on axioms: [propext]
+'Frankl192.decode_allowed' depends on axioms: [propext]
+'Frankl192.lift_meet' does not depend on any axioms
+'Frankl192.restore_le' depends on axioms: [propext]
+'Frankl192.changed_bias' depends on axioms: [propext]
+'Frankl192.recorded_mean' depends on axioms: [propext]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl192.seed_mono' does not depend on any axioms
+'Frankl192.binary_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.ic_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.pullback_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.avail_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.avail_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.lift_recovers_rest' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl192.second_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.second_many' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.residual_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.cubic_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.penalty' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl192.and_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.entropy_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.ratio_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.total_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl192.universal_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+Completed with 11 compiled modules

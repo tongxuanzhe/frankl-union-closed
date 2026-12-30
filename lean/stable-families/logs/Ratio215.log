@@ -1,0 +1,11 @@
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl215.el_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl215.d_el' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl215.small_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl215.entropy_write' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl215.d_gh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl215.scaled_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl215.gh_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl215.deriv_inc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl215.deriv_dec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl215.ratio_fall' depends on axioms: [propext, Classical.choice, Quot.sound]

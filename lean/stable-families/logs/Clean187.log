@@ -1,0 +1,27 @@
+Mathlib commit 0383cdfb1fadc615e95807a617506e0a4e8a4707
+Starting in a fresh directory with 4 Lean sources and 0 compiled modules
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl187.entropy_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl187.log_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl187.scaled_concave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl187.two_forecasts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl187.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl187.fixed_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl187.one_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl187.correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl187.off_diag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl187.conditional_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl187.origin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl187.H_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl187.H1_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl187.upper_curvature' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl187.fee' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl187.low' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl187.middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl187.high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl187.global_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl187.caps' depends on axioms: [propext, Classical.choice, Quot.sound]
+Completed with 4 compiled modules

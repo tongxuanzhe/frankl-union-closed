@@ -1,0 +1,103 @@
+Mathlib commit 0383cdfb1fadc615e95807a617506e0a4e8a4707
+Starting in a fresh directory with 17 Lean sources and 0 compiled modules
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl214.lift_embed' depends on axioms: [propext, Quot.sound]
+'Frankl214.code_sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.spare_ne' depends on axioms: [propext]
+'Frankl214.spare_one' depends on axioms: [propext]
+'Frankl214.same_bit' depends on axioms: [propext]
+'Frankl214.some_test' depends on axioms: [propext]
+'Frankl214.spare_test' depends on axioms: [propext]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl214.pick_unique' depends on axioms: [propext, Quot.sound]
+'Frankl214.h_unique' depends on axioms: [propext, Quot.sound]
+'Frankl214.w_unique' depends on axioms: [propext, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl214.shape_and' depends on axioms: [propext]
+'Frankl214.meet_h' depends on axioms: [propext]
+'Frankl214.cut_w' depends on axioms: [propext]
+'Frankl214.meet_w' depends on axioms: [propext]
+'Frankl214.mask_word' depends on axioms: [propext, Quot.sound]
+'Frankl214.meet_word' depends on axioms: [propext, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl214.lift_and' depends on axioms: [propext]
+'Frankl214.lift_cut' depends on axioms: [propext, Quot.sound]
+'Frankl214.mask_closed' depends on axioms: [propext]
+'Frankl214.table_stable' depends on axioms: [propext, Quot.sound]
+'Frankl214.table_closed' depends on axioms: [propext, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl214.bool_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.c_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.s_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.r_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.v_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.count_hc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.count_hr' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl214.count_wc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.count_wc_avg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.sum_token' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.count_wr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.count_wr_avg' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl214.mem_urow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.urow_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.table_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.table_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.degree_and_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.got_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.both_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.setting_aux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.setting' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl214.deg_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.deg_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.degrees_c' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.degrees_r' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.degree_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl214.strict_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.log_lt_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.strict_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl214.local_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.counterexample_on_98_points' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl214.table_image_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.decode_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.cross_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.joins_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.image_lb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.cross_aux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.cross_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.cross_big' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl214.cancel_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.cost_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.cost_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.log_touch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.corr_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl214.step_fee' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.pay_fee' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.two_fee' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl214.pair_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.min_entropy4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.strict_min4' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl214.split_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.negative_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.pair_contradiction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl214.sliced_harris' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.after_trim' depends on axioms: [propext, Quot.sound]
+'Frankl214.scaled_miss' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean (version 4.36.0-rc1, x86_64-w64-windows-gnu, commit c9afcddf514a6772bd4d649f7cfc04eff0b9f15e, Release)
+'Frankl214.peel_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.rear_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.rear_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.paired_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.pair_book' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frankl214.deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Completed with 17 compiled modules
